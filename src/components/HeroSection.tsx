@@ -1,0 +1,148 @@
+import { NovaBlazeTitle } from './NovaBlazeTitle';
+import { NovaLogo } from './NovaLogo';
+
+const MARQUEE_WORDS = ['HANGOUT', 'CHAT', 'PLAY', 'CHILL', 'ENJOY'];
+
+function MarqueeSequence({ prefix }: { prefix: string }) {
+  return (
+    <div className="nova-marquee-group" aria-hidden={prefix === 'dup'}>
+      {[0, 1].map((repeatIdx) =>
+        MARQUEE_WORDS.map((word) => (
+          <div className="nova-marquee-item" key={`${prefix}-${repeatIdx}-${word}`}>
+            <NovaLogo className="nova-marquee-logo" />
+            <span className="nova-marquee-word">{word}</span>
+          </div>
+        )),
+      )}
+    </div>
+  );
+}
+
+export function HeroSection() {
+  const handleScrollDown = () => {
+    window.scrollBy({
+      top: window.innerHeight,
+      behavior: 'smooth',
+    });
+  };
+
+  return (
+    <section id="hero" className="nova-hero">
+      <div className="nova-hero-spacer" aria-hidden="true" />
+
+      <div className="nova-hero-floater" aria-hidden="true">
+        <video
+          className="nova-hero-floater-video"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+        >
+          <source src="/robot-loop-smooth.webm" type="video/webm" />
+        </video>
+      </div>
+
+      <div className="nova-hero-center">
+        <h1 className="nova-hero-title" aria-label="Nova Blaze">
+          <NovaBlazeTitle className="nova-hero-svg" />
+        </h1>
+
+        <p className="nova-hero-subtext">
+          <span>One of the largest and most active gaming</span>
+          <span>communities on Plato Chat.</span>
+        </p>
+
+        <p className="nova-hero-powered">
+          powered by <strong>ZENO.</strong>
+        </p>
+
+        <a
+          href="https://platoapp.com/link/25hurg2omgs2y"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="nova-hero-cta"
+        >
+          <span>Join Now</span>
+          <svg
+            className="nova-hero-cta-arrow"
+            width="17"
+            height="17"
+            viewBox="0 0 18 18"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M4.5 13.5L13.5 4.5M13.5 4.5H6M13.5 4.5V12"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </a>
+      </div>
+
+      <div className="nova-hero-bottom">
+        <button
+          type="button"
+          className="nova-scroll-badge"
+          onClick={handleScrollDown}
+          aria-label="Scroll down"
+        >
+          <svg
+            className="nova-scroll-ring"
+            viewBox="0 0 100 100"
+            width="100"
+            height="100"
+            aria-hidden="true"
+          >
+            <defs>
+              <path
+                id="novaScrollCirclePath"
+                d="M 50, 50 m -38, 0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0"
+              />
+            </defs>
+            <text className="nova-scroll-ring-text">
+              <textPath
+                href="#novaScrollCirclePath"
+                startOffset="0%"
+                textLength="232"
+                lengthAdjust="spacing"
+              >
+                SCROLL DOWN • SCROLL DOWN •{' '}
+              </textPath>
+            </text>
+          </svg>
+
+          <svg
+            className="nova-scroll-arrow"
+            width="22"
+            height="26"
+            viewBox="0 0 22 26"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M11 3V22M11 22L4.5 15.5M11 22L17.5 15.5"
+              stroke="white"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+
+        <div className="nova-marquee" aria-label="Hangout, chat, play, chill, enjoy">
+          <div className="nova-marquee-track">
+            <MarqueeSequence prefix="main" />
+            <MarqueeSequence prefix="dup" />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
