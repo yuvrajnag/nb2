@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import footerWireTrack from '../data/footerWireTrack.json';
 import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
 import { NovaLogo } from './NovaLogo';
 
@@ -109,105 +110,62 @@ export function FooterSection() {
     const wireTrack = wireTrackRef.current;
     if (!vid || !stage || !wireTrack) return;
 
-    const offscreen = document.createElement('canvas');
-    const ctx = offscreen.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return;
-
-    // Sample only the center 28% band of the video at high precision (zero reflow, <0.02ms)
-    const cropLeftFrac = 0.38;
-    const cropWidthFrac = 0.28;
-    const stripW = 140;
-    const stripH = 4;
-    offscreen.width = stripW;
-    offscreen.height = stripH;
-
-    // Matches .nova-footer-zeno translateX(-3.8%) so reel sits dead-center between NOVA & BLAZE
-    const videoShiftFrac = -0.038;
+    const samples = footerWireTrack.samples;
+    const trackDur = footerWireTrack.duration;
+    const centerNormX = footerWireTrack.avg;
 
     let active = true;
     let inView = false;
+    let vfcId = 0;
     let rafId = 0;
     let cachedRenderW = 0;
-    let targetDx = 0;
-    let currentDx = 0;
-    let initialized = false;
-    let lastVideoTime = -1;
+
+    type VideoWithVFC = HTMLVideoElement & {
+      requestVideoFrameCallback?: (cb: (_now: number, meta: { mediaTime: number }) => void) => number;
+      cancelVideoFrameCallback?: (handle: number) => void;
+    };
+    const vfcVid = vid as VideoWithVFC;
 
     const syncRenderWidth = () => {
-      const vw = vid.videoWidth;
-      const vh = vid.videoHeight;
       const boxW = vid.clientWidth;
       const boxH = vid.clientHeight;
-      if (vw && vh && boxW && boxH) {
+      if (boxW && boxH) {
+        const vw = vid.videoWidth || footerWireTrack.width;
+        const vh = vid.videoHeight || footerWireTrack.height;
         const boxAspect = boxW / boxH;
         const vidAspect = vw / vh;
         cachedRenderW = vidAspect > boxAspect ? boxW : boxH * vidAspect;
       }
     };
 
-    const sampleWireTarget = () => {
-      const vw = vid.videoWidth;
-      const vh = vid.videoHeight;
-      if (!vw || !vh || vid.readyState < 2) return;
+    const updateWireFromTime = (mediaTime: number) => {
       if (!cachedRenderW) syncRenderWidth();
-      if (!cachedRenderW) return;
-
-      const srcX = Math.round(vw * cropLeftFrac);
-      const srcW = Math.round(vw * cropWidthFrac);
-      const rowsToTry = [0.89, 0.92, 0.85];
-
-      for (const yFrac of rowsToTry) {
-        const srcY = Math.min(vh - 8, Math.max(0, Math.round(vh * yFrac)));
-        ctx.clearRect(0, 0, stripW, stripH);
-        ctx.drawImage(vid, srcX, srcY, srcW, 8, 0, 0, stripW, stripH);
-        const data = ctx.getImageData(0, 0, stripW, stripH).data;
-
-        let sumX = 0;
-        let sumW = 0;
-
-        for (let row = 0; row < stripH; row++) {
-          for (let col = 0; col < stripW; col++) {
-            const alpha = data[(row * stripW + col) * 4 + 3];
-            if (alpha > 32) {
-              sumX += (col + 0.5) * alpha;
-              sumW += alpha;
-            }
-          }
-        }
-
-        if (sumW > 0) {
-          const normInCrop = sumX / sumW / stripW;
-          const wireNormX = cropLeftFrac + normInCrop * cropWidthFrac;
-          targetDx = (wireNormX - 0.5 + videoShiftFrac) * cachedRenderW;
-          if (!initialized) {
-            currentDx = targetDx;
-            initialized = true;
-          }
-          return;
-        }
-      }
+      if (!cachedRenderW || samples.length === 0) return;
+      const dur = vid.duration && Number.isFinite(vid.duration) ? vid.duration : trackDur;
+      const frac = (((mediaTime % dur) + dur) % dur) / dur;
+      const pos = frac * samples.length;
+      const i0 = Math.floor(pos) % samples.length;
+      const i1 = (i0 + 1) % samples.length;
+      const t = pos - Math.floor(pos);
+      const wireNormX = samples[i0] + (samples[i1] - samples[i0]) * t;
+      const dx = (wireNormX - centerNormX) * cachedRenderW;
+      wireTrack.style.transform = `translate3d(${dx.toFixed(2)}px, 0, 0)`;
     };
 
-    const tick = () => {
-      rafId = 0;
+    const scheduleNext = () => {
       if (!active || !inView) return;
-
-      if (vid.currentTime !== lastVideoTime) {
-        lastVideoTime = vid.currentTime;
-        sampleWireTarget();
-      }
-
-      // Silky GPU-composited subpixel interpolation (zero layout reflow)
-      currentDx += (targetDx - currentDx) * 0.28;
-      wireTrack.style.transform = `translate3d(${currentDx.toFixed(2)}px, 0, 0)`;
-
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    const startLoop = () => {
-      if (!rafId && active && inView) {
-        syncRenderWidth();
-        rafId = window.requestAnimationFrame(tick);
+      if (typeof vfcVid.requestVideoFrameCallback === 'function') {
+        vfcId = vfcVid.requestVideoFrameCallback((_now, meta) => {
+          vfcId = 0;
+          updateWireFromTime(meta.mediaTime);
+          scheduleNext();
+        });
+      } else {
+        rafId = window.requestAnimationFrame(() => {
+          rafId = 0;
+          updateWireFromTime(vid.currentTime);
+          scheduleNext();
+        });
       }
     };
 
@@ -215,6 +173,10 @@ export function FooterSection() {
       if (rafId) {
         window.cancelAnimationFrame(rafId);
         rafId = 0;
+      }
+      if (vfcId && typeof vfcVid.cancelVideoFrameCallback === 'function') {
+        vfcVid.cancelVideoFrameCallback(vfcId);
+        vfcId = 0;
       }
     };
 
@@ -225,12 +187,16 @@ export function FooterSection() {
       (entries) => {
         inView = Boolean(entries[0]?.isIntersecting);
         if (inView) {
-          startLoop();
+          syncRenderWidth();
+          void vid.play().catch(() => {});
+          updateWireFromTime(vid.currentTime);
+          scheduleNext();
         } else {
+          if (!vid.paused) vid.pause();
           stopLoop();
         }
       },
-      { rootMargin: '120px 0px' },
+      { rootMargin: '0px' },
     );
     io.observe(stage);
 
@@ -289,15 +255,17 @@ export function FooterSection() {
           <video
             ref={videoRef}
             className="nova-footer-zeno"
-            autoPlay
             loop
             muted
             playsInline
-            preload="auto"
+            preload="none"
+            poster="/zeno-fishing-poster.webp"
+            width={424}
+            height={474}
             disablePictureInPicture
             aria-label="ZENO sitting and fishing"
           >
-            <source src="/robot2-loop-slow-large.webm" type="video/webm" />
+            <source src="/robot2-loop-slow-424.webm" type="video/webm" />
           </video>
         </div>
 

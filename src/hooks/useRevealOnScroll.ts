@@ -13,23 +13,28 @@ export function useRevealOnScroll<T extends HTMLElement>({
 }: RevealOptions = {}) {
   const ref = useRef<T | null>(null);
   const [isVisible, setIsVisible] = useState(false);
+  const [inView, setInView] = useState(false);
 
   useEffect(() => {
     const node = ref.current;
-    if (!node || isVisible) return;
+    if (!node) return;
 
     let timerId: number | undefined;
+    let revealed = false;
 
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        if (entry?.isIntersecting) {
+        const intersecting = Boolean(entry?.isIntersecting);
+        setInView(intersecting);
+
+        if (intersecting && !revealed) {
+          revealed = true;
           if (delayMs > 0) {
             timerId = window.setTimeout(() => setIsVisible(true), delayMs);
           } else {
             setIsVisible(true);
           }
-          observer.disconnect();
         }
       },
       { threshold, rootMargin },
@@ -41,7 +46,7 @@ export function useRevealOnScroll<T extends HTMLElement>({
       observer.disconnect();
       if (timerId !== undefined) window.clearTimeout(timerId);
     };
-  }, [delayMs, isVisible, rootMargin, threshold]);
+  }, [delayMs, rootMargin, threshold]);
 
-  return { ref, isVisible };
+  return { ref, isVisible, inView };
 }

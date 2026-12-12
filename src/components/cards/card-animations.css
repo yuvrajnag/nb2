@@ -3,7 +3,7 @@
    ========================================================= */
 .fm-mark {
   transform-origin: 49.8px 54.5px;
-  animation: fm-settle 3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fm-settle 3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .fm-line {
@@ -18,7 +18,7 @@
 
 .fm-bloom {
   transform-origin: 49.8px 57px;
-  animation: fm-bloom 1.6s cubic-bezier(0.6, 0, 0.2, 1) 1.15s both;
+  animation: fm-bloom 1.6s cubic-bezier(0.6, 0, 0.2, 1) 1.15s backwards;
 }
 
 @keyframes fm-settle {
@@ -65,7 +65,7 @@
 .tr-all {
   transform-origin: 78.776px 42px;
   animation:
-    tr-settle 3.2s cubic-bezier(0.16, 1, 0.3, 1) both,
+    tr-settle 3.2s cubic-bezier(0.16, 1, 0.3, 1) backwards,
     tr-punch 0.7s ease-out 3.22s;
 }
 
@@ -80,35 +80,37 @@
 }
 
 .tr-rise {
-  animation: tr-rise 1.25s cubic-bezier(0.55, 0, 0.3, 1) 0.85s both;
+  transform: translateY(-10px);
+  animation: tr-rise 1.25s cubic-bezier(0.55, 0, 0.3, 1) 0.85s backwards;
 }
 
 .tr-wave {
-  animation: tr-wave 1.25s linear 0.85s both;
+  transform: translateX(40px);
+  animation: tr-wave 1.25s linear 0.85s backwards;
 }
 
 .tr-grow {
   stroke: #ffffff;
   stroke-width: 26;
   stroke-dasharray: 1 1.2;
-  animation: tr-grow 1.25s cubic-bezier(0.45, 0.05, 0.4, 1) 1.85s both;
+  animation: tr-grow 1.25s cubic-bezier(0.45, 0.05, 0.4, 1) 1.85s backwards;
 }
 
 .tr-leaf {
-  animation: tr-leaf 0.65s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  animation: tr-leaf 0.65s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
 }
 
 .tr-star {
   transform-origin: 78.776px 25.5px;
-  animation:
-    tr-star 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) 3.05s both,
-    tr-glow 1.1s ease-out 3.2s;
+  animation: tr-star 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) 3.05s backwards;
 }
 
 .tr-ring {
   stroke: #ffffff;
+  stroke-width: 1.4;
+  opacity: 0;
   transform-origin: 78.776px 25.5px;
-  animation: tr-ring 1s cubic-bezier(0.1, 0.7, 0.3, 1) 3.22s both;
+  animation: tr-ring 1s cubic-bezier(0.1, 0.7, 0.3, 1) 3.22s backwards;
 }
 
 .tr-ray {
@@ -116,12 +118,14 @@
   stroke-width: 0.45;
   stroke-linecap: round;
   stroke-dasharray: 1 2;
-  animation: tr-ray 0.65s cubic-bezier(0.2, 0.6, 0.3, 1) 3.22s both;
+  opacity: 0;
+  animation: tr-ray 0.65s cubic-bezier(0.2, 0.6, 0.3, 1) 3.22s backwards;
 }
 
 .tr-tw {
+  opacity: 0;
   transform-origin: 78.776px 25.5px;
-  animation: tr-tw 0.9s ease-in-out both;
+  animation: tr-tw 0.9s ease-in-out backwards;
 }
 
 .tr-idle {
@@ -209,26 +213,14 @@
   }
 }
 
-@keyframes tr-glow {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 0 transparent);
-  }
-  25% {
-    filter: drop-shadow(0 0 9px #ffffff);
-  }
-}
-
 @keyframes tr-ring {
   0% {
     transform: scale(0);
     opacity: 1;
-    stroke-width: 1.6;
   }
   100% {
     transform: scale(1);
     opacity: 0;
-    stroke-width: 0;
   }
 }
 
@@ -276,7 +268,7 @@
    ========================================================= */
 .sh-cam {
   transform-origin: 74px 100px;
-  animation: sh-cam 2.6s cubic-bezier(0.45, 0, 0.3, 1) 1.8s both;
+  animation: sh-cam 2.6s cubic-bezier(0.45, 0, 0.3, 1) 1.8s backwards;
 }
 
 .sh-hit {
@@ -289,16 +281,16 @@
 }
 
 .sh-fly {
-  animation: sh-fly 0.6s cubic-bezier(0.25, 1.35, 0.45, 1) both;
+  animation: sh-fly 0.6s cubic-bezier(0.25, 1.35, 0.45, 1) backwards;
 }
 
 .sh-core {
   transform-origin: 74px 62px;
-  animation: sh-core 0.65s cubic-bezier(0.25, 1.4, 0.45, 1) both;
+  animation: sh-core 0.65s cubic-bezier(0.25, 1.4, 0.45, 1) backwards;
 }
 
 .sh-ant {
-  animation: sh-ant 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation: sh-ant 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
 }
 
 .sh-wob {
@@ -313,28 +305,21 @@
 
 .sh-shades {
   transform-origin: 74px 67px;
-  animation: sh-shades 2.6s 1.8s both;
-}
-
-.sh-shades path {
-  stroke: #4c079c;
-  stroke-width: 0;
-  stroke-linejoin: round;
-  paint-order: stroke;
-  animation: sh-rim 2.6s 1.8s both;
+  animation: sh-shades 2.6s 1.8s backwards;
 }
 
 .sh-flip {
   transform-origin: 74px 67px;
-  animation: sh-flip 2.6s ease-in-out 1.8s both;
+  animation: sh-flip 2.6s ease-in-out 1.8s backwards;
 }
 
 .sh-eyes {
-  animation: sh-look 1.5s ease-in-out 2.12s both;
+  opacity: 0;
+  animation: sh-look 1.5s ease-in-out 2.12s backwards;
 }
 
 .sh-eye {
-  animation: sh-blink 1.5s linear 2.12s both;
+  animation: sh-blink 1.5s linear 2.12s backwards;
 }
 
 .sh-glint {
@@ -347,18 +332,21 @@
   stroke-width: 1.1;
   stroke-linecap: round;
   stroke-dasharray: 1 2;
-  animation: sh-ray 0.55s ease-out 3.66s both;
+  opacity: 0;
+  animation: sh-ray 0.55s ease-out 3.66s backwards;
 }
 
 .sh-spark {
-  animation: sh-spark 0.8s ease-in-out both;
+  opacity: 0;
+  animation: sh-spark 0.8s ease-in-out backwards;
 }
 
 .sh-wave {
   stroke: #ffffff;
   stroke-width: 1.3;
   stroke-linecap: round;
-  animation: sh-wave 0.5s ease-out 6 both;
+  opacity: 0;
+  animation: sh-wave 0.5s ease-out 6 backwards;
 }
 
 @keyframes sh-core {
@@ -423,21 +411,6 @@
   92%,
   100% {
     transform: translate(0, 0) rotate(720deg) scale(1, 1);
-  }
-}
-
-@keyframes sh-rim {
-  0%,
-  9% {
-    stroke-width: 0;
-  }
-  18%,
-  64% {
-    stroke-width: 4;
-  }
-  72%,
-  100% {
-    stroke-width: 0;
   }
 }
 
@@ -555,8 +528,8 @@
 
 @keyframes sh-glint {
   40% {
-    transform: scale(1.2);
-    filter: drop-shadow(0 0 5px #ffffff);
+    transform: scale(1.22);
+    opacity: 1;
   }
 }
 
@@ -619,22 +592,22 @@
 }
 
 .ck-fill {
-  animation: ck-fill 0.8s cubic-bezier(0.6, 0, 0.25, 1) 0.75s both;
+  animation: ck-fill 0.8s cubic-bezier(0.6, 0, 0.25, 1) 0.75s backwards;
 }
 
 .ck-tick {
   stroke: #ffffff;
   stroke-width: 80;
   stroke-dasharray: 1 1.2;
-  animation: ck-trace 0.3s ease-in-out both;
+  animation: ck-trace 0.3s ease-in-out backwards;
 }
 
 .ck-pop {
-  animation: ck-pop 0.4s ease-out both;
+  animation: ck-pop 0.4s ease-out backwards;
 }
 
 .ck-wipe {
-  animation: ck-wipe 0.45s cubic-bezier(0.3, 1.2, 0.4, 1) both;
+  animation: ck-wipe 0.45s cubic-bezier(0.3, 1.2, 0.4, 1) backwards;
 }
 
 .ck-burst {
@@ -642,17 +615,19 @@
   stroke-width: 16;
   stroke-linecap: round;
   stroke-dasharray: 1 2;
-  animation: ck-burst 0.4s ease-out both;
+  opacity: 0;
+  animation: ck-burst 0.4s ease-out backwards;
 }
 
 .ck-scan {
-  animation: ck-scan 0.75s cubic-bezier(0.45, 0, 0.55, 1) 2.5s both;
+  opacity: 0;
+  animation: ck-scan 0.75s cubic-bezier(0.45, 0, 0.55, 1) 2.5s backwards;
 }
 
 .ck-shield {
   transform-origin: 838px 853px;
   animation:
-    ck-slam 0.55s cubic-bezier(0.6, 0, 0.9, 0.4) 3.05s both,
+    ck-slam 0.55s cubic-bezier(0.6, 0, 0.9, 0.4) 3.05s backwards,
     ck-squash 0.45s ease-out 3.6s,
     ck-shake 0.55s linear 4.4s;
 }
@@ -667,14 +642,14 @@
 .ck-bar {
   transform-origin: 840px 868px;
   animation:
-    ck-bar 0.45s cubic-bezier(0.4, 0, 0.6, 1) 3.75s both,
+    ck-bar 0.45s cubic-bezier(0.4, 0, 0.6, 1) 3.75s backwards,
     ck-blink 0.6s steps(1) 4.45s;
 }
 
 .ck-dot {
   transform-origin: 841px 942px;
   animation:
-    ck-dot 0.55s ease-out 4s both,
+    ck-dot 0.55s ease-out 4s backwards,
     ck-blink 0.6s steps(1) 4.45s;
 }
 
@@ -682,9 +657,10 @@
   stroke: #ffffff;
   stroke-width: 2;
   stroke-linejoin: round;
+  opacity: 0;
   transform-origin: 838px 853px;
   vector-effect: non-scaling-stroke;
-  animation: ck-echo 1s cubic-bezier(0.1, 0.6, 0.3, 1) both;
+  animation: ck-echo 1s cubic-bezier(0.1, 0.6, 0.3, 1) backwards;
 }
 
 @keyframes ck-draw {
@@ -884,15 +860,15 @@
 
 .pd-base {
   transform-origin: 627px 980px;
-  animation: pd-base 0.6s cubic-bezier(0.75, 0, 0.2, 1) both;
+  animation: pd-base 0.6s cubic-bezier(0.75, 0, 0.2, 1) backwards;
 }
 
 .pd-rise {
-  animation: pd-rise 0.6s cubic-bezier(0.3, 1.45, 0.5, 1) both;
+  animation: pd-rise 0.6s cubic-bezier(0.3, 1.45, 0.5, 1) backwards;
 }
 
 .pd-launch {
-  animation: pd-launch 0.65s cubic-bezier(0.3, 0, 0.3, 1) both;
+  animation: pd-launch 0.65s cubic-bezier(0.3, 0, 0.3, 1) backwards;
 }
 
 .pd-hop {
@@ -900,11 +876,11 @@
 }
 
 .pd-stamp {
-  animation: pd-stamp 0.38s cubic-bezier(0.5, 0, 0.8, 0.6) both;
+  animation: pd-stamp 0.38s cubic-bezier(0.5, 0, 0.8, 0.6) backwards;
 }
 
 .pd-ray {
-  animation: pd-ray 0.5s cubic-bezier(0.2, 1.8, 0.4, 1) both;
+  animation: pd-ray 0.5s cubic-bezier(0.2, 1.8, 0.4, 1) backwards;
 }
 
 .pd-beat {
@@ -912,30 +888,33 @@
 }
 
 .pd-beamL {
+  opacity: 0;
   transform-origin: 627px 60px;
-  animation: pd-swingL 1.2s ease-in-out 1.95s both;
+  animation: pd-swingL 1.2s ease-in-out 1.95s backwards;
 }
 
 .pd-beamR {
+  opacity: 0;
   transform-origin: 627px 60px;
-  animation: pd-swingR 1.2s ease-in-out 1.95s both;
+  animation: pd-swingR 1.2s ease-in-out 1.95s backwards;
 }
 
 .pd-cx {
-  animation: pd-cx linear forwards;
+  animation: pd-cx linear backwards;
 }
 
 .pd-cy {
   opacity: 0;
-  animation: pd-cy linear forwards;
+  animation: pd-cy linear backwards;
 }
 
 .pd-spin {
-  animation: pd-spin linear forwards;
+  animation: pd-spin linear backwards;
 }
 
 .pd-tw {
-  animation: pd-tw 0.9s ease-in-out both;
+  opacity: 0;
+  animation: pd-tw 0.9s ease-in-out backwards;
 }
 
 @keyframes pd-base {

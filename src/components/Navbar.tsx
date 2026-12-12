@@ -14,12 +14,16 @@ export function Navbar() {
   const navRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 24);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const sentinel = document.querySelector('.nova-scroll-sentinel');
+    if (!sentinel) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        setScrolled(!entries[0]?.isIntersecting);
+      },
+      { threshold: 0 },
+    );
+    io.observe(sentinel);
+    return () => io.disconnect();
   }, []);
 
   useEffect(() => {
@@ -76,9 +80,12 @@ export function Navbar() {
           </svg>
           <span className="nova-avatar-ring">
             <img
-              src="/avatar-mascot.png"
+              src="/avatar-mascot.webp"
               alt="Nova mascot avatar"
               className="nova-avatar-img"
+              width={31}
+              height={31}
+              decoding="async"
             />
           </span>
         </button>

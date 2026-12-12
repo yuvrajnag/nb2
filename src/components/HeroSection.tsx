@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { NovaBlazeTitle } from './NovaBlazeTitle';
 import { NovaLogo } from './NovaLogo';
 
@@ -19,6 +20,66 @@ function MarqueeSequence({ prefix }: { prefix: string }) {
 }
 
 export function HeroSection() {
+  const heroRef = useRef<HTMLElement>(null);
+  const floaterRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    const floater = floaterRef.current;
+    const vid = videoRef.current;
+    if (!hero || !floater || !vid) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reducedMotion.matches) return;
+
+    let heroInView = true;
+    let floaterInView = false;
+    let flightStarted = false;
+
+    const syncPlay = () => {
+      if (heroInView && floaterInView && flightStarted && !document.hidden) {
+        void vid.play().catch(() => {});
+      } else if (!vid.paused) {
+        vid.pause();
+      }
+    };
+
+    const startTimer = window.setTimeout(() => {
+      flightStarted = true;
+      syncPlay();
+    }, 4800);
+
+    const heroObserver = new IntersectionObserver(
+      (entries) => {
+        heroInView = Boolean(entries[0]?.isIntersecting);
+        syncPlay();
+      },
+      { rootMargin: '0px' },
+    );
+    heroObserver.observe(hero);
+
+    const floaterObserver = new IntersectionObserver(
+      (entries) => {
+        floaterInView = Boolean(entries[0]?.isIntersecting);
+        syncPlay();
+      },
+      { rootMargin: '60px' },
+    );
+    floaterObserver.observe(floater);
+
+    const onVisChange = () => syncPlay();
+    document.addEventListener('visibilitychange', onVisChange);
+
+    return () => {
+      window.clearTimeout(startTimer);
+      heroObserver.disconnect();
+      floaterObserver.disconnect();
+      document.removeEventListener('visibilitychange', onVisChange);
+      vid.pause();
+    };
+  }, []);
+
   const handleScrollDown = () => {
     window.scrollBy({
       top: window.innerHeight,
@@ -27,20 +88,23 @@ export function HeroSection() {
   };
 
   return (
-    <section id="hero" className="nova-hero">
+    <section id="hero" ref={heroRef} className="nova-hero">
       <div className="nova-hero-spacer" aria-hidden="true" />
 
-      <div className="nova-hero-floater" aria-hidden="true">
+      <div className="nova-hero-floater" ref={floaterRef} aria-hidden="true">
         <video
+          ref={videoRef}
           className="nova-hero-floater-video"
-          autoPlay
           loop
           muted
           playsInline
-          preload="auto"
+          preload="none"
+          poster="/zeno-float-poster.webp"
+          width={320}
+          height={306}
           disablePictureInPicture
         >
-          <source src="/robot-loop-smooth.webm" type="video/webm" />
+          <source src="/robot-loop-30.webm" type="video/webm" />
         </video>
       </div>
 

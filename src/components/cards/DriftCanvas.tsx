@@ -10,7 +10,7 @@ interface DriftCanvasProps {
 const VERTEX_SHADER = 'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}';
 
 const FRAGMENT_SHADERS: Record<DriftVariant, string> = {
-  magenta: `precision highp float;
+  magenta: `precision mediump float;
 uniform vec2 r;uniform float t;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -36,7 +36,7 @@ void main(){
  col+=(h(gl_FragCoord.xy)-.5)/255.*2.;
  gl_FragColor=vec4(col,1);
 }`,
-  green: `precision highp float;
+  green: `precision mediump float;
 uniform vec2 r;uniform float t;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -62,7 +62,7 @@ void main(){
  col+=(h(gl_FragCoord.xy)-.5)/255.*2.;
  gl_FragColor=vec4(col,1);
 }`,
-  violet: `precision highp float;
+  violet: `precision mediump float;
 uniform vec2 r;uniform float t;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -88,7 +88,7 @@ void main(){
  col+=(h(gl_FragCoord.xy)-.5)/255.*2.;
  gl_FragColor=vec4(col,1);
 }`,
-  amber: `precision highp float;
+  amber: `precision mediump float;
 uniform vec2 r;uniform float t;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -114,7 +114,7 @@ void main(){
  col+=(h(gl_FragCoord.xy)-.5)/255.*2.;
  gl_FragColor=vec4(col,1);
 }`,
-  ember: `precision highp float;
+  ember: `precision mediump float;
 uniform vec2 r;uniform float t;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -140,7 +140,7 @@ void main(){
  col+=(h(gl_FragCoord.xy)-.5)/255.*2.;
  gl_FragColor=vec4(col,1);
 }`,
-  rust: `precision highp float;
+  rust: `precision mediump float;
 uniform vec2 r;uniform float t;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -168,6 +168,59 @@ void main(){
 }`,
 };
 
+// Shared scroll-pause coordinator: pauses all WebGL loops while actively scrolling,
+// resumes 150ms after scrolling stops.
+type ScrollListener = (scrolling: boolean) => void;
+const scrollListeners = new Set<ScrollListener>();
+let globalScrolling = false;
+let scrollStopTimer: number | undefined;
+let scrollAttached = false;
+
+function handleGlobalScroll() {
+  if (!globalScrolling) {
+    globalScrolling = true;
+    scrollListeners.forEach((fn) => fn(true));
+  }
+  if (scrollStopTimer !== undefined) window.clearTimeout(scrollStopTimer);
+  scrollStopTimer = window.setTimeout(() => {
+    scrollStopTimer = undefined;
+    globalScrolling = false;
+    scrollListeners.forEach((fn) => fn(false));
+  }, 150);
+}
+
+function subscribeScrollState(fn: ScrollListener): () => void {
+  scrollListeners.add(fn);
+  if (!scrollAttached && typeof window !== 'undefined') {
+    scrollAttached = true;
+    window.addEventListener('scroll', handleGlobalScroll, { passive: true });
+  }
+  return () => {
+    scrollListeners.delete(fn);
+    if (scrollListeners.size === 0 && scrollAttached && typeof window !== 'undefined') {
+      scrollAttached = false;
+      window.removeEventListener('scroll', handleGlobalScroll);
+      if (scrollStopTimer !== undefined) {
+        window.clearTimeout(scrollStopTimer);
+        scrollStopTimer = undefined;
+      }
+      globalScrolling = false;
+    }
+  };
+}
+
+function isLowEndDevice(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const cores = navigator.hardwareConcurrency;
+  if (typeof cores === 'number' && cores <= 4) return true;
+  const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+  if (typeof mem === 'number' && mem <= 4) return true;
+  return false;
+}
+
+const MAX_INTERNAL_WIDTH = 256;
+const FRAME_INTERVAL_MS = 1000 / 30;
+
 export function DriftCanvas({ variant, className = '' }: DriftCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -175,84 +228,102 @@ export function DriftCanvas({ variant, className = '' }: DriftCanvasProps) {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const gl = canvas.getContext('webgl', {
-      antialias: false,
-      alpha: false,
-      depth: false,
-      stencil: false,
-      powerPreference: 'default',
-    });
-    if (!gl) return;
-
-    const program = gl.createProgram();
-    if (!program) return;
-
-    const vs = gl.createShader(gl.VERTEX_SHADER);
-    const fs = gl.createShader(gl.FRAGMENT_SHADER);
-    if (!vs || !fs) return;
-
-    gl.shaderSource(vs, VERTEX_SHADER);
-    gl.compileShader(vs);
-    gl.shaderSource(fs, FRAGMENT_SHADERS[variant]);
-    gl.compileShader(fs);
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
-    gl.linkProgram(program);
-    gl.useProgram(program);
-
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 3, -1, -1, 3]),
-      gl.STATIC_DRAW,
-    );
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-
-    const locR = gl.getUniformLocation(program, 'r');
-    const locT = gl.getUniformLocation(program, 't');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const staticOnly = reducedMotion.matches || isLowEndDevice();
+
+    let gl: WebGLRenderingContext | null = null;
+    let program: WebGLProgram | null = null;
+    let vs: WebGLShader | null = null;
+    let fs: WebGLShader | null = null;
+    let buffer: WebGLBuffer | null = null;
+    let locR: WebGLUniformLocation | null = null;
+    let locT: WebGLUniformLocation | null = null;
+    let initialized = false;
+    let initFailed = false;
 
     let width = 0;
     let height = 0;
     let inView = false;
+    let scrolling = globalScrolling;
     let rafId = 0;
     let disposed = false;
+    let lastDrawMs = 0;
+    let lastTimestampMs = 0;
+    let hasStaticFrame = false;
 
     const syncSize = (cssW: number, cssH: number) => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const nextW = Math.max(1, Math.round(cssW * dpr));
-      const nextH = Math.max(1, Math.round(cssH * dpr));
-      if (nextW !== width || nextH !== height) {
-        width = nextW;
-        height = nextH;
+      if (!gl || cssW <= 0 || cssH <= 0) return;
+      const targetW = Math.max(32, Math.min(MAX_INTERNAL_WIDTH, Math.round(cssW * 0.5)));
+      const targetH = Math.max(16, Math.round(targetW * (cssH / cssW)));
+      if (targetW !== width || targetH !== height) {
+        width = targetW;
+        height = targetH;
         canvas.width = width;
         canvas.height = height;
         gl.viewport(0, 0, width, height);
       }
     };
 
+    const initWebGL = (): boolean => {
+      if (initialized) return true;
+      if (initFailed || disposed) return false;
+
+      gl = canvas.getContext('webgl', {
+        antialias: false,
+        alpha: false,
+        depth: false,
+        stencil: false,
+        preserveDrawingBuffer: false,
+        powerPreference: 'low-power',
+      });
+      if (!gl) {
+        initFailed = true;
+        return false;
+      }
+
+      program = gl.createProgram();
+      vs = gl.createShader(gl.VERTEX_SHADER);
+      fs = gl.createShader(gl.FRAGMENT_SHADER);
+      if (!program || !vs || !fs) {
+        initFailed = true;
+        return false;
+      }
+
+      gl.shaderSource(vs, VERTEX_SHADER);
+      gl.compileShader(vs);
+      gl.shaderSource(fs, FRAGMENT_SHADERS[variant]);
+      gl.compileShader(fs);
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      gl.useProgram(program);
+
+      buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 3, -1, -1, 3]),
+        gl.STATIC_DRAW,
+      );
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+      locR = gl.getUniformLocation(program, 'r');
+      locT = gl.getUniformLocation(program, 't');
+      initialized = true;
+
+      const rect = canvas.getBoundingClientRect();
+      syncSize(rect.width, rect.height);
+      return true;
+    };
+
     const renderFrame = (ms: number) => {
-      if (disposed || width === 0 || height === 0) return;
+      if (disposed || !gl || width === 0 || height === 0) return;
+      lastTimestampMs = ms;
       gl.uniform2f(locR, width, height);
-      gl.uniform1f(locT, reducedMotion.matches ? 0 : (ms / 1000) * 3.5);
+      gl.uniform1f(locT, staticOnly ? 0 : (ms / 1000) * 3.5);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-    };
-
-    const tick = (ms: number) => {
-      rafId = 0;
-      if (disposed || !inView) return;
-      renderFrame(ms);
-      if (!reducedMotion.matches) {
-        rafId = window.requestAnimationFrame(tick);
-      }
-    };
-
-    const startLoop = () => {
-      if (!rafId && inView && !disposed) {
-        rafId = window.requestAnimationFrame(tick);
-      }
+      hasStaticFrame = true;
     };
 
     const stopLoop = () => {
@@ -262,40 +333,74 @@ export function DriftCanvas({ variant, className = '' }: DriftCanvasProps) {
       }
     };
 
-    const rect = canvas.getBoundingClientRect();
-    syncSize(rect.width, rect.height);
-    renderFrame(performance.now());
+    const tick = (ms: number) => {
+      rafId = 0;
+      if (disposed || !inView || scrolling || staticOnly) return;
+      if (ms - lastDrawMs >= FRAME_INTERVAL_MS) {
+        lastDrawMs = ms;
+        renderFrame(ms);
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const updatePlayback = () => {
+      if (disposed) return;
+      if (!inView) {
+        stopLoop();
+        return;
+      }
+      if (scrolling) {
+        stopLoop();
+        if (initialized && !hasStaticFrame) renderFrame(lastTimestampMs || performance.now());
+        return;
+      }
+      if (!initialized && !initWebGL()) return;
+      if (staticOnly) {
+        stopLoop();
+        if (!hasStaticFrame) renderFrame(0);
+        return;
+      }
+      if (!rafId) {
+        lastDrawMs = 0;
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
 
     const resizeObserver = new ResizeObserver((entries) => {
+      if (!initialized) return;
       const box = entries[0]?.contentRect;
       if (!box) return;
       syncSize(box.width, box.height);
-      if (!rafId) renderFrame(performance.now());
+      if (!rafId) renderFrame(staticOnly ? 0 : lastTimestampMs);
     });
     resizeObserver.observe(canvas);
 
     const intersectionObserver = new IntersectionObserver(
       (entries) => {
         inView = Boolean(entries[0]?.isIntersecting);
-        if (inView) {
-          startLoop();
-        } else {
-          stopLoop();
-        }
+        updatePlayback();
       },
-      { rootMargin: '120px 0px' },
+      { rootMargin: '0px' },
     );
     intersectionObserver.observe(canvas);
+
+    const unsubScroll = subscribeScrollState((nextScrolling) => {
+      scrolling = nextScrolling;
+      updatePlayback();
+    });
 
     return () => {
       disposed = true;
       stopLoop();
+      unsubScroll();
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
-      gl.deleteBuffer(buffer);
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
-      gl.deleteProgram(program);
+      if (gl) {
+        if (buffer) gl.deleteBuffer(buffer);
+        if (vs) gl.deleteShader(vs);
+        if (fs) gl.deleteShader(fs);
+        if (program) gl.deleteProgram(program);
+      }
     };
   }, [variant]);
 

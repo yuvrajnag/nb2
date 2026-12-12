@@ -9,6 +9,7 @@ import { SparkleField } from './components/SparkleField';
 export function App() {
   return (
     <div className="nova-page">
+      <div className="nova-scroll-sentinel" aria-hidden="true" />
       <SparkleField />
       <Navbar />
       <main className="nova-main">

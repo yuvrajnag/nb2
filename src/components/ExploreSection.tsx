@@ -27,7 +27,7 @@ interface CompactCardConfig {
   id: string;
   title: string;
   href: string;
-  drift: DriftVariant;
+  drift: 'amber' | 'ember';
   Logo: ComponentType<LogoComponentProps>;
   delayMs: number;
 }
@@ -94,7 +94,7 @@ function FeatureCard({ card }: { card: FeatureCardConfig }) {
   const isDesktopGrid =
     typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
 
-  const { ref, isVisible } = useRevealOnScroll<HTMLElement>({
+  const { ref, isVisible, inView } = useRevealOnScroll<HTMLElement>({
     threshold: 0.22,
     rootMargin: '0px 0px -6% 0px',
     delayMs: isDesktopGrid ? card.desktopDelayMs : 0,
@@ -113,7 +113,9 @@ function FeatureCard({ card }: { card: FeatureCardConfig }) {
         <h2 className="nova-feature-heading">{card.title}</h2>
 
         <div
-          className={`nova-feature-logo-stage${isVisible ? '' : ' nova-anim-paused'}`}
+          className={`nova-feature-logo-stage${
+            !isVisible ? ' nova-anim-paused' : !inView ? ' nova-anim-out-of-view' : ''
+          }`}
         >
           <Logo className={card.logoClassName} />
         </div>
@@ -146,7 +148,7 @@ function FeatureCard({ card }: { card: FeatureCardConfig }) {
 }
 
 function CompactCard({ card }: { card: CompactCardConfig }) {
-  const { ref, isVisible } = useRevealOnScroll<HTMLAnchorElement>({
+  const { ref, isVisible, inView } = useRevealOnScroll<HTMLAnchorElement>({
     threshold: 0.3,
     rootMargin: '0px 0px -4% 0px',
     delayMs: card.delayMs,
@@ -162,9 +164,10 @@ function CompactCard({ card }: { card: CompactCardConfig }) {
       className={`nova-compact-card${isVisible ? ' nova-compact-card--visible' : ''}`}
     >
       <span
-        className={`nova-compact-badge${isVisible ? '' : ' nova-anim-paused'}`}
+        className={`nova-compact-badge nova-compact-badge--${card.drift}${
+          !isVisible ? ' nova-anim-paused' : !inView ? ' nova-anim-out-of-view' : ''
+        }`}
       >
-        <DriftCanvas variant={card.drift} />
         <Logo className="nova-compact-logo" />
       </span>
 

@@ -252,10 +252,12 @@ export function RepNovaSection() {
 
         <div className="nova-rep-stage">
           <img
-            src="/zeno-rose.png"
+            src="/zeno-rose.webp"
             alt="ZENO lounging with a rose"
             className="nova-rep-robot"
-            loading="eager"
+            width={328}
+            height={243}
+            loading="lazy"
             decoding="async"
           />
 

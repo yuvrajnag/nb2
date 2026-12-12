@@ -1,3 +1,28 @@
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/dm-sans-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Archivo Black';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/archivo-black-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+  src: url('/fonts/orbitron-digits.woff2') format('woff2');
+}
+
 *,
 *::before,
 *::after {
@@ -31,7 +56,7 @@ body {
 }
 
 #root {
-  min-height: 100dvh;
+  min-height: 100svh;
   width: 100%;
   position: relative;
 }
@@ -40,7 +65,7 @@ body {
 .nova-page {
   position: relative;
   width: 100%;
-  min-height: 100dvh;
+  min-height: 100svh;
   background: linear-gradient(
     180deg,
     #050a2a 0%,
@@ -53,6 +78,15 @@ body {
     #405ae8 92%,
     #4c6bfd 100%
   );
+}
+
+.nova-scroll-sentinel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 24px;
+  pointer-events: none;
 }
 
 .nova-main {
@@ -76,29 +110,39 @@ body {
   position: absolute;
   display: grid;
   place-items: center;
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.35);
-  animation: novaSparkleAppear 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: opacity, transform;
+  opacity: 1;
+  transform: translate(-50%, -50%);
+  animation: novaSparkleAppear 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .nova-sparkle-star {
   width: 100%;
   height: 100%;
   display: block;
-  filter: drop-shadow(0 0 6px rgba(175, 205, 255, 0.85));
   animation: novaSparkleTwinkle 4.8s ease-in-out infinite;
-  will-change: opacity, transform;
 }
 
 .nova-sparkle-dot {
   width: 100%;
   height: 100%;
   border-radius: 9999px;
-  background: #ffffff;
-  box-shadow: 0 0 6px rgba(155, 192, 255, 0.9);
+  background: radial-gradient(circle, #ffffff 35%, rgba(155, 192, 255, 0) 100%);
   animation: novaSparkleTwinkle 4.4s ease-in-out infinite;
-  will-change: opacity, transform;
+}
+
+.nova-sparkle-wrap.is-offscreen {
+  visibility: hidden;
+}
+
+.nova-sparkle-wrap.is-offscreen .nova-sparkle-star,
+.nova-sparkle-wrap.is-offscreen .nova-sparkle-dot {
+  animation: none;
+}
+
+@media (max-width: 767px) {
+  .nova-sparkle-desktop-only {
+    display: none;
+  }
 }
 
 @keyframes novaSparkleAppear {
@@ -151,7 +195,7 @@ body {
   justify-content: center;
   text-decoration: none;
   transition: transform 200ms ease, opacity 200ms ease;
-  animation: novaHeaderDrop 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.55s both;
+  animation: novaHeaderDrop 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.55s backwards;
 }
 
 .nova-brand-link:hover {
@@ -174,7 +218,7 @@ body {
 
 .nova-menu-wrap {
   position: relative;
-  animation: novaHeaderDrop 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.65s both;
+  animation: novaHeaderDrop 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.65s backwards;
 }
 
 @keyframes novaHeaderDrop {
@@ -297,7 +341,6 @@ body {
   position: relative;
   width: 100%;
   min-height: 100svh;
-  min-height: 100dvh;
   padding-bottom: clamp(32px, 5vh, 48px);
   display: flex;
   flex-direction: column;
@@ -323,7 +366,6 @@ body {
   opacity: 0;
   transform: translate3d(calc(-100% - 24px), 44vh, 0) rotate(12deg);
   animation: novaHeroZenoFlight 78s linear 4.9s infinite;
-  will-change: transform, opacity;
 }
 
 .nova-hero-floater-video {
@@ -331,29 +373,25 @@ body {
   height: auto;
   display: block;
   background: transparent;
-  animation: novaHeroZenoBob 8s ease-in-out infinite;
-  will-change: transform;
 }
 
-@keyframes novaHeroZenoBob {
-  0%,
-  100% {
-    transform: translate3d(0, -6px, 0) rotate(-2deg);
-  }
-  50% {
-    transform: translate3d(0, 6px, 0) rotate(2deg);
-  }
-}
-
-/* Pass 1: subtext left (44vh) -> main title top-right (6vh) | short pause | Pass 2: main title top-left (6vh) -> subtext right (46vh) */
+/* Single-layer diagonal flight with gentle wave arc (no nested bob layer) */
 @keyframes novaHeroZenoFlight {
   0% {
     opacity: 1;
     transform: translate3d(calc(-100% - 24px), 44vh, 0) rotate(12deg);
   }
+  11% {
+    opacity: 1;
+    transform: translate3d(14vw, 32vh, 0) rotate(10deg);
+  }
   22% {
     opacity: 1;
-    transform: translate3d(40vw, 23vh, 0) rotate(7deg);
+    transform: translate3d(40vw, 24vh, 0) rotate(7deg);
+  }
+  33% {
+    opacity: 1;
+    transform: translate3d(70vw, 13.5vh, 0) rotate(11deg);
   }
   44% {
     opacity: 1;
@@ -371,9 +409,17 @@ body {
     opacity: 1;
     transform: translate3d(calc(-100% - 24px), 6vh, 0) rotate(64deg);
   }
+  61% {
+    opacity: 1;
+    transform: translate3d(14vw, 17.5vh, 0) rotate(62deg);
+  }
   72% {
     opacity: 1;
-    transform: translate3d(40vw, 27vh, 0) rotate(60deg);
+    transform: translate3d(40vw, 26.5vh, 0) rotate(60deg);
+  }
+  83% {
+    opacity: 1;
+    transform: translate3d(70vw, 37.5vh, 0) rotate(64deg);
   }
   94% {
     opacity: 1;
@@ -420,7 +466,7 @@ body {
 }
 
 .nova-title-letter {
-  animation: novaLetterUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: novaLetterUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @keyframes novaLetterUp {
@@ -444,7 +490,7 @@ body {
 
 .nova-hero-subtext span {
   display: block;
-  animation: novaSoftIn 0.8s ease-out 1.5s both;
+  animation: novaSoftIn 0.8s ease-out 1.5s backwards;
 }
 
 .nova-hero-subtext span + span {
@@ -455,12 +501,10 @@ body {
   from {
     opacity: 0;
     transform: translateY(12px);
-    filter: blur(6px);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 
@@ -471,7 +515,7 @@ body {
   font-size: clamp(0.95rem, 3.9vw, 1.18rem);
   font-weight: 400;
   line-height: 1.3;
-  animation: novaSoftIn 0.8s ease-out 1.85s both;
+  animation: novaSoftIn 0.8s ease-out 1.85s backwards;
 }
 
 .nova-hero-powered strong {
@@ -495,7 +539,7 @@ body {
   line-height: 1.2;
   letter-spacing: -0.015em;
   text-decoration: none;
-  animation: novaFadeRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2.15s both;
+  animation: novaFadeRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2.15s backwards;
 }
 
 @keyframes novaFadeRise {
@@ -541,7 +585,7 @@ body {
   place-items: center;
   z-index: 5;
   transition: transform 200ms ease;
-  animation: novaScrollReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) 2.9s both;
+  animation: novaScrollReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) 2.9s backwards;
 }
 
 @keyframes novaScrollReveal {
@@ -597,7 +641,7 @@ body {
   overflow: hidden;
   padding: 8px 0 10px;
   user-select: none;
-  animation: novaMarqueeReveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) 2.45s both;
+  animation: novaMarqueeReveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) 2.45s backwards;
 }
 
 @keyframes novaMarqueeReveal {
@@ -614,7 +658,6 @@ body {
 .nova-marquee-track {
   display: flex;
   width: max-content;
-  will-change: transform;
   animation: novaMarqueeScroll 24s linear infinite;
 }
 
@@ -666,6 +709,8 @@ body {
   position: relative;
   width: 100%;
   padding: 28px 18px 80px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 910px;
 }
 
 .nova-explore-inner {
@@ -693,16 +738,15 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.28);
   background: rgba(217, 217, 217, 0.12);
   opacity: 0;
-  transform: translate3d(0, 28px, 0);
+  transform: translateY(28px);
   transition:
     opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
 }
 
 .nova-feature-card--visible {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: none;
 }
 
 /* Inner Animated WebGL Drift Gradient Banner */
@@ -877,18 +921,17 @@ body {
   color: #ffffff;
   text-decoration: none;
   opacity: 0;
-  transform: translate3d(0, 24px, 0);
+  transform: translateY(24px);
   transition:
     opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
     background-color 180ms ease,
     border-color 180ms ease;
-  will-change: opacity, transform;
 }
 
 .nova-compact-card--visible {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: none;
 }
 
 .nova-compact-card:hover {
@@ -908,6 +951,25 @@ body {
   overflow: hidden;
   contain: layout paint style;
   isolation: isolate;
+  background-size: 100% 180%;
+  animation: novaBadgeDrift 8s ease-in-out infinite alternate;
+}
+
+.nova-compact-badge--amber {
+  background-image: linear-gradient(165deg, #fdaa05 0%, #fdb307 25%, #fdc407 50%, #fddb07 72%, #fdf809 100%);
+}
+
+.nova-compact-badge--ember {
+  background-image: linear-gradient(165deg, #fc4102 0%, #fc5302 25%, #fc6b03 50%, #fc8802 72%, #fdc203 100%);
+}
+
+@keyframes novaBadgeDrift {
+  0% {
+    background-position: 50% 0%;
+  }
+  100% {
+    background-position: 50% 100%;
+  }
 }
 
 .nova-compact-logo {
@@ -927,6 +989,15 @@ body {
 
 .nova-anim-paused svg * {
   animation-name: none !important;
+}
+
+/* Pause already-started SVG logo animations whenever card scrolls out of view */
+.nova-anim-out-of-view svg * {
+  animation-play-state: paused !important;
+}
+
+.nova-compact-badge.nova-anim-out-of-view {
+  animation-play-state: paused;
 }
 
 .nova-compact-logo svg {
@@ -967,6 +1038,8 @@ body {
   width: 100%;
   padding: 12px 18px 96px;
   overflow-x: clip;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 295px;
 }
 
 .nova-rep-inner {
@@ -996,7 +1069,6 @@ body {
   transition:
     transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.05s,
     opacity 0.22s ease 0.05s;
-  will-change: transform, opacity;
 }
 
 .nova-rep--visible .nova-rep-line {
@@ -1030,13 +1102,12 @@ body {
 
 .nova-rep-char {
   display: inline-block;
-  transform: translate3d(0, 118%, 0);
+  transform: translateY(118%);
   transition: transform 0.64s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
 }
 
 .nova-rep--visible .nova-rep-char {
-  transform: translate3d(0, 0, 0);
+  transform: none;
 }
 
 .nova-rep-space {
@@ -1060,19 +1131,15 @@ body {
   display: block;
   white-space: nowrap;
   opacity: 0;
-  transform: translate3d(0, 12px, 0);
-  filter: blur(6px);
+  transform: translateY(12px);
   transition:
     opacity 0.6s ease-out,
-    transform 0.6s ease-out,
-    filter 0.6s ease-out;
-  will-change: opacity, transform, filter;
+    transform 0.6s ease-out;
 }
 
 .nova-rep--visible .nova-rep-subline {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
-  filter: none;
+  transform: none;
 }
 
 .nova-rep-stage {
@@ -1094,16 +1161,15 @@ body {
     inset 0 1px 1px rgba(255, 255, 255, 0.28),
     inset 0 -1px 1px rgba(255, 255, 255, 0.08);
   opacity: 0;
-  transform: translate3d(0, 22px, 0);
+  transform: translateY(22px);
   transition:
     opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1) 1.35s,
     transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) 1.35s;
-  will-change: opacity, transform;
 }
 
 .nova-rep--visible .nova-rep-glass-card {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: none;
 }
 
 .nova-rep-rust-bar {
@@ -1132,16 +1198,15 @@ body {
   pointer-events: none;
   user-select: none;
   opacity: 0;
-  transform: translate3d(18px, -16px, 0) scale(0.88);
+  transform: translate(18px, -16px) scale(0.88);
   transition:
     opacity 0.55s ease-out 1.62s,
     transform 0.66s cubic-bezier(0.22, 1.24, 0.36, 1) 1.62s;
-  will-change: opacity, transform;
 }
 
 .nova-rep--visible .nova-rep-robot {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: none;
 }
 
 /* Step 6: Official Nova Blaze bio tag — Center-Out Star Burst + Radiate + Shimmer */
@@ -1165,32 +1230,36 @@ body {
   opacity: 0;
 }
 
+.nova-rep--visible .nova-bio-glyph {
+  opacity: 1;
+}
+
 .nova-bio-shine {
   opacity: 0;
 }
 
 .nova-rep--visible .nova-bio-star {
-  animation: novaBioStarPop 0.58s cubic-bezier(0.22, 1.45, 0.36, 1) both;
+  animation: novaBioStarPop 0.58s cubic-bezier(0.22, 1.45, 0.36, 1) backwards;
 }
 
 .nova-rep--visible .nova-bio-rad-l {
-  animation: novaBioRadLeft 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: novaBioRadLeft 0.48s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .nova-rep--visible .nova-bio-rad-r {
-  animation: novaBioRadRight 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: novaBioRadRight 0.48s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .nova-rep--visible .nova-bio-chev-l {
-  animation: novaBioChevLeft 0.44s cubic-bezier(0.22, 1.3, 0.36, 1) both;
+  animation: novaBioChevLeft 0.44s cubic-bezier(0.22, 1.3, 0.36, 1) backwards;
 }
 
 .nova-rep--visible .nova-bio-chev-r {
-  animation: novaBioChevRight 0.44s cubic-bezier(0.22, 1.3, 0.36, 1) both;
+  animation: novaBioChevRight 0.44s cubic-bezier(0.22, 1.3, 0.36, 1) backwards;
 }
 
 .nova-rep--visible .nova-bio-shine {
-  animation: novaBioShineSweep 0.78s cubic-bezier(0.4, 0, 0.2, 1) 2.52s both;
+  animation: novaBioShineSweep 0.78s cubic-bezier(0.4, 0, 0.2, 1) 2.52s backwards;
 }
 
 /* Replay fast burst & shine immediately when user clicks Copy Bio */
@@ -1200,12 +1269,12 @@ body {
 }
 
 .nova-rep--visible .nova-rep-bio-wrap.is-replaying .nova-bio-star {
-  animation: novaBioStarReplay 0.52s cubic-bezier(0.22, 1.4, 0.36, 1) both !important;
+  animation: novaBioStarReplay 0.52s cubic-bezier(0.22, 1.4, 0.36, 1) backwards !important;
   animation-delay: 0s !important;
 }
 
 .nova-rep--visible .nova-rep-bio-wrap.is-replaying .nova-bio-shine {
-  animation: novaBioShineSweep 0.65s cubic-bezier(0.4, 0, 0.2, 1) 0.04s both;
+  animation: novaBioShineSweep 0.65s cubic-bezier(0.4, 0, 0.2, 1) 0.04s backwards;
 }
 
 @keyframes novaBioStarPop {
@@ -1322,8 +1391,7 @@ body {
   cursor: pointer;
   white-space: nowrap;
   opacity: 0;
-  transform: translate3d(0, 16px, 0);
-  will-change: opacity, transform;
+  transform: translateY(16px);
 }
 
 .nova-rep-btn-icon {
@@ -1369,7 +1437,7 @@ body {
 .nova-rep--visible .nova-rep-btn--copy,
 .nova-rep--visible .nova-rep-btn--frame {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: none;
 }
 
 /* =========================================================
@@ -1380,6 +1448,8 @@ body {
   width: 100%;
   padding: 12px 14px 110px;
   overflow-x: clip;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 261px;
 }
 
 .nova-faq-inner {
@@ -1409,7 +1479,6 @@ body {
   transition:
     transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.05s,
     opacity 0.22s ease 0.05s;
-  will-change: transform, opacity;
 }
 
 .nova-faq--visible .nova-faq-line {
@@ -1443,13 +1512,12 @@ body {
 
 .nova-faq-char {
   display: inline-block;
-  transform: translate3d(0, 118%, 0);
+  transform: translateY(118%);
   transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
 }
 
 .nova-faq--visible .nova-faq-char {
-  transform: translate3d(0, 0, 0);
+  transform: none;
 }
 
 /* Free-text FAQ list with slim divider lines (no cards) */
@@ -1462,11 +1530,10 @@ body {
 .nova-faq-item {
   border-bottom: 1px solid rgba(202, 210, 249, 0.22);
   opacity: 0;
-  transform: translate3d(0, 18px, 0);
+  transform: translateY(18px);
   transition:
     opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
 }
 
 .nova-faq-item:last-child {
@@ -1475,7 +1542,7 @@ body {
 
 .nova-faq--visible .nova-faq-item {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: none;
 }
 
 .nova-faq-trigger {
@@ -1579,13 +1646,13 @@ body {
   line-height: 1.52;
   letter-spacing: 0.005em;
   opacity: 0;
-  transform: translate3d(0, -6px, 0);
+  transform: translateY(-6px);
   transition: opacity 0.28s ease 0.06s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.06s;
 }
 
 .nova-faq-item.is-open .nova-faq-answer {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: none;
 }
 
 /* =========================================================
@@ -1630,11 +1697,10 @@ body {
   display: block;
   white-space: nowrap;
   opacity: 0;
-  transform: translate3d(0, 22px, 0);
+  transform: translateY(22px);
   transition:
     opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
     transform 0.66s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
-  will-change: opacity, transform;
 }
 
 .nova-footer-heading span + span {
@@ -1643,7 +1709,7 @@ body {
 
 .nova-footer--visible .nova-footer-heading span {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: none;
 }
 
 /* Subtext in Archivo Black #CAD2F9 per Figma */
@@ -1658,19 +1724,15 @@ body {
   text-transform: uppercase;
   white-space: nowrap;
   opacity: 0;
-  transform: translate3d(0, 12px, 0);
-  filter: blur(5px);
+  transform: translateY(12px);
   transition:
     opacity 0.6s ease-out 0.35s,
-    transform 0.6s ease-out 0.35s,
-    filter 0.6s ease-out 0.35s;
-  will-change: opacity, transform, filter;
+    transform 0.6s ease-out 0.35s;
 }
 
 .nova-footer--visible .nova-footer-subtext {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
-  filter: none;
+  transform: none;
 }
 
 /* Flat white Join Now pill matching Hero CTA (no hover animation) */
@@ -1691,16 +1753,15 @@ body {
   letter-spacing: -0.015em;
   text-decoration: none;
   opacity: 0;
-  transform: translate3d(0, 16px, 0);
+  transform: translateY(16px);
   transition:
     opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.56s,
     transform 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.56s;
-  will-change: opacity, transform;
 }
 
 .nova-footer--visible .nova-footer-cta {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: none;
 }
 
 /* Fishing ZENO + Shelf + #6DFBFD Wire + Cropped Bottom Wordmark */
@@ -1725,16 +1786,15 @@ body {
   pointer-events: none;
   user-select: none;
   opacity: 0;
-  transform: translate3d(0, 20px, 0) scale(0.94);
+  transform: translateY(20px) scale(0.94);
   transition:
     opacity 0.62s ease-out 0.52s,
     transform 0.7s cubic-bezier(0.22, 1.2, 0.36, 1) 0.52s;
-  will-change: opacity, transform;
 }
 
 .nova-footer--visible .nova-footer-zeno-box {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: none;
 }
 
 .nova-footer-zeno {
@@ -1743,8 +1803,8 @@ body {
   display: block;
   object-fit: contain;
   background: transparent;
-  /* Centers ZENO's reel dead-center at 50% right over the gap between NOVA & BLAZE */
-  transform: translateX(-3.8%);
+  /* Centers ZENO's reel (avg 53.96%) dead-center at 50% right over the gap between NOVA & BLAZE */
+  transform: translateX(-3.96%);
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 88%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 88%);
 }
@@ -1758,7 +1818,6 @@ body {
   width: 0;
   z-index: 4;
   pointer-events: none;
-  will-change: transform;
 }
 
 /* Continuous #6DFBFD fishing wire dropping straight between NOVA & BLAZE */
@@ -1776,7 +1835,6 @@ body {
   transition:
     transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.78s,
     opacity 0.25s ease 0.78s;
-  will-change: transform, opacity;
 }
 
 .nova-footer--visible .nova-footer-wire {
@@ -1817,7 +1875,7 @@ body {
   align-items: center;
   gap: 14px;
   opacity: 0;
-  transform: translate3d(0, 14px, 0);
+  transform: translateY(14px);
   transition:
     opacity 0.55s ease-out 0.75s,
     transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.75s;
@@ -1825,7 +1883,7 @@ body {
 
 .nova-footer--visible .nova-footer-socials {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: none;
 }
 
 .nova-footer-social-link {
@@ -1850,7 +1908,7 @@ body {
   justify-content: center;
   text-decoration: none;
   opacity: 0;
-  transform: translate3d(0, 12px, 0);
+  transform: translateY(12px);
   transition:
     opacity 0.55s ease-out 0.82s,
     transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.82s;
@@ -1858,7 +1916,7 @@ body {
 
 .nova-footer--visible .nova-footer-emblem-link {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: none;
 }
 
 .nova-footer-emblem {
@@ -1875,7 +1933,7 @@ body {
   line-height: 0;
   user-select: none;
   opacity: 0;
-  transform: translate3d(0, 16px, 0);
+  transform: translateY(16px);
   transition:
     opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.72s,
     transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.72s;
@@ -1883,7 +1941,7 @@ body {
 
 .nova-footer--visible .nova-footer-wordmark {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: none;
 }
 
 .nova-footer-wordmark-svg {
@@ -2342,6 +2400,27 @@ body {
     bottom: 78px;
     width: 98px;
     height: 98px;
+  }
+}
+
+/* Disable backdrop-filter on mobile / touch devices; keep desktop frosted blur */
+@media (max-width: 767px), (pointer: coarse) {
+  .nova-glass-pill {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(34, 46, 98, 0.72);
+  }
+
+  .nova-glass-dropdown {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(16, 24, 68, 0.92);
+  }
+
+  .nova-rep-btn--frame {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(54, 72, 152, 0.56);
   }
 }
 
