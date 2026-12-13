@@ -171,7 +171,7 @@
   transition: opacity 0.45s ease-out, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.nova-rules-group.is-shown .nova-rules-group-head {
+.nova-rules-group-head.is-shown {
   opacity: 1;
   transform: none;
 }
@@ -218,7 +218,7 @@
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
 }
 
-.nova-rules-group.is-shown .nova-rules-group-line {
+.nova-rules-group-head.is-shown .nova-rules-group-line {
   transform: scaleX(1);
 }
 
@@ -226,6 +226,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  overflow-x: clip;
 }
 
 .nova-rule-row {
@@ -235,13 +236,15 @@
   padding: 16px 2px;
   border-bottom: 1px solid rgba(202, 210, 249, 0.16);
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.45s ease-out, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(44px, 0, 0);
+  transition:
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.nova-rules-group.is-shown .nova-rule-row {
+.nova-rule-row.is-row-visible {
   opacity: 1;
-  transform: none;
+  transform: translate3d(0, 0, 0);
 }
 
 .nova-rule-row:last-child {
@@ -629,23 +632,22 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  overflow-x: clip;
 }
 
 .nova-lb-row {
   min-height: 44px;
   border-bottom: 1px solid rgba(202, 210, 249, 0.1);
-  animation: novaRowIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  opacity: 0;
+  transform: translate3d(42px, 0, 0);
+  transition:
+    opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes novaRowIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.nova-lb-row.is-row-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 .nova-lb-row:last-child {

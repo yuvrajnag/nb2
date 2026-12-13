@@ -26,6 +26,46 @@ export function App() {
   const visitedHomeOnce = useRef(route === '/');
   const [skipHomeIntro, setSkipHomeIntro] = useState(false);
   const navTimerRef = useRef<number | undefined>(undefined);
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  // Lock background gradient & sparkle layer height to the collapsed document height
+  // on route mount and viewport width resize only, so opening/closing FAQ accordions
+  // never shifts the background gradient, starfield, or sparkle positions.
+  useEffect(() => {
+    const page = pageRef.current;
+    if (!page) return;
+
+    let lastWidth = window.innerWidth;
+
+    const syncBaseHeight = () => {
+      if (page.querySelector('.nova-faq-item.is-open')) return;
+      const h = Math.round(page.getBoundingClientRect().height);
+      if (h > 0) {
+        page.style.setProperty('--nova-bg-h', `${h}px`);
+      }
+    };
+
+    const raf1 = window.requestAnimationFrame(() => {
+      syncBaseHeight();
+    });
+    const timer = window.setTimeout(syncBaseHeight, 350);
+
+    const onResize = () => {
+      if (window.innerWidth !== lastWidth) {
+        lastWidth = window.innerWidth;
+        syncBaseHeight();
+      }
+    };
+
+    window.addEventListener('resize', onResize, { passive: true });
+    void document.fonts?.ready.then(syncBaseHeight);
+
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.clearTimeout(timer);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [route]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -127,6 +167,7 @@ export function App() {
 
   return (
     <div
+      ref={pageRef}
       className={`nova-page${route === '/' && skipHomeIntro ? ' nova-skip-intro' : ''}${
         route !== '/' ? ' nova-route--subpage' : ''
       }`}

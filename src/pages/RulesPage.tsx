@@ -1,6 +1,7 @@
 import { ChecklistLogo } from '../components/cards/ChecklistLogo';
 import { RULES_SECTIONS } from '../data/rulesData';
 import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
+import { useRowScrollReveal } from '../hooks/useRowScrollReveal';
 import type { RuleSection } from '../data/rulesData';
 import './subpages.css';
 
@@ -9,21 +10,19 @@ interface RulesPageProps {
 }
 
 function RulesGroupBlock({ section, groupIndex }: { section: RuleSection; groupIndex: number }) {
-  const { ref, isVisible } = useRevealOnScroll<HTMLElement>({
-    threshold: 0.08,
+  const { ref: headRef, isVisible: headVisible } = useRevealOnScroll<HTMLDivElement>({
+    threshold: 0.15,
     rootMargin: '0px 0px -4% 0px',
   });
 
-  const shown = groupIndex === 0 || isVisible;
+  const shownHead = groupIndex === 0 || headVisible;
 
   return (
-    <section
-      id={section.id}
-      ref={ref}
-      className={`nova-rules-group${shown ? ' is-shown' : ''}`}
-      aria-labelledby={`heading-${section.id}`}
-    >
-      <div className="nova-rules-group-head">
+    <section id={section.id} className="nova-rules-group" aria-labelledby={`heading-${section.id}`}>
+      <div
+        ref={headRef}
+        className={`nova-rules-group-head${shownHead ? ' is-shown' : ''}`}
+      >
         <span
           className={`nova-rules-dot nova-rules-dot--${section.accent}`}
           aria-hidden="true"
@@ -35,12 +34,8 @@ function RulesGroupBlock({ section, groupIndex }: { section: RuleSection; groupI
       </div>
 
       <ol className="nova-rules-list">
-        {section.rules.map((rule, idx) => (
-          <li
-            key={rule.code}
-            className="nova-rule-row"
-            style={{ transitionDelay: `${(0.08 + idx * 0.055).toFixed(3)}s` }}
-          >
+        {section.rules.map((rule) => (
+          <li key={rule.code} className="nova-rule-row" data-reveal-row="">
             <span className="nova-rule-code" aria-hidden="true">
               {rule.code}
             </span>
@@ -58,6 +53,11 @@ function RulesGroupBlock({ section, groupIndex }: { section: RuleSection; groupI
 }
 
 export default function RulesPage({ onNavigate }: RulesPageProps) {
+  const sectionsRef = useRowScrollReveal<HTMLDivElement>({
+    staggerMs: 85,
+    maxDelayMs: 420,
+  });
+
   return (
     <div className="nova-subpage nova-page-enter">
       <div className="nova-subpage-inner">
@@ -97,7 +97,7 @@ export default function RulesPage({ onNavigate }: RulesPageProps) {
           <p className="nova-sub-meta">English only · 5 warnings = 30m jail · /bail = 5 levels</p>
         </header>
 
-        <div className="nova-rules-sections">
+        <div className="nova-rules-sections" ref={sectionsRef}>
           {RULES_SECTIONS.map((section, idx) => (
             <RulesGroupBlock key={section.id} section={section} groupIndex={idx} />
           ))}

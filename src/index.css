@@ -71,7 +71,9 @@ body {
   position: relative;
   width: 100%;
   min-height: 100svh;
-  background: linear-gradient(
+  overflow: clip;
+  background-color: #4c6bfd;
+  background-image: linear-gradient(
     180deg,
     #050a2a 0%,
     #070d38 14%,
@@ -83,13 +85,18 @@ body {
     #405ae8 92%,
     #4c6bfd 100%
   );
+  background-repeat: no-repeat;
+  background-size: 100% var(--nova-bg-h, 100%);
 }
 
 /* Dual-scale static micro-starfield in theme silver / light-blue / blue (zero GPU animation cost) */
 .nova-page::before {
   content: '';
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--nova-bg-h, 100%);
   z-index: 0;
   pointer-events: none;
   background-image:
@@ -134,7 +141,10 @@ body {
    ========================================================= */
 .nova-sparkles-layer {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--nova-bg-h, 100%);
   z-index: 1;
   pointer-events: none;
   overflow: hidden;
@@ -1725,7 +1735,7 @@ body {
   position: relative;
   z-index: 2;
   width: 100%;
-  padding-top: 76px;
+  padding-top: 38px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1829,12 +1839,12 @@ body {
 
 /* Fishing ZENO + Shelf + #6DFBFD Wire + Cropped Bottom Wordmark */
 .nova-footer-stage {
-  --zeno-w: clamp(232px, 62vw, 305px);
+  --zeno-w: clamp(286px, 76vw, 365px);
   --zeno-h: calc(var(--zeno-w) * 474 / 424);
   --wire-dx: 0px;
   position: relative;
   width: 100%;
-  margin-top: 18px;
+  margin-top: 26px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1845,7 +1855,7 @@ body {
   z-index: 3;
   width: var(--zeno-w);
   height: var(--zeno-h);
-  margin-bottom: calc(var(--zeno-h) * -0.2);
+  margin-bottom: calc(var(--zeno-h) * -0.195);
   pointer-events: none;
   user-select: none;
   opacity: 0;
@@ -1889,7 +1899,7 @@ body {
   left: 0;
   top: 0;
   bottom: 0;
-  width: 2.3px;
+  width: 2.6px;
   background: linear-gradient(180deg, rgba(109, 251, 253, 0.92) 0%, #6dfbfd 6%, #6dfbfd 100%);
   box-shadow: 0 0 6px rgba(109, 251, 253, 0.68);
   transform-origin: top center;
@@ -1930,7 +1940,7 @@ body {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  min-height: 152px;
+  min-height: 162px;
 }
 
 .nova-footer-socials {
@@ -2225,7 +2235,7 @@ body {
   }
 
   .nova-footer {
-    padding-top: 96px;
+    padding-top: 56px;
   }
 
   .nova-footer-heading {
@@ -2238,18 +2248,18 @@ body {
   }
 
   .nova-footer-cta {
-    margin-top: 24px;
+    margin-top: 22px;
     padding: 11px 30px;
   }
 
   .nova-footer-stage {
-    --zeno-w: clamp(275px, 34vw, 330px);
-    margin-top: 24px;
+    --zeno-w: clamp(336px, 44vw, 405px);
+    margin-top: 32px;
   }
 
   .nova-footer-shelf-bar {
     padding: 0 36px 18px;
-    min-height: 170px;
+    min-height: 184px;
   }
 
   .nova-footer-socials {
@@ -2276,12 +2286,13 @@ body {
   }
 
   .nova-footer-stage {
-    --zeno-w: 340px;
+    --zeno-w: 425px;
+    margin-top: 34px;
   }
 
   .nova-footer-shelf-bar {
     padding: 0 52px 22px;
-    min-height: 190px;
+    min-height: 205px;
   }
 
   .nova-faq-inner {

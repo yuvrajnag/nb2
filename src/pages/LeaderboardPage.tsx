@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { PodiumLogo } from '../components/cards/PodiumLogo';
 import { createZenoLeaderboard } from '../data/leaderboardData';
+import { useRowScrollReveal } from '../hooks/useRowScrollReveal';
 import './subpages.css';
 
 const PAGE_SIZE = 20;
@@ -34,6 +35,12 @@ export default function LeaderboardPage({ onNavigate }: LeaderboardPageProps) {
   const safePage = Math.min(page, totalPages);
   const startIdx = (safePage - 1) * PAGE_SIZE;
   const visibleRows = filteredRows.slice(startIdx, startIdx + PAGE_SIZE);
+
+  const rowsRevealRef = useRowScrollReveal<HTMLOListElement>({
+    resetKey: `${safePage}-${query}`,
+    staggerMs: 55,
+    maxDelayMs: 380,
+  });
 
   return (
     <div className="nova-subpage nova-page-enter">
@@ -160,12 +167,17 @@ export default function LeaderboardPage({ onNavigate }: LeaderboardPageProps) {
           {filteredRows.length === 0 ? (
             <div className="nova-lb-empty">No players match &ldquo;{query}&rdquo;.</div>
           ) : (
-            <ol className="nova-lb-rows" aria-label="Monthly XP rankings" key={`${safePage}-${query}`}>
-              {visibleRows.map((row, idx) => (
+            <ol
+              ref={rowsRevealRef}
+              className="nova-lb-rows"
+              aria-label="Monthly XP rankings"
+              key={`${safePage}-${query}`}
+            >
+              {visibleRows.map((row) => (
                 <li
                   key={row.playerName}
+                  data-reveal-row=""
                   className={`nova-lb-row${row.isFirst ? ' nova-lb-row--first' : ''}`}
-                  style={{ animationDelay: `${Math.min(0.45, idx * 0.022).toFixed(3)}s` }}
                 >
                   <span
                     className={`nova-lb-row-rank${row.rank <= 3 ? ` nova-lb-row-rank--${row.rank}` : ''}`}
