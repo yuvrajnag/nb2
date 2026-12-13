@@ -48,7 +48,7 @@ export function HeroSection() {
     const startTimer = window.setTimeout(() => {
       flightStarted = true;
       syncPlay();
-    }, 4800);
+    }, 4100);
 
     const heroObserver = new IntersectionObserver(
       (entries) => {
@@ -64,7 +64,7 @@ export function HeroSection() {
         floaterInView = Boolean(entries[0]?.isIntersecting);
         syncPlay();
       },
-      { rootMargin: '60px' },
+      { rootMargin: '160px' },
     );
     floaterObserver.observe(floater);
 

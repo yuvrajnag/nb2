@@ -10,7 +10,11 @@ interface DriftCanvasProps {
 const VERTEX_SHADER = 'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}';
 
 const FRAGMENT_SHADERS: Record<DriftVariant, string> = {
-  magenta: `precision mediump float;
+  magenta: `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
 uniform vec2 r;uniform float t;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -36,7 +40,11 @@ void main(){
  col+=(h(gl_FragCoord.xy)-.5)/255.*2.;
  gl_FragColor=vec4(col,1);
 }`,
-  green: `precision mediump float;
+  green: `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
 uniform vec2 r;uniform float t;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -62,7 +70,11 @@ void main(){
  col+=(h(gl_FragCoord.xy)-.5)/255.*2.;
  gl_FragColor=vec4(col,1);
 }`,
-  violet: `precision mediump float;
+  violet: `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
 uniform vec2 r;uniform float t;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -88,7 +100,11 @@ void main(){
  col+=(h(gl_FragCoord.xy)-.5)/255.*2.;
  gl_FragColor=vec4(col,1);
 }`,
-  amber: `precision mediump float;
+  amber: `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
 uniform vec2 r;uniform float t;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -114,7 +130,11 @@ void main(){
  col+=(h(gl_FragCoord.xy)-.5)/255.*2.;
  gl_FragColor=vec4(col,1);
 }`,
-  ember: `precision mediump float;
+  ember: `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
 uniform vec2 r;uniform float t;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -140,7 +160,11 @@ void main(){
  col+=(h(gl_FragCoord.xy)-.5)/255.*2.;
  gl_FragColor=vec4(col,1);
 }`,
-  rust: `precision mediump float;
+  rust: `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
 uniform vec2 r;uniform float t;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -168,58 +192,7 @@ void main(){
 }`,
 };
 
-// Shared scroll-pause coordinator: pauses all WebGL loops while actively scrolling,
-// resumes 150ms after scrolling stops.
-type ScrollListener = (scrolling: boolean) => void;
-const scrollListeners = new Set<ScrollListener>();
-let globalScrolling = false;
-let scrollStopTimer: number | undefined;
-let scrollAttached = false;
-
-function handleGlobalScroll() {
-  if (!globalScrolling) {
-    globalScrolling = true;
-    scrollListeners.forEach((fn) => fn(true));
-  }
-  if (scrollStopTimer !== undefined) window.clearTimeout(scrollStopTimer);
-  scrollStopTimer = window.setTimeout(() => {
-    scrollStopTimer = undefined;
-    globalScrolling = false;
-    scrollListeners.forEach((fn) => fn(false));
-  }, 150);
-}
-
-function subscribeScrollState(fn: ScrollListener): () => void {
-  scrollListeners.add(fn);
-  if (!scrollAttached && typeof window !== 'undefined') {
-    scrollAttached = true;
-    window.addEventListener('scroll', handleGlobalScroll, { passive: true });
-  }
-  return () => {
-    scrollListeners.delete(fn);
-    if (scrollListeners.size === 0 && scrollAttached && typeof window !== 'undefined') {
-      scrollAttached = false;
-      window.removeEventListener('scroll', handleGlobalScroll);
-      if (scrollStopTimer !== undefined) {
-        window.clearTimeout(scrollStopTimer);
-        scrollStopTimer = undefined;
-      }
-      globalScrolling = false;
-    }
-  };
-}
-
-function isLowEndDevice(): boolean {
-  if (typeof navigator === 'undefined') return false;
-  const cores = navigator.hardwareConcurrency;
-  if (typeof cores === 'number' && cores <= 4) return true;
-  const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
-  if (typeof mem === 'number' && mem <= 4) return true;
-  return false;
-}
-
-const MAX_INTERNAL_WIDTH = 256;
-const FRAME_INTERVAL_MS = 1000 / 30;
+const MAX_INTERNAL_WIDTH = 320;
 
 export function DriftCanvas({ variant, className = '' }: DriftCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -229,7 +202,7 @@ export function DriftCanvas({ variant, className = '' }: DriftCanvasProps) {
     if (!canvas) return;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const staticOnly = reducedMotion.matches || isLowEndDevice();
+    const staticOnly = reducedMotion.matches;
 
     let gl: WebGLRenderingContext | null = null;
     let program: WebGLProgram | null = null;
@@ -244,17 +217,16 @@ export function DriftCanvas({ variant, className = '' }: DriftCanvasProps) {
     let width = 0;
     let height = 0;
     let inView = false;
-    let scrolling = globalScrolling;
     let rafId = 0;
     let disposed = false;
-    let lastDrawMs = 0;
-    let lastTimestampMs = 0;
+    let elapsedSec = 0;
+    let lastRafMs = 0;
     let hasStaticFrame = false;
 
     const syncSize = (cssW: number, cssH: number) => {
       if (!gl || cssW <= 0 || cssH <= 0) return;
-      const targetW = Math.max(32, Math.min(MAX_INTERNAL_WIDTH, Math.round(cssW * 0.5)));
-      const targetH = Math.max(16, Math.round(targetW * (cssH / cssW)));
+      const targetW = Math.max(48, Math.min(MAX_INTERNAL_WIDTH, Math.round(cssW * 0.65)));
+      const targetH = Math.max(24, Math.round(targetW * (cssH / cssW)));
       if (targetW !== width || targetH !== height) {
         width = targetW;
         height = targetH;
@@ -317,11 +289,10 @@ export function DriftCanvas({ variant, className = '' }: DriftCanvasProps) {
       return true;
     };
 
-    const renderFrame = (ms: number) => {
+    const renderFrame = (timeSec: number) => {
       if (disposed || !gl || width === 0 || height === 0) return;
-      lastTimestampMs = ms;
       gl.uniform2f(locR, width, height);
-      gl.uniform1f(locT, staticOnly ? 0 : (ms / 1000) * 3.5);
+      gl.uniform1f(locT, staticOnly ? 0 : timeSec * 3.5);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       hasStaticFrame = true;
     };
@@ -331,27 +302,24 @@ export function DriftCanvas({ variant, className = '' }: DriftCanvasProps) {
         window.cancelAnimationFrame(rafId);
         rafId = 0;
       }
+      lastRafMs = 0;
     };
 
     const tick = (ms: number) => {
       rafId = 0;
-      if (disposed || !inView || scrolling || staticOnly) return;
-      if (ms - lastDrawMs >= FRAME_INTERVAL_MS) {
-        lastDrawMs = ms;
-        renderFrame(ms);
+      if (disposed || !inView || staticOnly || document.hidden) return;
+      if (lastRafMs > 0) {
+        elapsedSec += Math.min(0.05, Math.max(0, (ms - lastRafMs) / 1000));
       }
+      lastRafMs = ms;
+      renderFrame(elapsedSec);
       rafId = window.requestAnimationFrame(tick);
     };
 
     const updatePlayback = () => {
       if (disposed) return;
-      if (!inView) {
+      if (!inView || document.hidden) {
         stopLoop();
-        return;
-      }
-      if (scrolling) {
-        stopLoop();
-        if (initialized && !hasStaticFrame) renderFrame(lastTimestampMs || performance.now());
         return;
       }
       if (!initialized && !initWebGL()) return;
@@ -361,7 +329,8 @@ export function DriftCanvas({ variant, className = '' }: DriftCanvasProps) {
         return;
       }
       if (!rafId) {
-        lastDrawMs = 0;
+        lastRafMs = 0;
+        renderFrame(elapsedSec);
         rafId = window.requestAnimationFrame(tick);
       }
     };
@@ -371,7 +340,7 @@ export function DriftCanvas({ variant, className = '' }: DriftCanvasProps) {
       const box = entries[0]?.contentRect;
       if (!box) return;
       syncSize(box.width, box.height);
-      if (!rafId) renderFrame(staticOnly ? 0 : lastTimestampMs);
+      if (!rafId) renderFrame(staticOnly ? 0 : elapsedSec);
     });
     resizeObserver.observe(canvas);
 
@@ -380,19 +349,17 @@ export function DriftCanvas({ variant, className = '' }: DriftCanvasProps) {
         inView = Boolean(entries[0]?.isIntersecting);
         updatePlayback();
       },
-      { rootMargin: '0px' },
+      { rootMargin: '220px 0px' },
     );
     intersectionObserver.observe(canvas);
 
-    const unsubScroll = subscribeScrollState((nextScrolling) => {
-      scrolling = nextScrolling;
-      updatePlayback();
-    });
+    const onVisibilityChange = () => updatePlayback();
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
       disposed = true;
       stopLoop();
-      unsubScroll();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       if (gl) {
