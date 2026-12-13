@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ExploreSection } from './components/ExploreSection';
 import { FaqSection } from './components/FaqSection';
 import { FooterSection } from './components/FooterSection';
@@ -6,12 +6,8 @@ import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
 import { RepNovaSection } from './components/RepNovaSection';
 import { SparkleField } from './components/SparkleField';
-
-const loadRulesPage = () => import('./pages/RulesPage');
-const loadLeaderboardPage = () => import('./pages/LeaderboardPage');
-
-const RulesPage = lazy(loadRulesPage);
-const LeaderboardPage = lazy(loadLeaderboardPage);
+import LeaderboardPage from './pages/LeaderboardPage';
+import RulesPage from './pages/RulesPage';
 
 type RoutePath = '/' | '/rules' | '/leaderboard';
 
@@ -31,15 +27,6 @@ export function App() {
   const [skipHomeIntro, setSkipHomeIntro] = useState(false);
   const navTimerRef = useRef<number | undefined>(undefined);
 
-  // Warm lazy subpage chunks during idle time so route transitions never flash blank
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      void loadRulesPage();
-      void loadLeaderboardPage();
-    }, 2800);
-    return () => window.clearTimeout(timer);
-  }, []);
-
   useEffect(() => {
     const onPopState = () => {
       const next = resolveRoute();
@@ -50,6 +37,7 @@ export function App() {
         visitedHomeOnce.current = true;
       }
       setRoute(next);
+      window.scrollTo({ top: 0, behavior: 'auto' });
     };
     window.addEventListener('popstate', onPopState);
     window.addEventListener('hashchange', onPopState);
@@ -119,15 +107,17 @@ export function App() {
         if (normalized === '/' && hash) {
           const id = hash.replace(/^#/, '');
           window.requestAnimationFrame(() => {
-            window.setTimeout(() => {
-              document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            window.requestAnimationFrame(() => {
+              document.getElementById(id)?.scrollIntoView({ behavior: 'auto', block: 'start' });
               setTransitioning(false);
-            }, 40);
+            });
           });
         } else {
           window.scrollTo({ top: 0, behavior: 'auto' });
           window.requestAnimationFrame(() => {
-            setTransitioning(false);
+            window.requestAnimationFrame(() => {
+              setTransitioning(false);
+            });
           });
         }
       }, 150);
@@ -136,28 +126,30 @@ export function App() {
   );
 
   return (
-    <div className={`nova-page${route === '/' && skipHomeIntro ? ' nova-skip-intro' : ''}`}>
+    <div
+      className={`nova-page${route === '/' && skipHomeIntro ? ' nova-skip-intro' : ''}${
+        route !== '/' ? ' nova-route--subpage' : ''
+      }`}
+    >
       <div className="nova-scroll-sentinel" aria-hidden="true" />
       {route === '/' && <SparkleField />}
       <Navbar route={route} onNavigate={navigate} />
 
       <div className={`nova-route-shell${transitioning ? ' is-transitioning' : ''}`}>
         {route === '/' ? (
-          <main className={`nova-main${skipHomeIntro ? ' nova-home-return' : ''}`}>
+          <main className="nova-main">
             <HeroSection />
             <ExploreSection onNavigate={navigate} />
             <RepNovaSection />
             <FaqSection />
           </main>
+        ) : route === '/rules' ? (
+          <main className="nova-main">
+            <RulesPage onNavigate={navigate} />
+          </main>
         ) : (
           <main className="nova-main">
-            <Suspense fallback={<div className="nova-subpage" />}>
-              {route === '/rules' ? (
-                <RulesPage onNavigate={navigate} />
-              ) : (
-                <LeaderboardPage onNavigate={navigate} />
-              )}
-            </Suspense>
+            <LeaderboardPage onNavigate={navigate} />
           </main>
         )}
 

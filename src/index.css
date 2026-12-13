@@ -2462,6 +2462,11 @@ body {
   }
 }
 
+.nova-route--subpage .nova-brand-link,
+.nova-route--subpage .nova-menu-wrap {
+  animation: none;
+}
+
 /* Skip one-shot entrance animations when returning back to Home from a subpage */
 .nova-skip-intro .nova-title-letter,
 .nova-skip-intro .nova-hero-subtext span,

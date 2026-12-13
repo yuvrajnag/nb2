@@ -373,72 +373,20 @@
   }
 }
 
-.nova-podium-medal {
-  position: relative;
-  width: 42px;
-  height: 42px;
-  border-radius: 9999px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 3px;
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.18) 0%, rgba(16, 26, 86, 0.72) 100%);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.35),
-    0 6px 16px rgba(3, 7, 30, 0.38);
-}
-
-.nova-podium-medal--1 {
-  width: 50px;
-  height: 50px;
-  border-color: rgba(253, 224, 71, 0.8);
-  background: linear-gradient(155deg, rgba(253, 224, 71, 0.34) 0%, rgba(30, 42, 120, 0.82) 100%);
-  box-shadow:
-    inset 0 1px 2px rgba(255, 251, 214, 0.65),
-    0 0 22px rgba(253, 224, 71, 0.26),
-    0 8px 18px rgba(3, 7, 30, 0.42);
-}
-
-.nova-podium-medal--2 {
-  border-color: rgba(202, 210, 249, 0.68);
-  background: linear-gradient(155deg, rgba(202, 210, 249, 0.28) 0%, rgba(22, 34, 102, 0.78) 100%);
-}
-
-.nova-podium-medal--3 {
-  border-color: rgba(253, 186, 116, 0.65);
-  background: linear-gradient(155deg, rgba(253, 186, 116, 0.26) 0%, rgba(22, 34, 102, 0.78) 100%);
-}
-
 .nova-podium-crown {
-  position: absolute;
-  top: -13px;
-  left: 50%;
-  transform: translateX(-50%);
   display: block;
+  margin-bottom: 3px;
   animation: novaCrownFloat 3.4s ease-in-out 0.8s infinite;
 }
 
 @keyframes novaCrownFloat {
   0%,
   100% {
-    transform: translate(-50%, 0);
+    transform: translateY(0);
   }
   50% {
-    transform: translate(-50%, -3px);
+    transform: translateY(-3px);
   }
-}
-
-.nova-podium-initial {
-  color: #ffffff;
-  font-family: var(--font-heading);
-  font-size: 1rem;
-  font-weight: 400;
-  line-height: 1;
-}
-
-.nova-podium-medal--1 .nova-podium-initial {
-  font-size: 1.15rem;
-  color: #fef9c3;
 }
 
 .nova-podium-handle {
@@ -808,16 +756,6 @@
 
   .nova-podium-stage {
     gap: 16px;
-  }
-
-  .nova-podium-medal {
-    width: 48px;
-    height: 48px;
-  }
-
-  .nova-podium-medal--1 {
-    width: 58px;
-    height: 58px;
   }
 
   .nova-podium-pedestal--1 {

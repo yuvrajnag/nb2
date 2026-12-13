@@ -78,47 +78,41 @@ export default function LeaderboardPage({ onNavigate }: LeaderboardPageProps) {
         <section className="nova-podium-wrap" aria-label="Top 3 Podium">
           <div className="nova-podium-glow" aria-hidden="true" />
           <div className="nova-podium-stage">
-            {podium.map((entry) => {
-              const initial = entry.playerName.replace(/^@/, '').slice(0, 1).toUpperCase();
-              return (
-                <div
-                  key={entry.playerName}
-                  className={`nova-podium-col nova-podium-col--${entry.rank}`}
-                >
-                  <div className="nova-podium-player">
-                    <div className={`nova-podium-medal nova-podium-medal--${entry.rank}`}>
-                      {entry.rank === 1 && (
-                        <svg
-                          className="nova-podium-crown"
-                          width="18"
-                          height="13"
-                          viewBox="0 0 20 15"
-                          fill="none"
-                          aria-hidden="true"
-                        >
-                          <path
-                            d="M2 13L1 4.5L6 8L10 2L14 8L19 4.5L18 13H2Z"
-                            fill="#FDE047"
-                            stroke="#FFF7C2"
-                            strokeWidth="1"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      )}
-                      <span className="nova-podium-initial">{initial}</span>
-                    </div>
-                    <span className="nova-podium-handle">{entry.playerName}</span>
-                    <span className="nova-podium-xp">{entry.points.toLocaleString()} XP</span>
-                  </div>
-
-                  <div className={`nova-podium-pedestal nova-podium-pedestal--${entry.rank}`}>
-                    <span className="nova-podium-cap" aria-hidden="true" />
-                    <span className="nova-podium-place">{entry.rank}</span>
-                    <span className="nova-podium-lvl">LVL {entry.level}</span>
-                  </div>
+            {podium.map((entry) => (
+              <div
+                key={entry.playerName}
+                className={`nova-podium-col nova-podium-col--${entry.rank}`}
+              >
+                <div className="nova-podium-player">
+                  {entry.rank === 1 && (
+                    <svg
+                      className="nova-podium-crown"
+                      width="20"
+                      height="14"
+                      viewBox="0 0 20 15"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M2 13L1 4.5L6 8L10 2L14 8L19 4.5L18 13H2Z"
+                        fill="#FDE047"
+                        stroke="#FFF7C2"
+                        strokeWidth="1"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                  <span className="nova-podium-handle">{entry.playerName}</span>
+                  <span className="nova-podium-xp">{entry.points.toLocaleString()} XP</span>
                 </div>
-              );
-            })}
+
+                <div className={`nova-podium-pedestal nova-podium-pedestal--${entry.rank}`}>
+                  <span className="nova-podium-cap" aria-hidden="true" />
+                  <span className="nova-podium-place">{entry.rank}</span>
+                  <span className="nova-podium-lvl">LVL {entry.level}</span>
+                </div>
+              </div>
+            ))}
           </div>
           <div className="nova-podium-floor" aria-hidden="true" />
         </section>
