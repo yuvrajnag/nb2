@@ -42,11 +42,9 @@ const SPARKLES: SparkleSpec[] = [
   { id: 'sp-17', x: 84, y: 17.5, size: 14, kind: 'star', tone: 'violet', appearDelay: 4.32, twinkleDuration: 4.7, twinkleDelay: 2.0, peakOpacity: 0.84, mobileVisible: true },
   { id: 'sp-18', x: 35, y: 19.6, size: 11, kind: 'star', tone: 'cyan', appearDelay: 4.38, twinkleDuration: 4.2, twinkleDelay: 1.3, peakOpacity: 0.8, mobileVisible: true },
   { id: 'sp-19', x: 56, y: 20.8, size: 9, kind: 'star', tone: 'gold', appearDelay: 4.44, twinkleDuration: 4.9, twinkleDelay: 0.9, peakOpacity: 0.78, mobileVisible: true },
-  { id: 'sp-20', x: 24, y: 17.8, size: 4, kind: 'dot', tone: 'cyan', appearDelay: 4.22, twinkleDuration: 3.9, twinkleDelay: 2.2, peakOpacity: 0.72, mobileVisible: true },
   { id: 'sp-21', x: 68, y: 18.6, size: 3.5, kind: 'dot', tone: 'white', appearDelay: 4.34, twinkleDuration: 4.4, twinkleDelay: 0.5, peakOpacity: 0.7, mobileVisible: true },
   { id: 'sp-22', x: 6, y: 18.4, size: 4, kind: 'dot', tone: 'violet', appearDelay: 4.28, twinkleDuration: 4.1, twinkleDelay: 1.7, peakOpacity: 0.68 },
   { id: 'sp-23', x: 92, y: 19.2, size: 10, kind: 'star', tone: 'cyan', appearDelay: 4.40, twinkleDuration: 4.5, twinkleDelay: 1.1, peakOpacity: 0.78 },
-  { id: 'sp-24', x: 46, y: 21.8, size: 3.5, kind: 'dot', tone: 'violet', appearDelay: 4.46, twinkleDuration: 4.7, twinkleDelay: 1.5, peakOpacity: 0.66 },
 
   // Cards & Explore outer edges (clear of card borders on mobile & wide open flanks on desktop)
   { id: 'sp-25', x: 2.6, y: 29.0, size: 13, kind: 'star', tone: 'cyan', appearDelay: 4.12, twinkleDuration: 4.8, twinkleDelay: 0.5, peakOpacity: 0.82, mobileVisible: true },
@@ -82,7 +80,6 @@ const SPARKLES: SparkleSpec[] = [
   { id: 'sp-51', x: 87, y: 90.8, size: 13, kind: 'star', tone: 'white', appearDelay: 4.48, twinkleDuration: 4.7, twinkleDelay: 1.5, peakOpacity: 0.8, mobileVisible: true },
   { id: 'sp-52', x: 7, y: 93.4, size: 4, kind: 'dot', tone: 'white', appearDelay: 4.34, twinkleDuration: 3.9, twinkleDelay: 2.2, peakOpacity: 0.66 },
   { id: 'sp-53', x: 93, y: 94.0, size: 4, kind: 'dot', tone: 'cyan', appearDelay: 4.4, twinkleDuration: 4.3, twinkleDelay: 1.1, peakOpacity: 0.66 },
-  { id: 'sp-54', x: 26, y: 91.6, size: 3.5, kind: 'dot', tone: 'violet', appearDelay: 4.46, twinkleDuration: 4.5, twinkleDelay: 0.3, peakOpacity: 0.62 },
 ];
 
 const STAR_FILL: Record<SparkleTone, string> = {
