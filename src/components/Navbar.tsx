@@ -2,16 +2,24 @@ import { useEffect, useRef, useState } from 'react';
 import { NovaLogo } from './NovaLogo';
 
 const NAV_LINKS = [
-  { label: 'Home', href: '#hero' },
-  { label: 'About', href: '#about' },
-  { label: 'Community', href: '#community' },
-  { label: 'Join Now', href: '#join' },
+  { label: 'About Us', href: '#about' },
+  { label: 'Arena', href: '#arena' },
+  { label: 'ZENO', href: '#zeno' },
 ];
 
-export function Navbar() {
+interface NavbarProps {
+  route?: string;
+  onNavigate?: (path: string, hash?: string) => void;
+}
+
+export function Navbar({ route = '/', onNavigate }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [route]);
 
   useEffect(() => {
     const sentinel = document.querySelector('.nova-scroll-sentinel');
@@ -33,24 +41,39 @@ export function Navbar() {
       if (event.key === 'Escape') setMenuOpen(false);
     };
 
-    const handleClickOutside = (event: MouseEvent) => {
+    const handleClickOutside = (event: Event) => {
       if (navRef.current && !navRef.current.contains(event.target as Node)) {
         setMenuOpen(false);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('pointerdown', handleClickOutside);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('pointerdown', handleClickOutside);
     };
   }, [menuOpen]);
+
+  const handleBrandClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!onNavigate) return;
+    event.preventDefault();
+    setMenuOpen(false);
+    onNavigate('/');
+  };
+
+  const handleNavClick = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    setMenuOpen(false);
+    if (!onNavigate) return;
+    event.preventDefault();
+    onNavigate('/', href);
+  };
 
   return (
     <header className="nova-header" ref={navRef}>
       <a
-        href="#hero"
+        href="/"
+        onClick={handleBrandClick}
         className={`nova-brand-link${scrolled ? ' nova-brand-link--scrolled' : ''}`}
         aria-label="Nova Blaze Home"
       >
@@ -95,9 +118,9 @@ export function Navbar() {
             {NAV_LINKS.map((item) => (
               <a
                 key={item.label}
-                href={item.href}
+                href={`/${item.href}`}
                 className="nova-glass-dropdown-link"
-                onClick={() => setMenuOpen(false)}
+                onClick={(event) => handleNavClick(event, item.href)}
               >
                 {item.label}
               </a>

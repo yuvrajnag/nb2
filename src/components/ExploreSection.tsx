@@ -75,7 +75,7 @@ const COMPACT_CARDS: CompactCardConfig[] = [
   {
     id: 'rules',
     title: 'RULES',
-    href: '#rules',
+    href: '/rules',
     drift: 'amber',
     Logo: ChecklistLogo,
     delayMs: 0,
@@ -83,7 +83,7 @@ const COMPACT_CARDS: CompactCardConfig[] = [
   {
     id: 'leaderboard',
     title: 'LEADERBOARD',
-    href: '#leaderboard',
+    href: '/leaderboard',
     drift: 'ember',
     Logo: PodiumLogo,
     delayMs: 180,
@@ -147,7 +147,13 @@ function FeatureCard({ card }: { card: FeatureCardConfig }) {
   );
 }
 
-function CompactCard({ card }: { card: CompactCardConfig }) {
+function CompactCard({
+  card,
+  onNavigate,
+}: {
+  card: CompactCardConfig;
+  onNavigate?: (path: string, hash?: string) => void;
+}) {
   const { ref, isVisible, inView } = useRevealOnScroll<HTMLAnchorElement>({
     threshold: 0.3,
     rootMargin: '0px 0px -4% 0px',
@@ -161,6 +167,11 @@ function CompactCard({ card }: { card: CompactCardConfig }) {
       id={card.id}
       ref={ref}
       href={card.href}
+      onClick={(e) => {
+        if (!onNavigate) return;
+        e.preventDefault();
+        onNavigate(card.href);
+      }}
       className={`nova-compact-card${isVisible ? ' nova-compact-card--visible' : ''}`}
     >
       <span
@@ -194,7 +205,11 @@ function CompactCard({ card }: { card: CompactCardConfig }) {
   );
 }
 
-export function ExploreSection() {
+export function ExploreSection({
+  onNavigate,
+}: {
+  onNavigate?: (path: string, hash?: string) => void;
+}) {
   return (
     <section id="explore" className="nova-explore" aria-label="Explore Nova Blaze">
       <div className="nova-explore-inner">
@@ -206,7 +221,7 @@ export function ExploreSection() {
 
         <div className="nova-compact-row">
           {COMPACT_CARDS.map((card) => (
-            <CompactCard key={card.id} card={card} />
+            <CompactCard key={card.id} card={card} onNavigate={onNavigate} />
           ))}
         </div>
       </div>
