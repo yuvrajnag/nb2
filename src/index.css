@@ -89,6 +89,17 @@ body {
   background-size: 100% var(--nova-bg-h, 100%);
 }
 
+/* Keep top deep-space backdrop steady during preloader so no compressed light-blue gradient flashes */
+.nova-page.nova-is-loading {
+  background-color: #050a2a;
+  background-image: linear-gradient(180deg, #050a2a 0%, #070d38 56%, #091247 100%);
+  background-size: 100% 100%;
+}
+
+.nova-page.nova-is-loading::before {
+  opacity: 0;
+}
+
 /* Dual-scale static micro-starfield in theme silver / light-blue / blue (zero GPU animation cost) */
 .nova-page::before {
   content: '';
@@ -148,7 +159,7 @@ body {
   align-items: center;
   justify-content: flex-end;
   padding: 24px 20px max(44px, calc(env(safe-area-inset-bottom) + 30px));
-  background: linear-gradient(180deg, #050a2a 0%, #070d38 55%, #0a144d 100%);
+  background: linear-gradient(180deg, #050a2a 0%, #070d38 56%, #091247 100%);
   overflow: hidden;
   user-select: none;
   transition: opacity 0.28s ease-out 0.74s;
@@ -1949,7 +1960,7 @@ body {
   position: relative;
   z-index: 2;
   width: 100%;
-  padding-top: 76px;
+  padding-top: 32px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2058,30 +2069,23 @@ body {
   --wire-dx: 0px;
   position: relative;
   width: 100%;
-  margin-top: 18px;
+  margin-top: 34px;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
+/* Steady responsive frame: exact aspect ratio, never upscales past 692x632, no zoom/scale/position animation */
 .nova-footer-zeno-box {
   position: relative;
   z-index: 3;
   width: var(--zeno-w);
+  max-width: 692px;
+  aspect-ratio: 692 / 632;
   height: var(--zeno-h);
-  margin-bottom: calc(var(--zeno-h) * -0.155);
+  margin-bottom: calc(var(--zeno-h) * -0.105);
   pointer-events: none;
   user-select: none;
-  opacity: 0;
-  transform: translateY(20px) scale(0.94);
-  transition:
-    opacity 0.62s ease-out 0.52s,
-    transform 0.7s cubic-bezier(0.22, 1.2, 0.36, 1) 0.52s;
-}
-
-.nova-footer--visible .nova-footer-zeno-box {
-  opacity: 1;
-  transform: none;
 }
 
 .nova-footer-zeno {
@@ -2090,8 +2094,8 @@ body {
   display: block;
   object-fit: contain;
   background: transparent;
-  /* Centers ZENO's wire (avg 51.23%) dead-center at 50% right over the gap between NOVA & BLAZE */
-  transform: translateX(-1.23%);
+  /* Centers ZENO's wire (avg 51.135%) dead-center at 50% right over the gap between NOVA & BLAZE */
+  transform: translateX(-1.135%);
 }
 
 /* GPU-composited track wrapper for zero-reflow subpixel wire sway */
@@ -2447,7 +2451,7 @@ body {
   }
 
   .nova-footer {
-    padding-top: 96px;
+    padding-top: 52px;
   }
 
   .nova-footer-heading {
@@ -2466,7 +2470,7 @@ body {
 
   .nova-footer-stage {
     --zeno-w: clamp(305px, 38vw, 365px);
-    margin-top: 24px;
+    margin-top: 40px;
   }
 
   .nova-footer-shelf-bar {

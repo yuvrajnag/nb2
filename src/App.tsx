@@ -171,9 +171,9 @@ export function App() {
   return (
     <div
       ref={pageRef}
-      className={`nova-page${route === '/' && skipHomeIntro ? ' nova-skip-intro' : ''}${
-        route !== '/' ? ' nova-route--subpage' : ''
-      }`}
+      className={`nova-page${showLoader ? ' nova-is-loading' : ''}${
+        route === '/' && skipHomeIntro ? ' nova-skip-intro' : ''
+      }${route !== '/' ? ' nova-route--subpage' : ''}`}
     >
       {showLoader ? (
         <LoadingScreen onComplete={() => setShowLoader(false)} />

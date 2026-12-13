@@ -1,9 +1,27 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import footerWireTrack from '../data/footerWireTrack.json';
 import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
 import { NovaLogo } from './NovaLogo';
 
 const PLATO_JOIN_URL = 'https://platoapp.com/link/25hurg2omgs2y';
+
+/* Single centralized timing & media config for the footer ZENO video */
+const FOOTER_VIDEO_CONFIG = {
+  startDelay: 300, // ms after canplaythrough
+  replayDelay: 0, // ms; 0 = native loop, >0 = hold last frame then replay from 0
+  playbackRate: 1.0,
+  webmSrc: '/zeno-footer-loop.webm',
+  hevcSrc: undefined as string | undefined, // optional HEVC-with-alpha .mov for Safari
+  stillSrc: '/zeno-footer-still.png', // transparent PNG still fallback
+  nativeWidth: 692,
+  nativeHeight: 632,
+} as const;
+
+function isSafariBrowser(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent;
+  return /safari/i.test(ua) && !/chrome|chromium|crios|fxios|edg|opr|android/i.test(ua);
+}
 
 const SOCIAL_LINKS = [
   {
@@ -108,7 +126,15 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const wireTrackRef = useRef<HTMLSpanElement>(null);
 
+  // Safari WebM alpha is unreliable; fall back to transparent PNG still unless HEVC .mov is set
+  const useStaticStill = useMemo(
+    () => isSafariBrowser() && !FOOTER_VIDEO_CONFIG.hevcSrc,
+    [],
+  );
+
   useEffect(() => {
+    if (useStaticStill) return;
+
     const vid = videoRef.current;
     const stage = stageRef.current;
     const wireTrack = wireTrackRef.current;
@@ -118,13 +144,20 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
     const trackDur = footerWireTrack.duration;
     const centerNormX = footerWireTrack.avg;
 
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    vid.playbackRate = FOOTER_VIDEO_CONFIG.playbackRate;
+
     let active = true;
     let inView = false;
+    let tabVisible = document.visibilityState === 'visible';
+    let canPlayThrough = vid.readyState >= 4;
+    let hasStartedOnce = false;
+    let awaitingInteraction = false;
+    let startTimer: number | undefined;
+    let replayTimer: number | undefined;
     let vfcId = 0;
     let rafId = 0;
-    let replayTimer: number | undefined;
     let cachedRenderW = 0;
-    const LOOP_PAUSE_MS = 3500;
 
     type VideoWithVFC = HTMLVideoElement & {
       requestVideoFrameCallback?: (cb: (_now: number, meta: { mediaTime: number }) => void) => number;
@@ -158,24 +191,7 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
       wireTrack.style.transform = `translate3d(${dx.toFixed(2)}px, 0, 0)`;
     };
 
-    const scheduleNext = () => {
-      if (!active || !inView) return;
-      if (typeof vfcVid.requestVideoFrameCallback === 'function') {
-        vfcId = vfcVid.requestVideoFrameCallback((_now, meta) => {
-          vfcId = 0;
-          updateWireFromTime(meta.mediaTime);
-          scheduleNext();
-        });
-      } else {
-        rafId = window.requestAnimationFrame(() => {
-          rafId = 0;
-          updateWireFromTime(vid.currentTime);
-          scheduleNext();
-        });
-      }
-    };
-
-    const stopLoop = () => {
+    const stopWireLoop = () => {
       if (rafId) {
         window.cancelAnimationFrame(rafId);
         rafId = 0;
@@ -186,69 +202,176 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
       }
     };
 
-    const clearReplayTimer = () => {
+    const scheduleWireTick = () => {
+      if (!active || !inView || !tabVisible || vid.paused) return;
+      if (typeof vfcVid.requestVideoFrameCallback === 'function') {
+        vfcId = vfcVid.requestVideoFrameCallback((_now, meta) => {
+          vfcId = 0;
+          updateWireFromTime(meta.mediaTime);
+          scheduleWireTick();
+        });
+      } else {
+        rafId = window.requestAnimationFrame(() => {
+          rafId = 0;
+          updateWireFromTime(vid.currentTime);
+          scheduleWireTick();
+        });
+      }
+    };
+
+    const clearTimers = () => {
+      if (startTimer !== undefined) {
+        window.clearTimeout(startTimer);
+        startTimer = undefined;
+      }
       if (replayTimer !== undefined) {
         window.clearTimeout(replayTimer);
         replayTimer = undefined;
       }
     };
 
-    const startPlayback = (fromStart = false) => {
-      clearReplayTimer();
-      if (fromStart) {
-        vid.currentTime = 0;
-      }
+    const detachInteractionUnlock = () => {
+      if (!awaitingInteraction) return;
+      awaitingInteraction = false;
+      window.removeEventListener('pointerdown', handleFirstInteraction);
+      window.removeEventListener('keydown', handleFirstInteraction);
+      window.removeEventListener('touchstart', handleFirstInteraction);
+    };
+
+    const attemptPlay = () => {
+      if (!active || reducedMotion || !inView || !tabVisible) return;
+      vid.playbackRate = FOOTER_VIDEO_CONFIG.playbackRate;
       syncRenderWidth();
-      void vid.play().catch(() => {});
+      const playPromise = vid.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            if (!active) return;
+            hasStartedOnce = true;
+            detachInteractionUnlock();
+            updateWireFromTime(vid.currentTime);
+            scheduleWireTick();
+          })
+          .catch(() => {
+            if (!active) return;
+            // Autoplay blocked: hold cleanly on first frame and start on first interaction
+            if (!awaitingInteraction) {
+              awaitingInteraction = true;
+              window.addEventListener('pointerdown', handleFirstInteraction, { passive: true });
+              window.addEventListener('keydown', handleFirstInteraction, { passive: true });
+              window.addEventListener('touchstart', handleFirstInteraction, { passive: true });
+            }
+          });
+      } else {
+        hasStartedOnce = true;
+        updateWireFromTime(vid.currentTime);
+        scheduleWireTick();
+      }
+    };
+
+    function handleFirstInteraction() {
+      detachInteractionUnlock();
+      attemptPlay();
+    }
+
+    const syncPlaybackState = () => {
+      if (!active) return;
+      if (reducedMotion) {
+        if (!vid.paused) vid.pause();
+        updateWireFromTime(0);
+        return;
+      }
+
+      const shouldPlay = inView && tabVisible;
+      if (!shouldPlay) {
+        clearTimers();
+        if (!vid.paused) vid.pause();
+        stopWireLoop();
+        return;
+      }
+
+      if (!canPlayThrough) return;
+
+      if (!hasStartedOnce && FOOTER_VIDEO_CONFIG.startDelay > 0) {
+        if (startTimer === undefined) {
+          startTimer = window.setTimeout(() => {
+            startTimer = undefined;
+            attemptPlay();
+          }, FOOTER_VIDEO_CONFIG.startDelay);
+        }
+      } else if (replayTimer === undefined) {
+        attemptPlay();
+      }
+    };
+
+    const handleCanPlayThrough = () => {
+      canPlayThrough = true;
+      syncRenderWidth();
       updateWireFromTime(vid.currentTime);
-      scheduleNext();
+      syncPlaybackState();
+    };
+
+    const handleLoadedData = () => {
+      syncRenderWidth();
+      updateWireFromTime(vid.currentTime);
     };
 
     const handleEnded = () => {
-      stopLoop();
-      updateWireFromTime(0);
-      if (!active || !inView) return;
-      clearReplayTimer();
+      if (FOOTER_VIDEO_CONFIG.replayDelay <= 0) return;
+      stopWireLoop();
+      if (!active || !inView || !tabVisible || reducedMotion) return;
+      clearTimers();
       replayTimer = window.setTimeout(() => {
         replayTimer = undefined;
-        if (!active || !inView) return;
-        startPlayback(true);
-      }, LOOP_PAUSE_MS);
+        if (!active || !inView || !tabVisible) return;
+        vid.currentTime = 0;
+        attemptPlay();
+      }, FOOTER_VIDEO_CONFIG.replayDelay);
     };
 
-    vid.addEventListener('ended', handleEnded);
+    const handleVisibilityChange = () => {
+      tabVisible = document.visibilityState === 'visible';
+      syncPlaybackState();
+    };
 
-    const ro = new ResizeObserver(() => syncRenderWidth());
+    vid.addEventListener('canplaythrough', handleCanPlayThrough);
+    vid.addEventListener('loadeddata', handleLoadedData);
+    vid.addEventListener('ended', handleEnded);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    const ro = new ResizeObserver(() => {
+      syncRenderWidth();
+      updateWireFromTime(vid.currentTime);
+    });
     ro.observe(vid);
 
     const io = new IntersectionObserver(
       (entries) => {
         inView = Boolean(entries[0]?.isIntersecting);
-        if (inView) {
-          if (vid.ended) {
-            startPlayback(true);
-          } else if (replayTimer === undefined) {
-            startPlayback(false);
-          }
-        } else {
-          clearReplayTimer();
-          if (!vid.paused) vid.pause();
-          stopLoop();
-        }
+        syncPlaybackState();
       },
       { rootMargin: '0px' },
     );
     io.observe(stage);
 
+    if (canPlayThrough) {
+      syncRenderWidth();
+      updateWireFromTime(vid.currentTime);
+    }
+
     return () => {
       active = false;
-      clearReplayTimer();
+      clearTimers();
+      detachInteractionUnlock();
+      stopWireLoop();
+      vid.removeEventListener('canplaythrough', handleCanPlayThrough);
+      vid.removeEventListener('loadeddata', handleLoadedData);
       vid.removeEventListener('ended', handleEnded);
-      stopLoop();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       ro.disconnect();
       io.disconnect();
     };
-  }, []);
+  }, [useStaticStill]);
 
   return (
     <footer
@@ -294,20 +417,35 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
 
       <div className="nova-footer-stage" ref={stageRef}>
         <div className="nova-footer-zeno-box">
-          <video
-            ref={videoRef}
-            className="nova-footer-zeno"
-            muted
-            playsInline
-            preload="none"
-            poster="/zeno-fishing-poster.webp"
-            width={692}
-            height={632}
-            disablePictureInPicture
-            aria-label="ZENO sitting and fishing"
-          >
-            <source src="/robot_left_right.webm" type="video/webm" />
-          </video>
+          {useStaticStill ? (
+            <img
+              src={FOOTER_VIDEO_CONFIG.stillSrc}
+              alt="ZENO sitting and fishing"
+              className="nova-footer-zeno"
+              width={FOOTER_VIDEO_CONFIG.nativeWidth}
+              height={FOOTER_VIDEO_CONFIG.nativeHeight}
+              decoding="async"
+            />
+          ) : (
+            <video
+              ref={videoRef}
+              className="nova-footer-zeno"
+              muted
+              playsInline
+              loop={FOOTER_VIDEO_CONFIG.replayDelay === 0}
+              preload="auto"
+              poster={FOOTER_VIDEO_CONFIG.stillSrc}
+              width={FOOTER_VIDEO_CONFIG.nativeWidth}
+              height={FOOTER_VIDEO_CONFIG.nativeHeight}
+              disablePictureInPicture
+              aria-label="ZENO sitting and fishing"
+            >
+              {FOOTER_VIDEO_CONFIG.hevcSrc && (
+                <source src={FOOTER_VIDEO_CONFIG.hevcSrc} type='video/mp4; codecs="hvc1"' />
+              )}
+              <source src={FOOTER_VIDEO_CONFIG.webmSrc} type="video/webm" />
+            </video>
+          )}
         </div>
 
         {/* Continuous #6DFBFD fishing wire tracked smoothly on GPU right between NOVA & BLAZE */}
