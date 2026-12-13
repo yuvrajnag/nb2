@@ -66,49 +66,23 @@ body {
   position: relative;
 }
 
-/* Scrollable full-page deep-space galaxy canvas (mobile through laptop/desktop) */
+/* Scrollable full-page gradient canvas (mobile through laptop/desktop) */
 .nova-page {
   position: relative;
   width: 100%;
   min-height: 100svh;
-  background-color: #050a2a;
-  background-image:
-    /* Upper-right cosmic violet-magenta nebula bloom */
-    radial-gradient(ellipse 72% 20% at 88% 5%, rgba(162, 74, 255, 0.30) 0%, rgba(112, 52, 232, 0.12) 46%, transparent 76%),
-    /* Upper-left electric cyan stardust cloud */
-    radial-gradient(ellipse 62% 17% at 10% 11%, rgba(56, 200, 255, 0.22) 0%, rgba(44, 118, 250, 0.08) 50%, transparent 78%),
-    /* Diagonal Milky Way cosmic dust core sweeping across upper sky */
-    radial-gradient(ellipse 84% 14% at 48% 18%, rgba(126, 94, 255, 0.18) 0%, rgba(74, 172, 255, 0.08) 52%, transparent 80%),
-    /* Deep indigo-cyan nebula pocket below hero */
-    radial-gradient(ellipse 64% 16% at 18% 28%, rgba(62, 168, 255, 0.16) 0%, rgba(72, 86, 240, 0.06) 54%, transparent 80%),
-    /* Mid-page magenta-violet galaxy arm */
-    radial-gradient(ellipse 66% 19% at 92% 41%, rgba(190, 70, 255, 0.22) 0%, rgba(114, 54, 232, 0.08) 50%, transparent 78%),
-    /* Mid-left cosmic teal-cyan aurora wisp */
-    radial-gradient(ellipse 58% 17% at 5% 53%, rgba(56, 222, 255, 0.18) 0%, rgba(52, 120, 248, 0.06) 52%, transparent 78%),
-    /* Lower-mid deep violet nebula behind Rep / FAQ */
-    radial-gradient(ellipse 70% 18% at 84% 68%, rgba(154, 84, 255, 0.20) 0%, rgba(96, 62, 230, 0.07) 52%, transparent 76%),
-    /* Soft diagonal galactic ribbon glow */
-    linear-gradient(
-      132deg,
-      transparent 16%,
-      rgba(132, 82, 255, 0.08) 38%,
-      rgba(68, 190, 255, 0.07) 52%,
-      rgba(176, 74, 255, 0.06) 66%,
-      transparent 84%
-    ),
-    /* Signature Nova Blaze vertical royal-blue space gradient */
-    linear-gradient(
-      180deg,
-      #040824 0%,
-      #060c36 14%,
-      #091146 26%,
-      #0c1659 38%,
-      #131f77 52%,
-      #1d2e9a 66%,
-      #2d42c5 80%,
-      #405ae8 92%,
-      #4c6bfd 100%
-    );
+  background: linear-gradient(
+    180deg,
+    #050a2a 0%,
+    #070d38 14%,
+    #091247 26%,
+    #0c1659 38%,
+    #131f77 52%,
+    #1d2e9a 66%,
+    #2d42c5 80%,
+    #405ae8 92%,
+    #4c6bfd 100%
+  );
 }
 
 /* Dual-scale static deep-space micro-starfield + distant pinpoints (zero GPU animation cost) */
