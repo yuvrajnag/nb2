@@ -1268,6 +1268,8 @@ body {
   width: clamp(106px, 30vw, 134px);
   height: auto;
   display: block;
+  object-fit: contain;
+  background: transparent;
   pointer-events: none;
   user-select: none;
   opacity: 0;
@@ -1735,7 +1737,7 @@ body {
   position: relative;
   z-index: 2;
   width: 100%;
-  padding-top: 38px;
+  padding-top: 76px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1839,12 +1841,12 @@ body {
 
 /* Fishing ZENO + Shelf + #6DFBFD Wire + Cropped Bottom Wordmark */
 .nova-footer-stage {
-  --zeno-w: clamp(286px, 76vw, 365px);
+  --zeno-w: clamp(232px, 62vw, 305px);
   --zeno-h: calc(var(--zeno-w) * 474 / 424);
   --wire-dx: 0px;
   position: relative;
   width: 100%;
-  margin-top: 26px;
+  margin-top: 18px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1855,7 +1857,7 @@ body {
   z-index: 3;
   width: var(--zeno-w);
   height: var(--zeno-h);
-  margin-bottom: calc(var(--zeno-h) * -0.195);
+  margin-bottom: calc(var(--zeno-h) * -0.2);
   pointer-events: none;
   user-select: none;
   opacity: 0;
@@ -1899,7 +1901,7 @@ body {
   left: 0;
   top: 0;
   bottom: 0;
-  width: 2.6px;
+  width: 2.3px;
   background: linear-gradient(180deg, rgba(109, 251, 253, 0.92) 0%, #6dfbfd 6%, #6dfbfd 100%);
   box-shadow: 0 0 6px rgba(109, 251, 253, 0.68);
   transform-origin: top center;
@@ -1940,7 +1942,7 @@ body {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  min-height: 162px;
+  min-height: 152px;
 }
 
 .nova-footer-socials {
@@ -2235,7 +2237,7 @@ body {
   }
 
   .nova-footer {
-    padding-top: 56px;
+    padding-top: 96px;
   }
 
   .nova-footer-heading {
@@ -2248,18 +2250,18 @@ body {
   }
 
   .nova-footer-cta {
-    margin-top: 22px;
+    margin-top: 24px;
     padding: 11px 30px;
   }
 
   .nova-footer-stage {
-    --zeno-w: clamp(336px, 44vw, 405px);
-    margin-top: 32px;
+    --zeno-w: clamp(275px, 34vw, 330px);
+    margin-top: 24px;
   }
 
   .nova-footer-shelf-bar {
     padding: 0 36px 18px;
-    min-height: 184px;
+    min-height: 170px;
   }
 
   .nova-footer-socials {
@@ -2286,13 +2288,12 @@ body {
   }
 
   .nova-footer-stage {
-    --zeno-w: 425px;
-    margin-top: 34px;
+    --zeno-w: 340px;
   }
 
   .nova-footer-shelf-bar {
     padding: 0 52px 22px;
-    min-height: 205px;
+    min-height: 190px;
   }
 
   .nova-faq-inner {

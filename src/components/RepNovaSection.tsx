@@ -166,7 +166,7 @@ function BioTagArtwork({ pulseKey }: { pulseKey: number }) {
 }
 
 export function RepNovaSection() {
-  const { ref, isVisible } = useRevealOnScroll<HTMLElement>({
+  const { ref, isVisible, inView } = useRevealOnScroll<HTMLElement>({
     threshold: 0.25,
     rootMargin: '0px 0px -8% 0px',
   });
@@ -174,6 +174,17 @@ export function RepNovaSection() {
   const [copied, setCopied] = useState(false);
   const [pulseKey, setPulseKey] = useState(0);
   const resetTimerRef = useRef<number | undefined>(undefined);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (inView) {
+      void vid.play().catch(() => {});
+    } else if (!vid.paused) {
+      vid.pause();
+    }
+  }, [inView]);
 
   useEffect(() => {
     return () => {
@@ -261,15 +272,19 @@ export function RepNovaSection() {
         </p>
 
         <div className="nova-rep-stage">
-          <img
-            src="/zeno-rose.webp"
-            alt="ZENO lounging with a rose"
+          <video
+            ref={videoRef}
             className="nova-rep-robot"
-            width={328}
-            height={243}
-            loading="lazy"
-            decoding="async"
-          />
+            muted
+            loop
+            playsInline
+            preload="none"
+            poster="/zeno-rose.webp"
+            disablePictureInPicture
+            aria-label="ZENO lounging with a rose"
+          >
+            <source src="/robot3-loop-web.webm" type="video/webm" />
+          </video>
 
           <div className="nova-rep-glass-card">
             <div className="nova-rep-rust-bar">
