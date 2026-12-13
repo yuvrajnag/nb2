@@ -2053,8 +2053,8 @@ body {
 
 /* Fishing ZENO + Shelf + #6DFBFD Wire + Cropped Bottom Wordmark */
 .nova-footer-stage {
-  --zeno-w: clamp(232px, 62vw, 305px);
-  --zeno-h: calc(var(--zeno-w) * 474 / 424);
+  --zeno-w: clamp(256px, 68vw, 336px);
+  --zeno-h: calc(var(--zeno-w) * 632 / 692);
   --wire-dx: 0px;
   position: relative;
   width: 100%;
@@ -2069,7 +2069,7 @@ body {
   z-index: 3;
   width: var(--zeno-w);
   height: var(--zeno-h);
-  margin-bottom: calc(var(--zeno-h) * -0.2);
+  margin-bottom: calc(var(--zeno-h) * -0.155);
   pointer-events: none;
   user-select: none;
   opacity: 0;
@@ -2090,17 +2090,15 @@ body {
   display: block;
   object-fit: contain;
   background: transparent;
-  /* Centers ZENO's reel (avg 53.96%) dead-center at 50% right over the gap between NOVA & BLAZE */
-  transform: translateX(-3.96%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 88%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 88%);
+  /* Centers ZENO's wire (avg 51.23%) dead-center at 50% right over the gap between NOVA & BLAZE */
+  transform: translateX(-1.23%);
 }
 
 /* GPU-composited track wrapper for zero-reflow subpixel wire sway */
 .nova-footer-wire-track {
   position: absolute;
   left: 50%;
-  top: calc(var(--zeno-h) * 0.68);
+  top: calc(var(--zeno-h) * 0.855);
   bottom: 0;
   width: 0;
   z-index: 4;
@@ -2467,7 +2465,7 @@ body {
   }
 
   .nova-footer-stage {
-    --zeno-w: clamp(275px, 34vw, 330px);
+    --zeno-w: clamp(305px, 38vw, 365px);
     margin-top: 24px;
   }
 
@@ -2500,7 +2498,7 @@ body {
   }
 
   .nova-footer-stage {
-    --zeno-w: 340px;
+    --zeno-w: 380px;
   }
 
   .nova-footer-shelf-bar {

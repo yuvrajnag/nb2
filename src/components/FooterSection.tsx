@@ -301,12 +301,12 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
             playsInline
             preload="none"
             poster="/zeno-fishing-poster.webp"
-            width={424}
-            height={474}
+            width={692}
+            height={632}
             disablePictureInPicture
             aria-label="ZENO sitting and fishing"
           >
-            <source src="/robot2-loop-slow-424.webm" type="video/webm" />
+            <source src="/robot_left_right.webm" type="video/webm" />
           </video>
         </div>
 
