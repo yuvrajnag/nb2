@@ -394,8 +394,8 @@ body {
   pointer-events: none;
   user-select: none;
   opacity: 0;
-  transform: translate3d(calc(-100% - 16px), 45vh, 0) rotate(12deg);
-  animation: novaHeroZenoFlight 66s linear 4.2s infinite;
+  transform: translate3d(-100%, 44vh, 0) rotate(12deg);
+  animation: novaHeroZenoFlight 60s linear 4.2s infinite;
 }
 
 .nova-hero-floater-video {
@@ -405,83 +405,67 @@ body {
   background: transparent;
 }
 
-/* Single-layer diagonal flight: fast entry/turnaround off-screen, super slow space float while visible */
+/* Single-layer diagonal space drift: uniform slow float across screen, instant off-screen turnaround */
 @keyframes novaHeroZenoFlight {
   0% {
     opacity: 1;
-    transform: translate3d(calc(-100% - 16px), 45vh, 0) rotate(12deg);
+    transform: translate3d(-100%, 44vh, 0) rotate(12deg);
   }
-  1.5% {
+  12% {
     opacity: 1;
-    transform: translate3d(-10px, 41vh, 0) rotate(11.5deg);
-  }
-  12.75% {
-    opacity: 1;
-    transform: translate3d(16vw, 31.5vh, 0) rotate(10deg);
+    transform: translate3d(calc(-75% + 25vw), 34.5vh, 0) rotate(10deg);
   }
   24% {
     opacity: 1;
-    transform: translate3d(42vw, 23vh, 0) rotate(7deg);
+    transform: translate3d(calc(-50% + 50vw), 25vh, 0) rotate(7deg);
   }
-  35.25% {
+  36% {
     opacity: 1;
-    transform: translate3d(70vw, 13.5vh, 0) rotate(11deg);
-  }
-  46.5% {
-    opacity: 1;
-    transform: translate3d(calc(100vw - 10px), 7vh, 0) rotate(14.5deg);
+    transform: translate3d(calc(-25% + 75vw), 15.5vh, 0) rotate(11deg);
   }
   48% {
     opacity: 1;
-    transform: translate3d(calc(100vw + 24px), 5.5vh, 0) rotate(15deg);
+    transform: translate3d(100vw, 6vh, 0) rotate(15deg);
   }
-  48.2% {
+  48.3% {
     opacity: 0;
-    transform: translate3d(calc(100vw + 48px), 5vh, 0) rotate(15deg);
+    transform: translate3d(calc(100vw + 20px), 5.5vh, 0) rotate(15deg);
   }
-  49.2% {
+  49.7% {
     opacity: 0;
-    transform: translate3d(calc(-100% - 16px), 5.5vh, 0) rotate(64deg);
+    transform: translate3d(-100%, 6vh, 0) rotate(64deg);
   }
-  49.5% {
+  50% {
     opacity: 1;
-    transform: translate3d(calc(-100% - 16px), 5.5vh, 0) rotate(64deg);
+    transform: translate3d(-100%, 6vh, 0) rotate(64deg);
   }
-  51% {
+  62% {
     opacity: 1;
-    transform: translate3d(-10px, 8vh, 0) rotate(63.5deg);
+    transform: translate3d(calc(-75% + 25vw), 16vh, 0) rotate(62deg);
   }
-  62.25% {
+  74% {
     opacity: 1;
-    transform: translate3d(16vw, 18vh, 0) rotate(62deg);
+    transform: translate3d(calc(-50% + 50vw), 26vh, 0) rotate(60deg);
   }
-  73.5% {
+  86% {
     opacity: 1;
-    transform: translate3d(42vw, 27vh, 0) rotate(60deg);
+    transform: translate3d(calc(-25% + 75vw), 36vh, 0) rotate(64deg);
   }
-  84.75% {
+  98% {
     opacity: 1;
-    transform: translate3d(70vw, 37.5vh, 0) rotate(64deg);
+    transform: translate3d(100vw, 46vh, 0) rotate(68deg);
   }
-  96% {
-    opacity: 1;
-    transform: translate3d(calc(100vw - 10px), 45vh, 0) rotate(67.5deg);
-  }
-  97.5% {
-    opacity: 1;
-    transform: translate3d(calc(100vw + 24px), 47vh, 0) rotate(68deg);
-  }
-  97.8% {
+  98.3% {
     opacity: 0;
-    transform: translate3d(calc(100vw + 48px), 47.5vh, 0) rotate(68deg);
+    transform: translate3d(calc(100vw + 20px), 46.5vh, 0) rotate(68deg);
   }
-  99.6% {
+  99.7% {
     opacity: 0;
-    transform: translate3d(calc(-100% - 16px), 45vh, 0) rotate(12deg);
+    transform: translate3d(-100%, 44vh, 0) rotate(12deg);
   }
   100% {
     opacity: 1;
-    transform: translate3d(calc(-100% - 16px), 45vh, 0) rotate(12deg);
+    transform: translate3d(-100%, 44vh, 0) rotate(12deg);
   }
 }
 
