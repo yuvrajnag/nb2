@@ -45,10 +45,11 @@ export function HeroSection() {
       }
     };
 
+    const skipIntro = Boolean(hero.closest('.nova-skip-intro'));
     const startTimer = window.setTimeout(() => {
       flightStarted = true;
       syncPlay();
-    }, 4800);
+    }, skipIntro ? 350 : 4800);
 
     const heroObserver = new IntersectionObserver(
       (entries) => {

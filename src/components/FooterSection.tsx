@@ -94,7 +94,11 @@ function FooterWordmark() {
   );
 }
 
-export function FooterSection() {
+interface FooterSectionProps {
+  onNavigate?: (path: string, hash?: string) => void;
+}
+
+export function FooterSection({ onNavigate }: FooterSectionProps) {
   const { ref, isVisible } = useRevealOnScroll<HTMLElement>({
     threshold: 0.16,
     rootMargin: '0px 0px -4% 0px',
@@ -291,7 +295,16 @@ export function FooterSection() {
               ))}
             </div>
 
-            <a href="#hero" className="nova-footer-emblem-link" aria-label="Back to top">
+            <a
+              href="/"
+              onClick={(e) => {
+                if (!onNavigate) return;
+                e.preventDefault();
+                onNavigate('/');
+              }}
+              className="nova-footer-emblem-link"
+              aria-label="Back to top"
+            >
               <NovaLogo className="nova-footer-emblem" />
             </a>
           </div>

@@ -6,6 +6,8 @@ interface RevealOptions {
   delayMs?: number;
 }
 
+const revealedNodeIds = new Set<string>();
+
 export function useRevealOnScroll<T extends HTMLElement>({
   threshold = 0.3,
   rootMargin = '0px 0px -8% 0px',
@@ -19,8 +21,13 @@ export function useRevealOnScroll<T extends HTMLElement>({
     const node = ref.current;
     if (!node) return;
 
+    const nodeId = node.id;
     let timerId: number | undefined;
-    let revealed = false;
+    let revealed = Boolean(nodeId && revealedNodeIds.has(nodeId));
+
+    if (revealed) {
+      setIsVisible(true);
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -30,6 +37,7 @@ export function useRevealOnScroll<T extends HTMLElement>({
 
         if (intersecting && !revealed) {
           revealed = true;
+          if (nodeId) revealedNodeIds.add(nodeId);
           if (delayMs > 0) {
             timerId = window.setTimeout(() => setIsVisible(true), delayMs);
           } else {

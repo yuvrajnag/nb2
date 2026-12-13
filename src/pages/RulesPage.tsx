@@ -1,12 +1,11 @@
-import { ChecklistLogo } from '../components/cards/ChecklistLogo';
-import { RULES_HIGHLIGHTS, RULES_SECTIONS } from '../data/rulesData';
+import { RULES_SECTIONS } from '../data/rulesData';
 import './subpages.css';
-
-const PLATO_JOIN_URL = 'https://platoapp.com/link/25hurg2omgs2y';
 
 interface RulesPageProps {
   onNavigate: (path: string, hash?: string) => void;
 }
+
+const ALL_RULES = RULES_SECTIONS.flatMap((section) => section.rules);
 
 export default function RulesPage({ onNavigate }: RulesPageProps) {
   return (
@@ -30,129 +29,35 @@ export default function RulesPage({ onNavigate }: RulesPageProps) {
                 strokeLinejoin="round"
               />
             </svg>
-            <span>Home</span>
-          </a>
-
-          <a
-            href="/leaderboard"
-            className="nova-sub-switch"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/leaderboard');
-            }}
-          >
-            <span>Leaderboard</span>
-            <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path
-                d="M3.5 10.5L10.5 3.5M10.5 3.5H4.8M10.5 3.5V9.2"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <span>Back</span>
           </a>
         </div>
 
         <header className="nova-sub-hero">
-          <div className="nova-sub-eyebrow-row">
-            <span className="nova-compact-badge nova-compact-badge--amber nova-sub-icon-badge">
-              <ChecklistLogo className="nova-compact-logo" />
-            </span>
-            <span className="nova-sub-eyebrow">Community Guidelines</span>
-          </div>
-
           <div className="nova-sub-title-row">
-            <h1 className="nova-sub-title">GROUP RULES</h1>
+            <h1 className="nova-sub-title">RULES</h1>
             <span className="nova-sub-rule-line" aria-hidden="true" />
           </div>
-
-          <p className="nova-sub-subtitle">
-            Plato GC etiquette, ZENO 2.0 Sentinel moderation, and tournament prize standards.
-          </p>
-
-          <dl className="nova-sub-stats" aria-label="Rule summary">
-            {RULES_HIGHLIGHTS.map((item) => (
-              <div key={item.label} className="nova-sub-stat">
-                <dt className="nova-sub-stat-label">{item.label}</dt>
-                <dd
-                  className={`nova-sub-stat-value${item.accent ? ' nova-sub-stat-value--accent' : ''}`}
-                >
-                  {item.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <p className="nova-sub-meta">English only · 5 warnings = 30m jail · /bail = 5 levels</p>
         </header>
 
-        <div className="nova-rules-sections">
-          {RULES_SECTIONS.map((section) => (
-            <section
-              key={section.id}
-              className="nova-rules-group"
-              aria-labelledby={`heading-${section.id}`}
-            >
-              <div className="nova-rules-group-head">
-                <span
-                  className={`nova-rules-dot nova-rules-dot--${section.accent}`}
-                  aria-hidden="true"
-                />
-                <h2 id={`heading-${section.id}`} className="nova-rules-group-title">
-                  {section.title}
-                </h2>
-                <span className="nova-rules-group-line" aria-hidden="true" />
+        <ol className="nova-rules-list" aria-label="Nova Blaze Group Rules">
+          {ALL_RULES.map((rule) => (
+            <li key={rule.code} className="nova-rule-row">
+              <span className="nova-rule-code" aria-hidden="true">
+                {rule.code}
+              </span>
+
+              <div className="nova-rule-body">
+                <div className="nova-rule-top">
+                  <h2 className="nova-rule-title">{rule.title}</h2>
+                  <span className="nova-rule-penalty">{rule.penalty}</span>
+                </div>
+                <p className="nova-rule-desc">{rule.description}</p>
               </div>
-
-              <ol className="nova-rules-list">
-                {section.rules.map((rule) => (
-                  <li key={rule.code} className="nova-rule-row">
-                    <span className="nova-rule-code" aria-hidden="true">
-                      {rule.code}
-                    </span>
-
-                    <div className="nova-rule-body">
-                      <div className="nova-rule-top">
-                        <h3 className="nova-rule-title">{rule.title}</h3>
-                        <span className="nova-rule-penalty">{rule.penalty}</span>
-                      </div>
-                      <p className="nova-rule-desc">{rule.description}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </section>
+            </li>
           ))}
-        </div>
-
-        <div className="nova-sub-footer-actions">
-          <a
-            href="/"
-            className="nova-sub-btn nova-sub-btn--glass"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/');
-            }}
-          >
-            Back to Home
-          </a>
-          <a
-            href={PLATO_JOIN_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="nova-sub-btn nova-sub-btn--solid"
-          >
-            <span>Join Plato Chat</span>
-            <svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-              <path
-                d="M4.5 13.5L13.5 4.5M13.5 4.5H6M13.5 4.5V12"
-                stroke="currentColor"
-                strokeWidth="2.1"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </a>
-        </div>
+        </ol>
       </div>
     </div>
   );

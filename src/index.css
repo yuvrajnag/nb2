@@ -2449,6 +2449,46 @@ body {
   }
 }
 
+/* Skip one-shot entrance animations when returning back to Home from a subpage */
+.nova-skip-intro .nova-title-letter,
+.nova-skip-intro .nova-hero-subtext span,
+.nova-skip-intro .nova-hero-powered,
+.nova-skip-intro .nova-hero-cta,
+.nova-skip-intro .nova-marquee,
+.nova-skip-intro .nova-scroll-badge,
+.nova-skip-intro .nova-feature-card,
+.nova-skip-intro .nova-compact-card,
+.nova-skip-intro .nova-rep-line,
+.nova-skip-intro .nova-rep-char,
+.nova-skip-intro .nova-rep-subline,
+.nova-skip-intro .nova-rep-glass-card,
+.nova-skip-intro .nova-rep-robot,
+.nova-skip-intro .nova-bio-glyph,
+.nova-skip-intro .nova-rep-btn,
+.nova-skip-intro .nova-faq-line,
+.nova-skip-intro .nova-faq-char,
+.nova-skip-intro .nova-faq-item {
+  animation: none !important;
+  transition: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.nova-skip-intro .nova-bio-shine {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+.nova-skip-intro .nova-sparkle-wrap {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+.nova-skip-intro .nova-hero-floater {
+  animation-delay: 0.4s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nova-brand-link,
   .nova-menu-wrap,

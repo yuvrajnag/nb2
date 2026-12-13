@@ -1,35 +1,31 @@
 /* =========================================================
-   Subpages Shared Shell (Rules & Leaderboard) — Minimal Glass Theme
+   Subpages (Rules & Leaderboard) — Ultra-Minimal Nova Theme
    ========================================================= */
 .nova-subpage {
   position: relative;
   width: 100%;
-  min-height: 100svh;
-  padding: 88px 18px 84px;
+  padding: 86px 18px 20px;
 }
 
 .nova-subpage-inner {
   width: 100%;
-  max-width: 720px;
+  max-width: 640px;
   margin: 0 auto;
 }
 
-/* Top navigation bar (Back to Home + quick page switch) */
+/* Back pill */
 .nova-sub-topbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 
-.nova-sub-back,
-.nova-sub-switch {
+.nova-sub-back {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: 32px;
-  padding: 0 13px;
+  padding: 0 13px 0 10px;
   border-radius: 9999px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(217, 217, 217, 0.11);
@@ -43,38 +39,14 @@
   transition: background-color 180ms ease, border-color 180ms ease;
 }
 
-.nova-sub-back:hover,
-.nova-sub-switch:hover {
+.nova-sub-back:hover {
   background: rgba(217, 217, 217, 0.19);
   border-color: rgba(255, 255, 255, 0.4);
 }
 
-/* Page Header */
+/* Minimal Header */
 .nova-sub-hero {
-  margin-bottom: 38px;
-}
-
-.nova-sub-eyebrow-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.nova-sub-icon-badge {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  padding: 4px;
-}
-
-.nova-sub-eyebrow {
-  color: #cad2f9;
-  font-family: var(--font-sans);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  margin-bottom: 30px;
 }
 
 .nova-sub-title-row {
@@ -87,7 +59,7 @@
   margin: 0;
   color: #ffffff;
   font-family: var(--font-heading);
-  font-size: clamp(1.75rem, 8.2vw, 2.75rem);
+  font-size: clamp(1.65rem, 7.6vw, 2.5rem);
   font-weight: 400;
   line-height: 1.02;
   letter-spacing: 0.015em;
@@ -98,138 +70,41 @@
 .nova-sub-rule-line {
   flex: 1;
   height: 2px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.1) 100%);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.12) 100%);
   border-radius: 9999px;
 }
 
-.nova-sub-subtitle {
-  margin: 12px 0 0;
-  color: #cad2f9;
+.nova-sub-meta {
+  margin: 10px 0 0;
+  color: rgba(202, 210, 249, 0.82);
   font-family: var(--font-sans);
-  font-size: clamp(0.9rem, 3.6vw, 1.02rem);
+  font-size: 0.84rem;
   font-weight: 400;
-  line-height: 1.48;
-  max-width: 540px;
-}
-
-/* Minimal hairline stat strip */
-.nova-sub-stats {
-  margin: 24px 0 0;
-  padding: 14px 0;
-  border-top: 1px solid rgba(202, 210, 249, 0.2);
-  border-bottom: 1px solid rgba(202, 210, 249, 0.2);
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.nova-sub-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.nova-sub-stat-label {
-  color: rgba(202, 210, 249, 0.72);
-  font-family: var(--font-sans);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.nova-sub-stat-value {
-  margin: 0;
-  color: #ffffff;
-  font-family: var(--font-number);
-  font-size: clamp(0.88rem, 3.6vw, 1.1rem);
-  font-weight: 700;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.nova-sub-stat-value--accent {
-  color: #6dfbfd;
+  letter-spacing: 0.01em;
 }
 
 /* =========================================================
-   Rules Page — Minimal Editorial List
+   Rules — Clean Numbered Editorial List
    ========================================================= */
-.nova-rules-sections {
-  display: flex;
-  flex-direction: column;
-  gap: 42px;
-}
-
-.nova-rules-group-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
-}
-
-.nova-rules-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  flex-shrink: 0;
-}
-
-.nova-rules-dot--cyan {
-  background: #6dfbfd;
-}
-
-.nova-rules-dot--violet {
-  background: #c084fc;
-}
-
-.nova-rules-dot--amber {
-  background: #fcd34d;
-}
-
-.nova-rules-group-title {
-  margin: 0;
-  color: #ffffff;
-  font-family: var(--font-heading);
-  font-size: clamp(0.95rem, 3.8vw, 1.12rem);
-  font-weight: 400;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.nova-rules-group-line {
-  flex: 1;
-  height: 1px;
-  background: rgba(202, 210, 249, 0.22);
-}
-
 .nova-rules-list {
   margin: 0;
   padding: 0;
   list-style: none;
+  border-top: 1px solid rgba(202, 210, 249, 0.18);
 }
 
 .nova-rule-row {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
+  grid-template-columns: 30px minmax(0, 1fr);
   gap: 12px;
-  padding: 18px 2px;
-  border-bottom: 1px solid rgba(202, 210, 249, 0.16);
-}
-
-.nova-rule-row:last-child {
-  border-bottom: none;
+  padding: 16px 2px;
+  border-bottom: 1px solid rgba(202, 210, 249, 0.15);
 }
 
 .nova-rule-code {
-  color: rgba(202, 210, 249, 0.8);
+  color: rgba(202, 210, 249, 0.78);
   font-family: var(--font-number);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 700;
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
@@ -244,152 +119,77 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 6px 12px;
+  gap: 4px 12px;
 }
 
 .nova-rule-title {
   margin: 0;
   color: #ffffff;
   font-family: var(--font-sans);
-  font-size: clamp(0.95rem, 3.8vw, 1.04rem);
+  font-size: clamp(0.94rem, 3.7vw, 1.02rem);
   font-weight: 700;
   line-height: 1.32;
   letter-spacing: -0.01em;
 }
 
 .nova-rule-penalty {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 9px;
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(217, 217, 217, 0.09);
-  color: #cad2f9;
+  color: rgba(109, 251, 253, 0.82);
   font-family: var(--font-sans);
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
 .nova-rule-desc {
-  margin: 7px 0 0;
+  margin: 5px 0 0;
   color: #cad2f9;
   font-family: var(--font-sans);
-  font-size: clamp(0.84rem, 3.4vw, 0.92rem);
+  font-size: 0.84rem;
   font-weight: 400;
-  line-height: 1.54;
-}
-
-/* Bottom CTA row */
-.nova-sub-footer-actions {
-  margin-top: 44px;
-  padding-top: 28px;
-  border-top: 1px solid rgba(202, 210, 249, 0.18);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.nova-sub-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  height: 42px;
-  padding: 0 22px;
-  border-radius: 9999px;
-  font-family: var(--font-sans);
-  font-size: 0.9rem;
-  font-weight: 700;
-  text-decoration: none;
-  user-select: none;
-  -webkit-user-select: none;
-  transition: background-color 180ms ease, border-color 180ms ease;
-}
-
-.nova-sub-btn--glass {
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  background: rgba(217, 217, 217, 0.12);
-  color: #ffffff;
-  font-weight: 600;
-}
-
-.nova-sub-btn--glass:hover {
-  background: rgba(217, 217, 217, 0.2);
-}
-
-.nova-sub-btn--solid {
-  background: #ffffff;
-  color: #050a2a;
+  line-height: 1.5;
 }
 
 /* =========================================================
-   Leaderboard Page — Minimal Glass Podium & Rankings
+   Leaderboard — Real Stepped Top 3 Podium
    ========================================================= */
-.nova-lb-section {
-  margin-bottom: 34px;
-}
-
-.nova-lb-podium {
+.nova-podium-stage {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+  margin-bottom: 28px;
+  padding-top: 8px;
 }
 
-.nova-lb-podium-card {
-  position: relative;
-  padding: 16px 18px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(217, 217, 217, 0.1);
+.nova-podium-col {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.nova-lb-podium-card--1 {
-  border-color: rgba(253, 224, 71, 0.45);
-  background: linear-gradient(
-    180deg,
-    rgba(253, 224, 71, 0.12) 0%,
-    rgba(217, 217, 217, 0.1) 100%
-  );
-}
-
-.nova-lb-podium-card--2 {
-  border-color: rgba(202, 210, 249, 0.36);
-}
-
-.nova-lb-podium-card--3 {
-  border-color: rgba(253, 186, 116, 0.34);
-}
-
-.nova-lb-podium-head {
-  display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  min-width: 0;
 }
 
-.nova-lb-podium-rank {
-  color: #ffffff;
-  font-family: var(--font-number);
-  font-size: 1.05rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+.nova-podium-player {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  margin-bottom: 10px;
 }
 
-.nova-lb-podium-card--1 .nova-lb-podium-rank {
-  color: #fde047;
+.nova-podium-crown {
+  display: block;
+  margin-bottom: 2px;
 }
 
-.nova-lb-podium-name {
+.nova-podium-handle {
+  max-width: 100%;
   color: #ffffff;
   font-family: var(--font-sans);
-  font-size: 1.08rem;
+  font-size: clamp(0.78rem, 3.2vw, 0.96rem);
   font-weight: 700;
   letter-spacing: -0.01em;
   overflow: hidden;
@@ -397,200 +197,139 @@
   white-space: nowrap;
 }
 
-.nova-lb-podium-metrics {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.nova-lb-metric {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.nova-lb-metric--right {
-  align-items: flex-end;
-}
-
-.nova-lb-metric-label {
-  color: rgba(202, 210, 249, 0.7);
-  font-family: var(--font-sans);
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-}
-
-.nova-lb-metric-val {
-  color: #ffffff;
+.nova-podium-xp {
+  color: #cad2f9;
   font-family: var(--font-number);
-  font-size: 0.96rem;
+  font-size: clamp(0.68rem, 2.7vw, 0.8rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.nova-lb-metric-val--xp {
+.nova-podium-col--1 .nova-podium-xp {
   color: #6dfbfd;
 }
 
-/* Tier pills */
-.nova-lb-tier {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  font-family: var(--font-sans);
-  font-size: 0.64rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.08);
-  color: #cad2f9;
-}
-
-.nova-lb-tier--apex {
-  border-color: rgba(253, 224, 71, 0.45);
-  background: rgba(253, 224, 71, 0.12);
-  color: #fef08a;
-}
-
-.nova-lb-tier--commander {
-  border-color: rgba(192, 132, 252, 0.45);
-  background: rgba(192, 132, 252, 0.14);
-  color: #e9d5ff;
-}
-
-.nova-lb-tier--sentinel {
-  border-color: rgba(109, 251, 253, 0.42);
-  background: rgba(109, 251, 253, 0.11);
-  color: #a5f3fc;
-}
-
-.nova-lb-tier--vanguard {
-  border-color: rgba(147, 197, 253, 0.4);
-  background: rgba(147, 197, 253, 0.11);
-  color: #dbeafe;
-}
-
-.nova-lb-tier--operative {
-  border-color: rgba(134, 239, 172, 0.36);
-  background: rgba(134, 239, 172, 0.1);
-  color: #dcfce7;
-}
-
-/* Controls: Search & Filters */
-.nova-lb-controls {
+.nova-podium-pedestal {
+  width: 100%;
+  border-radius: 14px 14px 6px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  background: linear-gradient(
+    180deg,
+    rgba(217, 217, 217, 0.16) 0%,
+    rgba(217, 217, 217, 0.05) 100%
+  );
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-bottom: 16px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 6px;
 }
 
+.nova-podium-pedestal--1 {
+  height: 118px;
+  border-color: rgba(253, 224, 71, 0.48);
+  border-bottom-color: rgba(253, 224, 71, 0.12);
+  background: linear-gradient(
+    180deg,
+    rgba(253, 224, 71, 0.18) 0%,
+    rgba(217, 217, 217, 0.06) 100%
+  );
+}
+
+.nova-podium-pedestal--2 {
+  height: 88px;
+  border-color: rgba(202, 210, 249, 0.36);
+  border-bottom-color: rgba(202, 210, 249, 0.1);
+}
+
+.nova-podium-pedestal--3 {
+  height: 68px;
+  border-color: rgba(253, 186, 116, 0.34);
+  border-bottom-color: rgba(253, 186, 116, 0.08);
+}
+
+.nova-podium-place {
+  color: #ffffff;
+  font-family: var(--font-number);
+  font-size: clamp(1.3rem, 5.2vw, 1.7rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.nova-podium-pedestal--1 .nova-podium-place {
+  color: #fde047;
+}
+
+.nova-podium-lvl {
+  color: rgba(202, 210, 249, 0.78);
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+/* Minimal Search */
 .nova-lb-search-wrap {
   position: relative;
   display: flex;
   align-items: center;
+  margin-bottom: 14px;
 }
 
 .nova-lb-search-icon {
   position: absolute;
   left: 14px;
-  color: rgba(202, 210, 249, 0.72);
+  color: rgba(202, 210, 249, 0.68);
   pointer-events: none;
 }
 
 .nova-lb-search {
   width: 100%;
-  height: 42px;
+  height: 40px;
   padding: 0 14px 0 38px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(217, 217, 217, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(217, 217, 217, 0.09);
   color: #ffffff;
   font-family: var(--font-sans);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   outline: none;
   transition: border-color 180ms ease, background-color 180ms ease;
 }
 
 .nova-lb-search::placeholder {
-  color: rgba(202, 210, 249, 0.62);
+  color: rgba(202, 210, 249, 0.58);
 }
 
 .nova-lb-search:focus {
-  border-color: rgba(255, 255, 255, 0.5);
-  background: rgba(217, 217, 217, 0.15);
+  border-color: rgba(255, 255, 255, 0.48);
+  background: rgba(217, 217, 217, 0.14);
 }
 
-.nova-lb-filters {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-  scrollbar-width: none;
-}
-
-.nova-lb-filters::-webkit-scrollbar {
-  display: none;
-}
-
-.nova-lb-filter-pill {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(217, 217, 217, 0.09);
-  color: #cad2f9;
-  font-family: var(--font-sans);
-  font-size: 0.76rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  cursor: pointer;
-  user-select: none;
-  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
-}
-
-.nova-lb-filter-pill.is-active {
-  background: #ffffff;
-  border-color: #ffffff;
-  color: #050a2a;
-}
-
-.nova-lb-filter-count {
-  font-family: var(--font-number);
-  font-size: 0.68rem;
-  opacity: 0.72;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Rankings Glass Table */
+/* Clean 20-Row Glass List */
 .nova-lb-table {
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(217, 217, 217, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(217, 217, 217, 0.08);
   overflow: hidden;
 }
 
 .nova-lb-table-head,
 .nova-lb-row {
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) 44px 72px;
+  grid-template-columns: 40px minmax(0, 1fr) 44px 74px;
   align-items: center;
   gap: 8px;
   padding: 0 14px;
 }
 
 .nova-lb-table-head {
-  height: 38px;
-  border-bottom: 1px solid rgba(202, 210, 249, 0.18);
-  color: rgba(202, 210, 249, 0.72);
+  height: 36px;
+  border-bottom: 1px solid rgba(202, 210, 249, 0.16);
+  color: rgba(202, 210, 249, 0.68);
   font-family: var(--font-sans);
   font-size: 0.68rem;
   font-weight: 700;
@@ -598,15 +337,8 @@
   text-transform: uppercase;
 }
 
-.nova-lb-col-tier {
-  display: none;
-}
-
 .nova-lb-col-lvl,
-.nova-lb-row-lvl {
-  text-align: right;
-}
-
+.nova-lb-row-lvl,
 .nova-lb-col-xp,
 .nova-lb-row-xp {
   text-align: right;
@@ -619,8 +351,8 @@
 }
 
 .nova-lb-row {
-  min-height: 46px;
-  border-bottom: 1px solid rgba(202, 210, 249, 0.11);
+  min-height: 44px;
+  border-bottom: 1px solid rgba(202, 210, 249, 0.1);
 }
 
 .nova-lb-row:last-child {
@@ -628,13 +360,13 @@
 }
 
 .nova-lb-row--first {
-  background: rgba(253, 224, 71, 0.07);
+  background: rgba(253, 224, 71, 0.06);
 }
 
 .nova-lb-row-rank {
-  color: rgba(202, 210, 249, 0.78);
+  color: rgba(202, 210, 249, 0.74);
   font-family: var(--font-number);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -646,7 +378,7 @@
 .nova-lb-row-name {
   color: #ffffff;
   font-family: var(--font-sans);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -656,7 +388,7 @@
 .nova-lb-row-lvl {
   color: #cad2f9;
   font-family: var(--font-number);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -664,7 +396,7 @@
 .nova-lb-row-xp {
   color: #ffffff;
   font-family: var(--font-number);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -674,160 +406,79 @@
 }
 
 .nova-lb-empty {
-  padding: 36px 18px;
+  padding: 32px 16px;
   text-align: center;
   color: #cad2f9;
   font-family: var(--font-sans);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
-/* Pagination */
+/* Minimal Centered Pagination */
 .nova-lb-pagination {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 14px;
-  border-top: 1px solid rgba(202, 210, 249, 0.16);
-}
-
-.nova-lb-page-meta {
-  color: rgba(202, 210, 249, 0.76);
-  font-family: var(--font-sans);
-  font-size: 0.76rem;
-  font-weight: 500;
-}
-
-.nova-lb-page-actions {
+  margin-top: 16px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 14px;
 }
 
 .nova-lb-page-btn {
-  height: 30px;
-  padding: 0 11px;
+  height: 34px;
+  padding: 0 16px;
   border-radius: 9999px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(217, 217, 217, 0.1);
   color: #ffffff;
   font-family: var(--font-sans);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
   user-select: none;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.nova-lb-page-btn:hover:not(:disabled) {
+  background: rgba(217, 217, 217, 0.18);
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
 .nova-lb-page-btn:disabled {
-  opacity: 0.36;
+  opacity: 0.34;
   cursor: default;
-}
-
-.nova-lb-page-btn.is-active {
-  background: #ffffff;
-  border-color: #ffffff;
-  color: #050a2a;
 }
 
 .nova-lb-page-num {
   color: #cad2f9;
   font-family: var(--font-number);
-  font-size: 0.74rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Rank Tiers Legend */
-.nova-lb-tiers-section {
-  margin-top: 40px;
-}
-
-.nova-lb-tiers-note {
-  margin: 4px 0 16px;
-  color: #cad2f9;
-  font-family: var(--font-sans);
-  font-size: 0.82rem;
-}
-
-.nova-lb-tiers-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.nova-lb-tier-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 13px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(217, 217, 217, 0.08);
-}
-
-.nova-lb-tier-item--apex {
-  border-color: rgba(253, 224, 71, 0.4);
-  background: rgba(253, 224, 71, 0.09);
-}
-
-.nova-lb-tier-lvl {
-  color: #cad2f9;
-  font-family: var(--font-number);
   font-size: 0.78rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
-.nova-lb-tier-item--apex .nova-lb-tier-lvl {
-  color: #fde047;
-}
-
-.nova-lb-tier-name {
-  color: #ffffff;
-  font-family: var(--font-sans);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-}
-
-/* Responsive Tablet & Desktop */
 @media (min-width: 640px) {
   .nova-subpage {
-    padding: 108px 28px 104px;
+    padding: 108px 28px 36px;
   }
 
-  .nova-lb-podium {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: end;
+  .nova-podium-stage {
+    gap: 16px;
   }
 
-  .nova-lb-podium-card--1 {
-    order: 2;
-    padding-top: 22px;
-    padding-bottom: 20px;
+  .nova-podium-pedestal--1 {
+    height: 138px;
   }
 
-  .nova-lb-podium-card--2 {
-    order: 1;
+  .nova-podium-pedestal--2 {
+    height: 102px;
   }
 
-  .nova-lb-podium-card--3 {
-    order: 3;
+  .nova-podium-pedestal--3 {
+    height: 78px;
   }
 
   .nova-lb-table-head,
   .nova-lb-row {
-    grid-template-columns: 48px minmax(0, 1fr) 118px 54px 86px;
+    grid-template-columns: 48px minmax(0, 1fr) 56px 90px;
     padding: 0 18px;
-  }
-
-  .nova-lb-col-tier {
-    display: flex;
-    align-items: center;
-  }
-
-  .nova-lb-tiers-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
