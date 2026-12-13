@@ -151,7 +151,7 @@ body {
   background: linear-gradient(180deg, #050a2a 0%, #070d38 55%, #0a144d 100%);
   overflow: hidden;
   user-select: none;
-  transition: opacity 0.28s ease-out 0.56s;
+  transition: opacity 0.28s ease-out 0.74s;
 }
 
 .nova-loader.is-exiting {
@@ -179,14 +179,20 @@ body {
   width: 82px;
   height: 82px;
   transform: translate3d(-50%, 0, 0);
-  transition:
-    transform 0.36s cubic-bezier(0.32, 0, 0.2, 1),
-    opacity 0.32s ease-out;
 }
 
+/* At 100%, ZENO keeps walking cleanly right off the edge of the screen instead of fading */
 .nova-loader.is-exiting .nova-loader-runner-pos {
-  transform: translate3d(-50%, -34px, 0) scale(0.84);
-  opacity: 0;
+  animation: novaLoaderWalkOff 0.78s cubic-bezier(0.35, 0, 0.75, 1) forwards;
+}
+
+@keyframes novaLoaderWalkOff {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(calc(-50% + 42vw), 0, 0);
+  }
 }
 
 .nova-loader-runner-video {
@@ -206,41 +212,41 @@ body {
 
 .nova-loader-seg {
   position: relative;
-  height: 9px;
-  border-radius: 9999px;
+  height: 10px;
+  border-radius: 0;
   overflow: hidden;
-  border: 1px solid rgba(190, 215, 255, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.26);
   background: rgba(255, 255, 255, 0.08);
   transition:
-    box-shadow 0.24s ease,
-    border-color 0.24s ease;
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
 }
 
 .nova-loader-seg.is-full {
-  border-color: rgba(109, 251, 253, 0.55);
-  box-shadow: 0 0 12px rgba(109, 251, 253, 0.35);
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.34);
 }
 
 .nova-loader-seg-fill {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
+  border-radius: 0;
   transform-origin: left center;
-  background: linear-gradient(90deg, #4c6bfd 0%, #6dfbfd 78%, #eef6ff 100%);
+  background: #ffffff;
 }
 
 .nova-loader.is-exiting .nova-loader-seg {
-  animation: novaLoaderBarDrop 0.44s cubic-bezier(0.55, 0, 0.85, 0.35) var(--bar-delay, 0.08s) forwards;
+  animation: novaLoaderBarDrop 0.48s cubic-bezier(0.55, 0, 0.85, 0.35) var(--bar-delay, 0.12s) forwards;
 }
 
 @keyframes novaLoaderBarDrop {
   0% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) rotate(0deg);
+    transform: translate3d(0, 0, 0);
   }
   100% {
     opacity: 0;
-    transform: translate3d(0, 86px, 0) rotate(2.5deg);
+    transform: translate3d(0, 96px, 0);
   }
 }
 
@@ -250,7 +256,7 @@ body {
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  transition: opacity 0.24s ease-out, transform 0.26s ease-out;
+  transition: opacity 0.26s ease-out, transform 0.28s ease-out;
 }
 
 .nova-loader.is-exiting .nova-loader-meta {
@@ -338,7 +344,7 @@ body {
   }
 
   .nova-loader-seg {
-    height: 10px;
+    height: 11px;
   }
 }
 
