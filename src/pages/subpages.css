@@ -524,6 +524,14 @@
   color: #fde047;
 }
 
+.nova-podium-pedestal--2 .nova-podium-place {
+  color: #e2e8f0;
+}
+
+.nova-podium-pedestal--3 .nova-podium-place {
+  color: #f59e6b;
+}
+
 .nova-podium-lvl {
   color: #cad2f9;
   font-family: var(--font-sans);
@@ -656,8 +664,16 @@
   font-variant-numeric: tabular-nums;
 }
 
-.nova-lb-row-rank--top {
+.nova-lb-row-rank--1 {
   color: #fde047;
+}
+
+.nova-lb-row-rank--2 {
+  color: #e2e8f0;
+}
+
+.nova-lb-row-rank--3 {
+  color: #f59e6b;
 }
 
 .nova-lb-row-name {

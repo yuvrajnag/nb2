@@ -122,7 +122,9 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
     let inView = false;
     let vfcId = 0;
     let rafId = 0;
+    let replayTimer: number | undefined;
     let cachedRenderW = 0;
+    const LOOP_PAUSE_MS = 3500;
 
     type VideoWithVFC = HTMLVideoElement & {
       requestVideoFrameCallback?: (cb: (_now: number, meta: { mediaTime: number }) => void) => number;
@@ -184,6 +186,38 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
       }
     };
 
+    const clearReplayTimer = () => {
+      if (replayTimer !== undefined) {
+        window.clearTimeout(replayTimer);
+        replayTimer = undefined;
+      }
+    };
+
+    const startPlayback = (fromStart = false) => {
+      clearReplayTimer();
+      if (fromStart) {
+        vid.currentTime = 0;
+      }
+      syncRenderWidth();
+      void vid.play().catch(() => {});
+      updateWireFromTime(vid.currentTime);
+      scheduleNext();
+    };
+
+    const handleEnded = () => {
+      stopLoop();
+      updateWireFromTime(0);
+      if (!active || !inView) return;
+      clearReplayTimer();
+      replayTimer = window.setTimeout(() => {
+        replayTimer = undefined;
+        if (!active || !inView) return;
+        startPlayback(true);
+      }, LOOP_PAUSE_MS);
+    };
+
+    vid.addEventListener('ended', handleEnded);
+
     const ro = new ResizeObserver(() => syncRenderWidth());
     ro.observe(vid);
 
@@ -191,11 +225,13 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
       (entries) => {
         inView = Boolean(entries[0]?.isIntersecting);
         if (inView) {
-          syncRenderWidth();
-          void vid.play().catch(() => {});
-          updateWireFromTime(vid.currentTime);
-          scheduleNext();
+          if (vid.ended) {
+            startPlayback(true);
+          } else if (replayTimer === undefined) {
+            startPlayback(false);
+          }
         } else {
+          clearReplayTimer();
           if (!vid.paused) vid.pause();
           stopLoop();
         }
@@ -206,6 +242,8 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
 
     return () => {
       active = false;
+      clearReplayTimer();
+      vid.removeEventListener('ended', handleEnded);
       stopLoop();
       ro.disconnect();
       io.disconnect();
@@ -259,7 +297,6 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
           <video
             ref={videoRef}
             className="nova-footer-zeno"
-            loop
             muted
             playsInline
             preload="none"

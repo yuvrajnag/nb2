@@ -168,7 +168,7 @@ export default function LeaderboardPage({ onNavigate }: LeaderboardPageProps) {
                   style={{ animationDelay: `${Math.min(0.45, idx * 0.022).toFixed(3)}s` }}
                 >
                   <span
-                    className={`nova-lb-row-rank${row.isTopThree ? ' nova-lb-row-rank--top' : ''}`}
+                    className={`nova-lb-row-rank${row.rank <= 3 ? ` nova-lb-row-rank--${row.rank}` : ''}`}
                   >
                     {row.rankLabel}
                   </span>

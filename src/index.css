@@ -1301,18 +1301,18 @@ body {
 }
 
 /* Replay fast burst & shine immediately when user clicks Copy Bio */
-.nova-rep--visible .nova-rep-bio-wrap.is-replaying .nova-bio-glyph {
+.nova-rep-bio-wrap.is-replaying .nova-bio-glyph {
   opacity: 1;
   animation: none;
 }
 
-.nova-rep--visible .nova-rep-bio-wrap.is-replaying .nova-bio-star {
-  animation: novaBioStarReplay 0.52s cubic-bezier(0.22, 1.4, 0.36, 1) backwards !important;
+.nova-rep-bio-wrap.is-replaying .nova-bio-star {
+  animation: novaBioStarReplay 0.52s cubic-bezier(0.22, 1.4, 0.36, 1) both !important;
   animation-delay: 0s !important;
 }
 
-.nova-rep--visible .nova-rep-bio-wrap.is-replaying .nova-bio-shine {
-  animation: novaBioShineSweep 0.65s cubic-bezier(0.4, 0, 0.2, 1) 0.04s backwards;
+.nova-rep-bio-wrap.is-replaying .nova-bio-shine {
+  animation: novaBioShineSweep 0.65s cubic-bezier(0.4, 0, 0.2, 1) 0.04s both !important;
 }
 
 @keyframes novaBioStarPop {
@@ -2481,7 +2481,7 @@ body {
 .nova-skip-intro .nova-rep-subline,
 .nova-skip-intro .nova-rep-glass-card,
 .nova-skip-intro .nova-rep-robot,
-.nova-skip-intro .nova-bio-glyph,
+.nova-skip-intro .nova-rep-bio-wrap:not(.is-replaying) .nova-bio-glyph,
 .nova-skip-intro .nova-rep-btn,
 .nova-skip-intro .nova-faq-line,
 .nova-skip-intro .nova-faq-char,
@@ -2492,7 +2492,7 @@ body {
   transform: none !important;
 }
 
-.nova-skip-intro .nova-bio-shine {
+.nova-skip-intro .nova-rep-bio-wrap:not(.is-replaying) .nova-bio-shine {
   animation: none !important;
   opacity: 0 !important;
 }

@@ -184,28 +184,38 @@ export function RepNovaSection() {
   }, []);
 
   const handleCopy = async () => {
+    let ok = false;
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(OFFICIAL_BIO_TAG);
-      } else {
+        ok = true;
+      }
+    } catch {
+      ok = false;
+    }
+
+    if (!ok) {
+      try {
         const ta = document.createElement('textarea');
         ta.value = OFFICIAL_BIO_TAG;
+        ta.setAttribute('readonly', '');
         ta.style.position = 'fixed';
         ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
+      } catch {
+        // Ignore clipboard errors on restricted contexts
       }
-      setCopied(true);
-      setPulseKey((prev) => prev + 1);
-      if (resetTimerRef.current !== undefined) {
-        window.clearTimeout(resetTimerRef.current);
-      }
-      resetTimerRef.current = window.setTimeout(() => setCopied(false), 2200);
-    } catch {
-      setCopied(false);
     }
+
+    setCopied(true);
+    setPulseKey((prev) => prev + 1);
+    if (resetTimerRef.current !== undefined) {
+      window.clearTimeout(resetTimerRef.current);
+    }
+    resetTimerRef.current = window.setTimeout(() => setCopied(false), 2200);
   };
 
   return (
