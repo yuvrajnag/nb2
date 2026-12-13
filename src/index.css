@@ -99,6 +99,19 @@ body {
   z-index: 2;
 }
 
+.nova-route-shell {
+  position: relative;
+  z-index: 2;
+  opacity: 1;
+  transform: none;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nova-route-shell.is-transitioning {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
 /* =========================================================
    Random Sparkles & Star Glints (appear after Hero intro, before ZENO)
    ========================================================= */

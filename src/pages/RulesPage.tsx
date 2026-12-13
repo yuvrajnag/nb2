@@ -1,15 +1,65 @@
+import { ChecklistLogo } from '../components/cards/ChecklistLogo';
 import { RULES_SECTIONS } from '../data/rulesData';
+import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
+import type { RuleSection } from '../data/rulesData';
 import './subpages.css';
 
 interface RulesPageProps {
   onNavigate: (path: string, hash?: string) => void;
 }
 
-const ALL_RULES = RULES_SECTIONS.flatMap((section) => section.rules);
+function RulesGroupBlock({ section, groupIndex }: { section: RuleSection; groupIndex: number }) {
+  const { ref, isVisible } = useRevealOnScroll<HTMLElement>({
+    threshold: 0.08,
+    rootMargin: '0px 0px -4% 0px',
+  });
+
+  const shown = groupIndex === 0 || isVisible;
+
+  return (
+    <section
+      id={section.id}
+      ref={ref}
+      className={`nova-rules-group${shown ? ' is-shown' : ''}`}
+      aria-labelledby={`heading-${section.id}`}
+    >
+      <div className="nova-rules-group-head">
+        <span
+          className={`nova-rules-dot nova-rules-dot--${section.accent}`}
+          aria-hidden="true"
+        />
+        <h2 id={`heading-${section.id}`} className="nova-rules-group-title">
+          {section.title}
+        </h2>
+        <span className="nova-rules-group-line" aria-hidden="true" />
+      </div>
+
+      <ol className="nova-rules-list">
+        {section.rules.map((rule, idx) => (
+          <li
+            key={rule.code}
+            className="nova-rule-row"
+            style={{ transitionDelay: `${(0.08 + idx * 0.055).toFixed(3)}s` }}
+          >
+            <span className="nova-rule-code" aria-hidden="true">
+              {rule.code}
+            </span>
+
+            <div className="nova-rule-body">
+              <h3 className="nova-rule-title">{rule.title}</h3>
+              <span className="nova-rule-penalty">{rule.penalty}</span>
+              <p className="nova-rule-desc">{rule.description}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
 
 export default function RulesPage({ onNavigate }: RulesPageProps) {
   return (
-    <div className="nova-subpage">
+    <div className="nova-subpage nova-page-enter">
       <div className="nova-subpage-inner">
         <div className="nova-sub-topbar">
           <a
@@ -35,29 +85,23 @@ export default function RulesPage({ onNavigate }: RulesPageProps) {
 
         <header className="nova-sub-hero">
           <div className="nova-sub-title-row">
+            <span
+              className="nova-compact-badge nova-compact-badge--amber nova-sub-title-badge"
+              aria-hidden="true"
+            >
+              <ChecklistLogo className="nova-compact-logo" />
+            </span>
             <h1 className="nova-sub-title">RULES</h1>
             <span className="nova-sub-rule-line" aria-hidden="true" />
           </div>
           <p className="nova-sub-meta">English only · 5 warnings = 30m jail · /bail = 5 levels</p>
         </header>
 
-        <ol className="nova-rules-list" aria-label="Nova Blaze Group Rules">
-          {ALL_RULES.map((rule) => (
-            <li key={rule.code} className="nova-rule-row">
-              <span className="nova-rule-code" aria-hidden="true">
-                {rule.code}
-              </span>
-
-              <div className="nova-rule-body">
-                <div className="nova-rule-top">
-                  <h2 className="nova-rule-title">{rule.title}</h2>
-                  <span className="nova-rule-penalty">{rule.penalty}</span>
-                </div>
-                <p className="nova-rule-desc">{rule.description}</p>
-              </div>
-            </li>
+        <div className="nova-rules-sections">
+          {RULES_SECTIONS.map((section, idx) => (
+            <RulesGroupBlock key={section.id} section={section} groupIndex={idx} />
           ))}
-        </ol>
+        </div>
       </div>
     </div>
   );

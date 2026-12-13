@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { PodiumLogo } from '../components/cards/PodiumLogo';
 import { createZenoLeaderboard } from '../data/leaderboardData';
 import './subpages.css';
 
@@ -35,7 +36,7 @@ export default function LeaderboardPage({ onNavigate }: LeaderboardPageProps) {
   const visibleRows = filteredRows.slice(startIdx, startIdx + PAGE_SIZE);
 
   return (
-    <div className="nova-subpage">
+    <div className="nova-subpage nova-page-enter">
       <div className="nova-subpage-inner">
         <div className="nova-sub-topbar">
           <a
@@ -61,48 +62,65 @@ export default function LeaderboardPage({ onNavigate }: LeaderboardPageProps) {
 
         <header className="nova-sub-hero">
           <div className="nova-sub-title-row">
+            <span
+              className="nova-compact-badge nova-compact-badge--ember nova-sub-title-badge"
+              aria-hidden="true"
+            >
+              <PodiumLogo className="nova-compact-logo" />
+            </span>
             <h1 className="nova-sub-title">LEADERBOARD</h1>
             <span className="nova-sub-rule-line" aria-hidden="true" />
           </div>
           <p className="nova-sub-meta">ZENO 2.0 · Monthly XP · {entries.length} players</p>
         </header>
 
-        {/* Stepped Top 3 Podium (2nd - 1st - 3rd) */}
-        <section className="nova-podium-stage" aria-label="Top 3 Podium">
-          {podium.map((entry) => (
-            <div
-              key={entry.playerName}
-              className={`nova-podium-col nova-podium-col--${entry.rank}`}
-            >
-              <div className="nova-podium-player">
-                {entry.rank === 1 && (
-                  <svg
-                    className="nova-podium-crown"
-                    width="18"
-                    height="14"
-                    viewBox="0 0 20 15"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M2 13L1 4.5L6 8L10 2L14 8L19 4.5L18 13H2Z"
-                      fill="#FDE047"
-                      stroke="#FDE047"
-                      strokeWidth="1.2"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                )}
-                <span className="nova-podium-handle">{entry.playerName}</span>
-                <span className="nova-podium-xp">{entry.points.toLocaleString()} XP</span>
-              </div>
+        {/* Sculpted Frosted-Glass Championship Podium (2nd - 1st - 3rd) */}
+        <section className="nova-podium-wrap" aria-label="Top 3 Podium">
+          <div className="nova-podium-glow" aria-hidden="true" />
+          <div className="nova-podium-stage">
+            {podium.map((entry) => {
+              const initial = entry.playerName.replace(/^@/, '').slice(0, 1).toUpperCase();
+              return (
+                <div
+                  key={entry.playerName}
+                  className={`nova-podium-col nova-podium-col--${entry.rank}`}
+                >
+                  <div className="nova-podium-player">
+                    <div className={`nova-podium-medal nova-podium-medal--${entry.rank}`}>
+                      {entry.rank === 1 && (
+                        <svg
+                          className="nova-podium-crown"
+                          width="18"
+                          height="13"
+                          viewBox="0 0 20 15"
+                          fill="none"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M2 13L1 4.5L6 8L10 2L14 8L19 4.5L18 13H2Z"
+                            fill="#FDE047"
+                            stroke="#FFF7C2"
+                            strokeWidth="1"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      )}
+                      <span className="nova-podium-initial">{initial}</span>
+                    </div>
+                    <span className="nova-podium-handle">{entry.playerName}</span>
+                    <span className="nova-podium-xp">{entry.points.toLocaleString()} XP</span>
+                  </div>
 
-              <div className={`nova-podium-pedestal nova-podium-pedestal--${entry.rank}`}>
-                <span className="nova-podium-place">{entry.rank}</span>
-                <span className="nova-podium-lvl">LVL {entry.level}</span>
-              </div>
-            </div>
-          ))}
+                  <div className={`nova-podium-pedestal nova-podium-pedestal--${entry.rank}`}>
+                    <span className="nova-podium-cap" aria-hidden="true" />
+                    <span className="nova-podium-place">{entry.rank}</span>
+                    <span className="nova-podium-lvl">LVL {entry.level}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="nova-podium-floor" aria-hidden="true" />
         </section>
 
         {/* Minimal Search */}
@@ -148,11 +166,12 @@ export default function LeaderboardPage({ onNavigate }: LeaderboardPageProps) {
           {filteredRows.length === 0 ? (
             <div className="nova-lb-empty">No players match &ldquo;{query}&rdquo;.</div>
           ) : (
-            <ol className="nova-lb-rows" aria-label="Monthly XP rankings">
-              {visibleRows.map((row) => (
+            <ol className="nova-lb-rows" aria-label="Monthly XP rankings" key={`${safePage}-${query}`}>
+              {visibleRows.map((row, idx) => (
                 <li
                   key={row.playerName}
                   className={`nova-lb-row${row.isFirst ? ' nova-lb-row--first' : ''}`}
+                  style={{ animationDelay: `${Math.min(0.45, idx * 0.022).toFixed(3)}s` }}
                 >
                   <span
                     className={`nova-lb-row-rank${row.isTopThree ? ' nova-lb-row-rank--top' : ''}`}
@@ -174,9 +193,7 @@ export default function LeaderboardPage({ onNavigate }: LeaderboardPageProps) {
               type="button"
               className="nova-lb-page-btn"
               disabled={safePage <= 1}
-              onClick={() => {
-                setPage((p) => Math.max(1, p - 1));
-              }}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
             >
               Prev
             </button>
@@ -189,9 +206,7 @@ export default function LeaderboardPage({ onNavigate }: LeaderboardPageProps) {
               type="button"
               className="nova-lb-page-btn"
               disabled={safePage >= totalPages}
-              onClick={() => {
-                setPage((p) => Math.min(totalPages, p + 1));
-              }}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             >
               Next
             </button>
