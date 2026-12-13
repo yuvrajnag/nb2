@@ -3,6 +3,7 @@ import { ExploreSection } from './components/ExploreSection';
 import { FaqSection } from './components/FaqSection';
 import { FooterSection } from './components/FooterSection';
 import { HeroSection } from './components/HeroSection';
+import { LoadingScreen } from './components/LoadingScreen';
 import { Navbar } from './components/Navbar';
 import { RepNovaSection } from './components/RepNovaSection';
 import { SparkleField } from './components/SparkleField';
@@ -22,6 +23,7 @@ function resolveRoute(): RoutePath {
 
 export function App() {
   const [route, setRoute] = useState<RoutePath>(() => resolveRoute());
+  const [showLoader, setShowLoader] = useState<boolean>(() => resolveRoute() === '/');
   const [transitioning, setTransitioning] = useState(false);
   const visitedHomeOnce = useRef(route === '/');
   const [skipHomeIntro, setSkipHomeIntro] = useState(false);
@@ -32,6 +34,7 @@ export function App() {
   // on route mount and viewport width resize only, so opening/closing FAQ accordions
   // never shifts the background gradient, starfield, or sparkle positions.
   useEffect(() => {
+    if (showLoader) return;
     const page = pageRef.current;
     if (!page) return;
 
@@ -65,7 +68,7 @@ export function App() {
       window.clearTimeout(timer);
       window.removeEventListener('resize', onResize);
     };
-  }, [route]);
+  }, [route, showLoader]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -172,30 +175,36 @@ export function App() {
         route !== '/' ? ' nova-route--subpage' : ''
       }`}
     >
-      <div className="nova-scroll-sentinel" aria-hidden="true" />
-      {route === '/' && <SparkleField />}
-      <Navbar route={route} onNavigate={navigate} />
+      {showLoader ? (
+        <LoadingScreen onComplete={() => setShowLoader(false)} />
+      ) : (
+        <>
+          <div className="nova-scroll-sentinel" aria-hidden="true" />
+          {route === '/' && <SparkleField />}
+          <Navbar route={route} onNavigate={navigate} />
 
-      <div className={`nova-route-shell${transitioning ? ' is-transitioning' : ''}`}>
-        {route === '/' ? (
-          <main className="nova-main">
-            <HeroSection />
-            <ExploreSection onNavigate={navigate} />
-            <RepNovaSection />
-            <FaqSection />
-          </main>
-        ) : route === '/rules' ? (
-          <main className="nova-main">
-            <RulesPage onNavigate={navigate} />
-          </main>
-        ) : (
-          <main className="nova-main">
-            <LeaderboardPage onNavigate={navigate} />
-          </main>
-        )}
+          <div className={`nova-route-shell${transitioning ? ' is-transitioning' : ''}`}>
+            {route === '/' ? (
+              <main className="nova-main">
+                <HeroSection />
+                <ExploreSection onNavigate={navigate} />
+                <RepNovaSection />
+                <FaqSection />
+              </main>
+            ) : route === '/rules' ? (
+              <main className="nova-main">
+                <RulesPage onNavigate={navigate} />
+              </main>
+            ) : (
+              <main className="nova-main">
+                <LeaderboardPage onNavigate={navigate} />
+              </main>
+            )}
 
-        <FooterSection onNavigate={navigate} />
-      </div>
+            <FooterSection onNavigate={navigate} />
+          </div>
+        </>
+      )}
     </div>
   );
 }

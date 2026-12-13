@@ -114,10 +114,10 @@ function FeatureCard({ card }: { card: FeatureCardConfig }) {
 
         <div
           className={`nova-feature-logo-stage${
-            !isVisible ? ' nova-anim-paused' : !inView ? ' nova-anim-out-of-view' : ''
+            isVisible && !inView && card.id !== 'about' ? ' nova-anim-out-of-view' : ''
           }`}
         >
-          <Logo className={card.logoClassName} />
+          {isVisible && <Logo className={card.logoClassName} />}
         </div>
 
         <a href={card.ctaHref} className="nova-feature-cta">
@@ -176,10 +176,10 @@ function CompactCard({
     >
       <span
         className={`nova-compact-badge nova-compact-badge--${card.drift}${
-          !isVisible ? ' nova-anim-paused' : !inView ? ' nova-anim-out-of-view' : ''
+          isVisible && !inView ? ' nova-anim-out-of-view' : ''
         }`}
       >
-        <Logo className="nova-compact-logo" />
+        {isVisible && <Logo className="nova-compact-logo" />}
       </span>
 
       <span className="nova-compact-title">{card.title}</span>

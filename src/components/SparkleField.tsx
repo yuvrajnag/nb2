@@ -16,44 +16,28 @@ interface SparkleSpec {
   mobileVisible?: boolean;
 }
 
-/* Reduced 50% and kept strictly in Nova Blaze theme tones (silver, light blue, blue).
-   14 balanced sparkles render on mobile (< 768px); all 26 render on tablet/desktop. */
+/* Reduced 50% again (7 on mobile, 13 on desktop) in Nova Blaze theme tones only. */
 const SPARKLES: SparkleSpec[] = [
-  // Upper Hero open sky & outer flanks
-  { id: 'sp-1', x: 12, y: 3.0, size: 20, kind: 'star', tone: 'silver', appearDelay: 3.76, twinkleDuration: 4.6, twinkleDelay: 0.2, peakOpacity: 0.9, mobileVisible: true },
-  { id: 'sp-2', x: 86, y: 4.2, size: 16, kind: 'star', tone: 'lightblue', appearDelay: 3.88, twinkleDuration: 5.1, twinkleDelay: 1.0, peakOpacity: 0.86, mobileVisible: true },
-  { id: 'sp-3', x: 48, y: 2.0, size: 11, kind: 'star', tone: 'blue', appearDelay: 3.82, twinkleDuration: 4.7, twinkleDelay: 1.6, peakOpacity: 0.8, mobileVisible: true },
-  { id: 'sp-4', x: 69, y: 5.6, size: 12, kind: 'star', tone: 'silver', appearDelay: 4.00, twinkleDuration: 4.9, twinkleDelay: 1.3, peakOpacity: 0.82, mobileVisible: true },
-  { id: 'sp-5', x: 30, y: 4.8, size: 3.5, kind: 'dot', tone: 'lightblue', appearDelay: 3.92, twinkleDuration: 4.1, twinkleDelay: 0.6, peakOpacity: 0.72 },
-  { id: 'sp-6', x: 7, y: 15.6, size: 13, kind: 'star', tone: 'lightblue', appearDelay: 4.16, twinkleDuration: 4.5, twinkleDelay: 1.5, peakOpacity: 0.82, mobileVisible: true },
-  { id: 'sp-7', x: 91, y: 14.8, size: 11, kind: 'star', tone: 'blue', appearDelay: 4.12, twinkleDuration: 4.8, twinkleDelay: 2.0, peakOpacity: 0.78 },
-  { id: 'sp-8', x: 15, y: 10.6, size: 10, kind: 'star', tone: 'silver', appearDelay: 4.08, twinkleDuration: 5.0, twinkleDelay: 1.1, peakOpacity: 0.76 },
+  // Hero open sky
+  { id: 'sp-1', x: 13, y: 3.1, size: 19, kind: 'star', tone: 'silver', appearDelay: 3.76, twinkleDuration: 4.8, twinkleDelay: 0.2, peakOpacity: 0.88, mobileVisible: true },
+  { id: 'sp-2', x: 86, y: 4.3, size: 15, kind: 'star', tone: 'lightblue', appearDelay: 3.9, twinkleDuration: 5.2, twinkleDelay: 1.0, peakOpacity: 0.84, mobileVisible: true },
+  { id: 'sp-3', x: 48, y: 2.1, size: 10, kind: 'star', tone: 'blue', appearDelay: 3.84, twinkleDuration: 4.9, twinkleDelay: 1.5, peakOpacity: 0.78 },
+  { id: 'sp-4', x: 8, y: 15.6, size: 12, kind: 'star', tone: 'lightblue', appearDelay: 4.14, twinkleDuration: 4.6, twinkleDelay: 1.4, peakOpacity: 0.8 },
+  { id: 'sp-5', x: 14, y: 20.6, size: 17, kind: 'star', tone: 'silver', appearDelay: 4.26, twinkleDuration: 5.1, twinkleDelay: 0.4, peakOpacity: 0.86, mobileVisible: true },
+  { id: 'sp-6', x: 84, y: 17.6, size: 12, kind: 'star', tone: 'blue', appearDelay: 4.34, twinkleDuration: 4.8, twinkleDelay: 1.9, peakOpacity: 0.8, mobileVisible: true },
 
-  // Open lower Hero flanking Join Now & above Marquee
-  { id: 'sp-9', x: 13, y: 20.6, size: 18, kind: 'star', tone: 'silver', appearDelay: 4.26, twinkleDuration: 5.0, twinkleDelay: 0.4, peakOpacity: 0.88, mobileVisible: true },
-  { id: 'sp-10', x: 84, y: 17.6, size: 13, kind: 'star', tone: 'blue', appearDelay: 4.32, twinkleDuration: 4.7, twinkleDelay: 1.9, peakOpacity: 0.82, mobileVisible: true },
-  { id: 'sp-11', x: 35, y: 19.6, size: 10, kind: 'star', tone: 'lightblue', appearDelay: 4.38, twinkleDuration: 4.3, twinkleDelay: 1.2, peakOpacity: 0.78, mobileVisible: true },
-  { id: 'sp-12', x: 64, y: 19.0, size: 3.5, kind: 'dot', tone: 'silver', appearDelay: 4.34, twinkleDuration: 4.4, twinkleDelay: 0.5, peakOpacity: 0.68 },
+  // Cards outer margins
+  { id: 'sp-7', x: 2.6, y: 30.2, size: 13, kind: 'star', tone: 'lightblue', appearDelay: 4.16, twinkleDuration: 4.9, twinkleDelay: 0.6, peakOpacity: 0.78 },
+  { id: 'sp-8', x: 97.2, y: 35.0, size: 15, kind: 'star', tone: 'silver', appearDelay: 4.24, twinkleDuration: 5.4, twinkleDelay: 1.5, peakOpacity: 0.82, mobileVisible: true },
+  { id: 'sp-9', x: 2.6, y: 47.4, size: 12, kind: 'star', tone: 'blue', appearDelay: 4.32, twinkleDuration: 5.0, twinkleDelay: 0.4, peakOpacity: 0.78 },
 
-  // Cards & Explore outer margins
-  { id: 'sp-13', x: 2.6, y: 29.4, size: 13, kind: 'star', tone: 'lightblue', appearDelay: 4.14, twinkleDuration: 4.8, twinkleDelay: 0.5, peakOpacity: 0.8, mobileVisible: true },
-  { id: 'sp-14', x: 97.2, y: 34.4, size: 15, kind: 'star', tone: 'silver', appearDelay: 4.24, twinkleDuration: 5.4, twinkleDelay: 1.5, peakOpacity: 0.84, mobileVisible: true },
-  { id: 'sp-15', x: 2.6, y: 42.0, size: 13, kind: 'star', tone: 'blue', appearDelay: 4.32, twinkleDuration: 5.0, twinkleDelay: 0.3, peakOpacity: 0.8 },
-  { id: 'sp-16', x: 97.2, y: 51.6, size: 14, kind: 'star', tone: 'lightblue', appearDelay: 4.28, twinkleDuration: 5.2, twinkleDelay: 0.8, peakOpacity: 0.82, mobileVisible: true },
-  { id: 'sp-17', x: 13, y: 36.2, size: 12, kind: 'star', tone: 'silver', appearDelay: 4.22, twinkleDuration: 4.7, twinkleDelay: 1.8, peakOpacity: 0.76 },
-  { id: 'sp-18', x: 88, y: 46.8, size: 11, kind: 'star', tone: 'blue', appearDelay: 4.36, twinkleDuration: 4.9, twinkleDelay: 1.2, peakOpacity: 0.76 },
+  // Rep Nova & FAQ margins
+  { id: 'sp-10', x: 4.2, y: 60.0, size: 14, kind: 'star', tone: 'silver', appearDelay: 4.22, twinkleDuration: 5.1, twinkleDelay: 1.1, peakOpacity: 0.8, mobileVisible: true },
+  { id: 'sp-11', x: 95.2, y: 72.0, size: 12, kind: 'star', tone: 'lightblue', appearDelay: 4.36, twinkleDuration: 4.6, twinkleDelay: 1.8, peakOpacity: 0.76 },
 
-  // Rep Nova Blaze & FAQ outer margins
-  { id: 'sp-19', x: 4.2, y: 59.2, size: 14, kind: 'star', tone: 'silver', appearDelay: 4.22, twinkleDuration: 5.0, twinkleDelay: 1.0, peakOpacity: 0.82, mobileVisible: true },
-  { id: 'sp-20', x: 95.4, y: 63.0, size: 12, kind: 'star', tone: 'lightblue', appearDelay: 4.36, twinkleDuration: 4.4, twinkleDelay: 2.0, peakOpacity: 0.78 },
-  { id: 'sp-21', x: 4.4, y: 71.0, size: 14, kind: 'star', tone: 'blue', appearDelay: 4.30, twinkleDuration: 5.4, twinkleDelay: 1.4, peakOpacity: 0.82, mobileVisible: true },
-  { id: 'sp-22', x: 94.8, y: 79.8, size: 13, kind: 'star', tone: 'silver', appearDelay: 4.38, twinkleDuration: 4.8, twinkleDelay: 0.6, peakOpacity: 0.8 },
-
-  // Footer open sky flanking heading & ZENO
-  { id: 'sp-23', x: 9, y: 85.0, size: 16, kind: 'star', tone: 'silver', appearDelay: 4.28, twinkleDuration: 5.3, twinkleDelay: 1.3, peakOpacity: 0.84, mobileVisible: true },
-  { id: 'sp-24', x: 91, y: 86.4, size: 13, kind: 'star', tone: 'lightblue', appearDelay: 4.42, twinkleDuration: 4.5, twinkleDelay: 1.9, peakOpacity: 0.8 },
-  { id: 'sp-25', x: 14, y: 90.4, size: 3.5, kind: 'dot', tone: 'blue', appearDelay: 4.22, twinkleDuration: 4.1, twinkleDelay: 0.8, peakOpacity: 0.68 },
-  { id: 'sp-26', x: 86, y: 91.2, size: 3.5, kind: 'dot', tone: 'silver', appearDelay: 4.46, twinkleDuration: 4.4, twinkleDelay: 1.5, peakOpacity: 0.68 },
+  // Footer open sky
+  { id: 'sp-12', x: 10, y: 85.2, size: 15, kind: 'star', tone: 'silver', appearDelay: 4.28, twinkleDuration: 5.3, twinkleDelay: 1.3, peakOpacity: 0.82, mobileVisible: true },
+  { id: 'sp-13', x: 90, y: 86.4, size: 12, kind: 'star', tone: 'lightblue', appearDelay: 4.42, twinkleDuration: 4.6, twinkleDelay: 1.9, peakOpacity: 0.78 },
 ];
 
 const STAR_FILL: Record<SparkleTone, string> = {

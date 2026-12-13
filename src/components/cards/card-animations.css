@@ -3,12 +3,12 @@
    ========================================================= */
 .fm-mark {
   transform-origin: 49.8px 54.5px;
-  animation: fm-settle 3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: fm-settle 3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .fm-line {
   stroke: #ffffff;
-  stroke-width: 0.28;
+  stroke-width: 0.22;
   stroke-linejoin: round;
   stroke-dasharray: 1 1;
   animation:
@@ -18,7 +18,7 @@
 
 .fm-bloom {
   transform-origin: 49.8px 57px;
-  animation: fm-bloom 1.6s cubic-bezier(0.6, 0, 0.2, 1) 1.15s backwards;
+  animation: fm-bloom 1.6s cubic-bezier(0.6, 0, 0.2, 1) 1.15s both;
 }
 
 @keyframes fm-settle {

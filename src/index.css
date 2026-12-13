@@ -100,9 +100,9 @@ body {
   z-index: 0;
   pointer-events: none;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='460' viewBox='0 0 460 460'%3E%3Cg fill='%23e8eeff'%3E%3Ccircle cx='34' cy='42' r='.85' opacity='.58'/%3E%3Ccircle cx='184' cy='28' r='.7' opacity='.44'/%3E%3Ccircle cx='324' cy='26' r='.9' opacity='.50'/%3E%3Ccircle cx='432' cy='102' r='.8' opacity='.52'/%3E%3Ccircle cx='98' cy='162' r='.85' opacity='.55'/%3E%3Ccircle cx='248' cy='148' r='.95' opacity='.60'/%3E%3Ccircle cx='382' cy='146' r='.75' opacity='.48'/%3E%3Ccircle cx='28' cy='234' r='.75' opacity='.46'/%3E%3Ccircle cx='216' cy='258' r='.65' opacity='.42'/%3E%3Ccircle cx='418' cy='214' r='.85' opacity='.52'/%3E%3Ccircle cx='116' cy='312' r='.9' opacity='.56'/%3E%3Ccircle cx='316' cy='346' r='.9' opacity='.58'/%3E%3Ccircle cx='66' cy='408' r='.8' opacity='.50'/%3E%3Ccircle cx='236' cy='414' r='.85' opacity='.52'/%3E%3Ccircle cx='412' cy='436' r='.85' opacity='.54'/%3E%3Cpath d='M342 74l.85 2.4 2.4.85-2.4.85-.85 2.4-.85-2.4-2.4-.85 2.4-.85z' opacity='.58'/%3E%3Cpath d='M104 224l.75 2.1 2.1.75-2.1.75-.75 2.1-.75-2.1-2.1-.75 2.1-.75z' opacity='.52'/%3E%3C/g%3E%3Cg fill='%23b8dcff'%3E%3Ccircle cx='126' cy='68' r='.85' opacity='.52'/%3E%3Ccircle cx='388' cy='192' r='.85' opacity='.48'/%3E%3Ccircle cx='164' cy='378' r='.85' opacity='.48'/%3E%3C/g%3E%3Cg fill='%237cb8ff'%3E%3Ccircle cx='288' cy='62' r='.9' opacity='.52'/%3E%3Ccircle cx='72' cy='198' r='.8' opacity='.46'/%3E%3Ccircle cx='278' cy='278' r='.85' opacity='.48'/%3E%3C/g%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cg fill='%23e8eeff'%3E%3Ccircle cx='42' cy='64' r='.6' opacity='.36'/%3E%3Ccircle cx='194' cy='42' r='.65' opacity='.38'/%3E%3Ccircle cx='144' cy='168' r='.65' opacity='.40'/%3E%3Ccircle cx='268' cy='214' r='.6' opacity='.36'/%3E%3C/g%3E%3Cg fill='%23b8dcff'%3E%3Ccircle cx='252' cy='104' r='.65' opacity='.38'/%3E%3C/g%3E%3Cg fill='%237cb8ff'%3E%3Ccircle cx='82' cy='256' r='.65' opacity='.36'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 460px 460px, 320px 320px;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480' viewBox='0 0 480 480'%3E%3Cg fill='%23e8eeff'%3E%3Ccircle cx='38' cy='46' r='.85' opacity='.54'/%3E%3Ccircle cx='286' cy='34' r='.85' opacity='.48'/%3E%3Ccircle cx='112' cy='168' r='.85' opacity='.52'/%3E%3Ccircle cx='392' cy='148' r='.75' opacity='.46'/%3E%3Ccircle cx='224' cy='264' r='.7' opacity='.42'/%3E%3Ccircle cx='126' cy='352' r='.85' opacity='.52'/%3E%3Ccircle cx='364' cy='388' r='.85' opacity='.54'/%3E%3Cpath d='M352 76l.85 2.3 2.3.85-2.3.85-.85 2.3-.85-2.3-2.3-.85 2.3-.85z' opacity='.54'/%3E%3C/g%3E%3Cg fill='%23b8dcff'%3E%3Ccircle cx='178' cy='82' r='.85' opacity='.48'/%3E%3Ccircle cx='424' cy='248' r='.8' opacity='.46'/%3E%3C/g%3E%3Cg fill='%237cb8ff'%3E%3Ccircle cx='72' cy='248' r='.8' opacity='.44'/%3E%3Ccircle cx='278' cy='432' r='.85' opacity='.46'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='%23e8eeff'%3E%3Ccircle cx='68' cy='92' r='.6' opacity='.34'/%3E%3Ccircle cx='262' cy='218' r='.65' opacity='.36'/%3E%3C/g%3E%3Cg fill='%23b8dcff'%3E%3Ccircle cx='248' cy='88' r='.65' opacity='.36'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 480px 480px, 360px 360px;
   background-position: 0 0, 115px 73px;
   background-repeat: repeat;
   -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 72%, rgba(0, 0, 0, 0.32) 90%, rgba(0, 0, 0, 0.08) 100%);
@@ -134,6 +134,212 @@ body {
 .nova-route-shell.is-transitioning {
   opacity: 0;
   transform: translateY(8px);
+}
+
+/* =========================================================
+   Preloader Screen (Bottom 4-Segment Bar + Walking ZENO)
+   ========================================================= */
+.nova-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 24px 20px max(44px, calc(env(safe-area-inset-bottom) + 30px));
+  background: linear-gradient(180deg, #050a2a 0%, #070d38 55%, #0a144d 100%);
+  overflow: hidden;
+  user-select: none;
+  transition: opacity 0.28s ease-out 0.56s;
+}
+
+.nova-loader.is-exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nova-loader-dock {
+  width: min(88vw, 440px);
+  display: flex;
+  flex-direction: column;
+}
+
+.nova-loader-runner-track {
+  position: relative;
+  width: 100%;
+  height: 86px;
+  margin-bottom: -3px;
+  pointer-events: none;
+}
+
+.nova-loader-runner-pos {
+  position: absolute;
+  bottom: 0;
+  width: 82px;
+  height: 82px;
+  transform: translate3d(-50%, 0, 0);
+  transition:
+    transform 0.36s cubic-bezier(0.32, 0, 0.2, 1),
+    opacity 0.32s ease-out;
+}
+
+.nova-loader.is-exiting .nova-loader-runner-pos {
+  transform: translate3d(-50%, -34px, 0) scale(0.84);
+  opacity: 0;
+}
+
+.nova-loader-runner-video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  background: transparent;
+}
+
+.nova-loader-bars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.nova-loader-seg {
+  position: relative;
+  height: 9px;
+  border-radius: 9999px;
+  overflow: hidden;
+  border: 1px solid rgba(190, 215, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  transition:
+    box-shadow 0.24s ease,
+    border-color 0.24s ease;
+}
+
+.nova-loader-seg.is-full {
+  border-color: rgba(109, 251, 253, 0.55);
+  box-shadow: 0 0 12px rgba(109, 251, 253, 0.35);
+}
+
+.nova-loader-seg-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #4c6bfd 0%, #6dfbfd 78%, #eef6ff 100%);
+}
+
+.nova-loader.is-exiting .nova-loader-seg {
+  animation: novaLoaderBarDrop 0.44s cubic-bezier(0.55, 0, 0.85, 0.35) var(--bar-delay, 0.08s) forwards;
+}
+
+@keyframes novaLoaderBarDrop {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 86px, 0) rotate(2.5deg);
+  }
+}
+
+.nova-loader-meta {
+  margin-top: 12px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  transition: opacity 0.24s ease-out, transform 0.26s ease-out;
+}
+
+.nova-loader.is-exiting .nova-loader-meta {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+}
+
+.nova-loader-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  color: #cad2f9;
+  font-family: var(--font-heading);
+  font-size: clamp(0.76rem, 3.2vw, 0.9rem);
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.nova-loader-dots {
+  display: inline-flex;
+  margin-left: 1px;
+}
+
+.nova-loader-dots span {
+  display: inline-block;
+  animation: novaLoaderDotPulse 1.2s ease-in-out infinite;
+}
+
+.nova-loader-dots span:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.nova-loader-dots span:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+.nova-loader-dots span:nth-child(4) {
+  animation-delay: 0.48s;
+}
+
+@keyframes novaLoaderDotPulse {
+  0%,
+  70%,
+  100% {
+    opacity: 0.22;
+    transform: translateY(0);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-2.5px);
+  }
+}
+
+.nova-loader-pct {
+  color: #ffffff;
+  font-family: var(--font-number);
+  font-size: clamp(0.84rem, 3.5vw, 0.98rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
+  .nova-loader {
+    padding-bottom: 58px;
+  }
+
+  .nova-loader-dock {
+    width: min(72vw, 520px);
+  }
+
+  .nova-loader-runner-track {
+    height: 98px;
+    margin-bottom: -4px;
+  }
+
+  .nova-loader-runner-pos {
+    width: 94px;
+    height: 94px;
+  }
+
+  .nova-loader-bars {
+    gap: 10px;
+  }
+
+  .nova-loader-seg {
+    height: 10px;
+  }
 }
 
 /* =========================================================
@@ -913,7 +1119,7 @@ body {
 .nova-feature-logo--formation {
   width: 108px;
   height: 118px;
-  transform: translateY(2px);
+  transform: translate3d(0, 2px, 0);
 }
 
 .nova-feature-logo--trophy {
