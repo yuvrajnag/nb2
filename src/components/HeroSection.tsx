@@ -48,7 +48,7 @@ export function HeroSection() {
     const startTimer = window.setTimeout(() => {
       flightStarted = true;
       syncPlay();
-    }, 4100);
+    }, 4800);
 
     const heroObserver = new IntersectionObserver(
       (entries) => {
