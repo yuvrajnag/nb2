@@ -7,15 +7,17 @@ import { LoadingScreen } from './components/LoadingScreen';
 import { Navbar } from './components/Navbar';
 import { RepNovaSection } from './components/RepNovaSection';
 import { SparkleField } from './components/SparkleField';
+import ArenaPage from './pages/ArenaPage';
 import LeaderboardPage from './pages/LeaderboardPage';
 import RulesPage from './pages/RulesPage';
 
-type RoutePath = '/' | '/rules' | '/leaderboard';
+type RoutePath = '/' | '/arena' | '/rules' | '/leaderboard';
 
 function resolveRoute(): RoutePath {
   if (typeof window === 'undefined') return '/';
   const cleanPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
   const cleanHash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+  if (cleanPath === '/arena' || cleanHash === 'arena') return '/arena';
   if (cleanPath === '/rules' || cleanHash === 'rules') return '/rules';
   if (cleanPath === '/leaderboard' || cleanHash === 'leaderboard') return '/leaderboard';
   return '/';
@@ -92,7 +94,9 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (route === '/rules') {
+    if (route === '/arena') {
+      document.title = 'Arena · Nova Blaze';
+    } else if (route === '/rules') {
       document.title = 'Rules · Nova Blaze';
     } else if (route === '/leaderboard') {
       document.title = 'Leaderboard · Nova Blaze';
@@ -104,11 +108,13 @@ export function App() {
   const navigate = useCallback(
     (nextPath: string, hash?: string) => {
       const normalized: RoutePath =
-        nextPath === '/rules'
-          ? '/rules'
-          : nextPath === '/leaderboard'
-            ? '/leaderboard'
-            : '/';
+        nextPath === '/arena'
+          ? '/arena'
+          : nextPath === '/rules'
+            ? '/rules'
+            : nextPath === '/leaderboard'
+              ? '/leaderboard'
+              : '/';
       const targetUrl = hash ? `${normalized}${hash}` : normalized;
 
       // Same-page anchor jump on Home: smooth scroll directly without fading out
@@ -190,6 +196,10 @@ export function App() {
                 <ExploreSection onNavigate={navigate} />
                 <RepNovaSection />
                 <FaqSection />
+              </main>
+            ) : route === '/arena' ? (
+              <main className="nova-main">
+                <ArenaPage onNavigate={navigate} />
               </main>
             ) : route === '/rules' ? (
               <main className="nova-main">

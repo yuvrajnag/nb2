@@ -51,7 +51,7 @@ const FEATURE_CARDS: FeatureCardConfig[] = [
     description:
       'Your ultimate tournament hub. Explore events, prize pools, winners and powerful tools for organizing tournaments seamlessly.',
     ctaLabel: 'Explore',
-    ctaHref: '#arena',
+    ctaHref: '/arena',
     drift: 'green',
     logoClassName: 'nova-feature-logo nova-feature-logo--trophy',
     Logo: TrophyLogo,
@@ -90,7 +90,13 @@ const COMPACT_CARDS: CompactCardConfig[] = [
   },
 ];
 
-function FeatureCard({ card }: { card: FeatureCardConfig }) {
+function FeatureCard({
+  card,
+  onNavigate,
+}: {
+  card: FeatureCardConfig;
+  onNavigate?: (path: string, hash?: string) => void;
+}) {
   const isDesktopGrid =
     typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
 
@@ -120,7 +126,15 @@ function FeatureCard({ card }: { card: FeatureCardConfig }) {
           {isVisible && <Logo className={card.logoClassName} />}
         </div>
 
-        <a href={card.ctaHref} className="nova-feature-cta">
+        <a
+          href={card.ctaHref}
+          className="nova-feature-cta"
+          onClick={(e) => {
+            if (!onNavigate || !card.ctaHref.startsWith('/')) return;
+            e.preventDefault();
+            onNavigate(card.ctaHref);
+          }}
+        >
           <span>{card.ctaLabel}</span>
           <svg
             className="nova-feature-cta-arrow"
@@ -215,7 +229,7 @@ export function ExploreSection({
       <div className="nova-explore-inner">
         <div className="nova-feature-grid">
           {FEATURE_CARDS.map((card) => (
-            <FeatureCard key={card.id} card={card} />
+            <FeatureCard key={card.id} card={card} onNavigate={onNavigate} />
           ))}
         </div>
 

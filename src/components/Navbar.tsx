@@ -4,7 +4,7 @@ import { NovaLogo } from './NovaLogo';
 const NAV_LINKS = [
   { label: 'Home', path: '/', hash: undefined },
   { label: 'About Us', path: '/', hash: '#about' },
-  { label: 'Arena', path: '/', hash: '#arena' },
+  { label: 'Arena', path: '/arena', hash: undefined },
   { label: 'ZENO', path: '/', hash: '#zeno' },
 ];
 
