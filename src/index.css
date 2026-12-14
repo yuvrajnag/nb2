@@ -23,6 +23,15 @@
   src: url('/fonts/orbitron-digits.woff2') format('woff2');
 }
 
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  unicode-range: U+002B-002C, U+0030-0039;
+  src: url('/fonts/orbitron-black-digits.woff2') format('woff2');
+}
+
 *,
 *::before,
 *::after {

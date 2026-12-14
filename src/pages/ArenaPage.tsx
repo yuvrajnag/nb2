@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArenaTitle } from '../components/ArenaTitle';
+import { ArenaToolIcon } from '../components/ArenaToolIcons';
 import { DriftCanvas, type DriftVariant } from '../components/cards/DriftCanvas';
 import { ARENA_EVENTS, ARENA_TOOLS, type ArenaEventItem, type ArenaToolItem } from '../data/arenaData';
 import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
@@ -23,7 +24,7 @@ function AnimatedStatNumber({
   suffix = '',
   active,
   delayMs = 0,
-  durationMs = 1350,
+  durationMs = 3400,
   className = '',
 }: {
   target: number;
@@ -49,8 +50,8 @@ function AnimatedStatNumber({
       const tick = (now: number) => {
         const elapsed = now - startMs;
         const progress = Math.min(1, elapsed / durationMs);
-        // Smooth easeOutQuart deceleration
-        const eased = 1 - Math.pow(1 - progress, 4);
+        // Smooth deliberate easeOutCubic roll-up
+        const eased = 1 - Math.pow(1 - progress, 3);
         const current = progress >= 1 ? target : Math.round(target * eased);
         setValue(current);
         if (progress < 1) {
@@ -162,242 +163,6 @@ function ToolArrowIcon({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function ToolCenterIcon({ id }: { id: ArenaToolItem['id'] }) {
-  switch (id) {
-    case 'bracket':
-      return (
-        <svg
-          className="nova-tool-icon nova-tool-icon--bracket"
-          viewBox="0 0 218 100"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          {/* 4 Left Bracket Slots */}
-          <path
-            d="M4 5H66L72 11V21L66 25H10L4 19V5Z"
-            stroke="#FFFFFF"
-            strokeWidth="4.2"
-            strokeLinejoin="miter"
-          />
-          <path
-            d="M4 31H66L72 37V47L66 51H10L4 45V31Z"
-            stroke="#FFFFFF"
-            strokeWidth="4.2"
-            strokeLinejoin="miter"
-          />
-          <path
-            d="M4 55H66L72 61V71L66 75H10L4 69V55Z"
-            stroke="#FFFFFF"
-            strokeWidth="4.2"
-            strokeLinejoin="miter"
-          />
-          <path
-            d="M4 79H66L72 85V93L66 96H10L4 90V79Z"
-            stroke="#FFFFFF"
-            strokeWidth="4.2"
-            strokeLinejoin="miter"
-          />
-
-          {/* Round 1 -> Round 2 connectors */}
-          <path
-            d="M72 15H86L93 22V34L86 41H72"
-            stroke="#FFFFFF"
-            strokeWidth="4.2"
-            strokeLinejoin="miter"
-          />
-          <path
-            d="M72 65H86L93 72V82L86 88H72"
-            stroke="#FFFFFF"
-            strokeWidth="4.2"
-            strokeLinejoin="miter"
-          />
-
-          {/* Semifinal -> Final connector */}
-          <path
-            d="M93 28H116L124 36V67L116 75H93"
-            stroke="#FFFFFF"
-            strokeWidth="4.2"
-            strokeLinejoin="miter"
-          />
-          <line x1="124" y1="51.5" x2="138" y2="51.5" stroke="#FFFFFF" strokeWidth="4.2" />
-
-          {/* Champion Slot */}
-          <path
-            d="M145 41H205L212 48V55L205 62H145L138 55V48L145 41Z"
-            stroke="#FFFFFF"
-            strokeWidth="4.2"
-            strokeLinejoin="miter"
-          />
-        </svg>
-      );
-
-    case 'wheel': {
-      const spokes = [0, 45, 90, 135, 180, 225, 270, 315];
-      return (
-        <svg
-          className="nova-tool-icon nova-tool-icon--wheel"
-          viewBox="0 0 116 112"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          {/* Outer & inner wheel rims */}
-          <circle cx="58" cy="52" r="35" stroke="#FFFFFF" strokeWidth="2.8" />
-          <circle cx="58" cy="52" r="24" stroke="#FFFFFF" strokeWidth="2" />
-
-          {/* 8 Radial spokes */}
-          {spokes.map((deg) => {
-            const rad = ((deg - 90) * Math.PI) / 180;
-            const x1 = 58 + 7.5 * Math.cos(rad);
-            const y1 = 52 + 7.5 * Math.sin(rad);
-            const x2 = 58 + 35 * Math.cos(rad);
-            const y2 = 52 + 35 * Math.sin(rad);
-            return (
-              <line
-                key={`spoke-${deg}`}
-                x1={x1.toFixed(1)}
-                y1={y1.toFixed(1)}
-                x2={x2.toFixed(1)}
-                y2={y2.toFixed(1)}
-                stroke="#FFFFFF"
-                strokeWidth="2"
-              />
-            );
-          })}
-
-          {/* Support A-frame */}
-          <path
-            d="M53.5 58L35 97M62.5 58L81 97"
-            stroke="#FFFFFF"
-            strokeWidth="4.2"
-            strokeLinecap="round"
-          />
-          <rect x="27" y="96" width="62" height="4.2" rx="2.1" fill="#FFFFFF" />
-          <rect x="22" y="101.5" width="72" height="4.2" rx="2.1" fill="#FFFFFF" />
-
-          {/* Center hub */}
-          <circle cx="58" cy="52" r="7.5" fill="none" stroke="#FFFFFF" strokeWidth="3.6" />
-          <circle cx="58" cy="52" r="2.8" fill="#FFFFFF" />
-
-          {/* 8 Upright hanging gondolas */}
-          {spokes.map((deg) => {
-            const rad = ((deg - 90) * Math.PI) / 180;
-            const cx = 58 + 37.5 * Math.cos(rad);
-            const cy = 52 + 37.5 * Math.sin(rad);
-            return (
-              <g key={`cab-${deg}`} transform={`translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`}>
-                <line x1="0" y1="-2.5" x2="0" y2="1" stroke="#FFFFFF" strokeWidth="1.8" />
-                <path
-                  d="M-6.5 1H6.5L5.2 8.2C5 9.2 4.1 9.8 3.1 9.8H-3.1C-4.1 9.8 -5 9.2 -5.2 8.2L-6.5 1Z"
-                  fill="#FFFFFF"
-                />
-                <rect x="-4.5" y="2.4" width="9" height="2.4" rx="0.8" fill="#008ca3" />
-              </g>
-            );
-          })}
-        </svg>
-      );
-    }
-
-    case 'contest':
-      return (
-        <svg
-          className="nova-tool-icon nova-tool-icon--contest"
-          viewBox="0 0 120 96"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          {/* Rear tilted photo card */}
-          <path
-            d="M27 72L19 67.5C15.5 65.5 13.8 61.5 14.7 57.5L22.5 22.8C23.5 18.2 28 15.2 32.7 16.2L84.5 27.2"
-            stroke="#FFFFFF"
-            strokeWidth="6.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          {/* Front rounded photo frame */}
-          <rect
-            x="28"
-            y="26"
-            width="78"
-            height="58"
-            rx="10"
-            stroke="#FFFFFF"
-            strokeWidth="6.4"
-          />
-          {/* Sun circle */}
-          <circle cx="81" cy="45" r="7" fill="#FFFFFF" />
-          {/* Twin mountain peaks */}
-          <path
-            d="M34 79L55 52C56.8 49.6 60.4 49.6 62.2 52L74.5 67.5L82.2 58.8C83.9 56.9 86.9 57 88.5 59L101 79H34Z"
-            fill="#FFFFFF"
-          />
-        </svg>
-      );
-
-    case 'list':
-      return (
-        <svg
-          className="nova-tool-icon nova-tool-icon--list"
-          viewBox="0 0 58 44"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          <circle cx="8.5" cy="8.5" r="4.4" fill="#FFFFFF" />
-          <rect x="19" y="5" width="33" height="7" rx="3.5" fill="#FFFFFF" />
-          <circle cx="8.5" cy="22" r="4.4" fill="#FFFFFF" />
-          <rect x="19" y="18.5" width="33" height="7" rx="3.5" fill="#FFFFFF" />
-          <circle cx="8.5" cy="35.5" r="4.4" fill="#FFFFFF" />
-          <rect x="19" y="32" width="33" height="7" rx="3.5" fill="#FFFFFF" />
-        </svg>
-      );
-
-    case 'form':
-      return (
-        <svg
-          className="nova-tool-icon nova-tool-icon--form"
-          viewBox="0 0 1100 1100"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          <defs>
-            <mask id="arenaNotesPaper" maskUnits="userSpaceOnUse" x="0" y="0" width="1100" height="1100">
-              <rect width="1100" height="1100" fill="#fff" />
-              <rect x="333" y="100" width="429" height="232" rx="78" fill="#000" />
-              <g stroke="#000" strokeWidth="62" strokeLinecap="round">
-                <path className="nt-l1" pathLength={1} d="M351 465H660" />
-                <path className="nt-l2" pathLength={1} d="M349 616H492" />
-              </g>
-              <g className="nt-pen">
-                <path
-                  d="M548 968L577 861Q580 850 590 841L845 585C870 562 905 562 925 582L948 606C970 628 968 662 946 686L682 958Q672 968 658 971L580 987C555 990 545 980 548 968Z"
-                  fill="#000"
-                  stroke="#000"
-                  strokeWidth="72"
-                  strokeLinejoin="round"
-                />
-              </g>
-            </mask>
-          </defs>
-          <path
-            d="M287 205H803C864 205 913 254 913 315V857C913 918 864 967 803 967H287C226 967 177 918 177 857V315C177 254 226 205 287 205Z"
-            fill="#fff"
-            mask="url(#arenaNotesPaper)"
-          />
-          <rect className="nt-clip" x="365" y="113" width="366" height="177" rx="60" fill="#fff" />
-          <g className="nt-pen" fill="#fff">
-            <path d="M770 664L872 764L682 958Q672 968 658 971L580 987C555 990 545 980 548 968L577 861Q580 850 590 841Z" />
-            <path d="M799 634L845 585C870 562 905 562 925 582L948 606C970 628 968 662 946 686L902 734Z" />
-          </g>
-        </svg>
-      );
-  }
-}
-
 export default function ArenaPage({ onNavigate }: ArenaPageProps) {
   const [selectedEvent, setSelectedEvent] = useState<ArenaEventItem | null>(null);
   const [showAllEvents, setShowAllEvents] = useState(false);
@@ -471,8 +236,8 @@ export default function ArenaPage({ onNavigate }: ArenaPageProps) {
                     target={500}
                     suffix="+"
                     active={numbersReveal.isVisible}
-                    delayMs={120}
-                    durationMs={1200}
+                    delayMs={180}
+                    durationMs={3200}
                   />
                 </div>
                 <span className="nova-arena-stat-label-dm">Total Participants</span>
@@ -483,16 +248,16 @@ export default function ArenaPage({ onNavigate }: ArenaPageProps) {
                   src="/arena/pips-vault.png"
                   alt="Pips vault"
                   className="nova-arena-stat-art nova-arena-stat-art--pips"
-                  width={72}
-                  height={68}
+                  width={76}
+                  height={72}
                   decoding="async"
                 />
                 <div className="nova-arena-stat-copy">
                   <AnimatedStatNumber
                     target={12750}
                     active={numbersReveal.isVisible}
-                    delayMs={200}
-                    durationMs={1350}
+                    delayMs={260}
+                    durationMs={3500}
                     className="nova-arena-stat-num--lg"
                   />
                   <span className="nova-arena-stat-label-caps">PIPS AWARDED</span>
@@ -507,16 +272,16 @@ export default function ArenaPage({ onNavigate }: ArenaPageProps) {
                   src="/arena/coins-chest.png"
                   alt="Coins treasure chest"
                   className="nova-arena-stat-art nova-arena-stat-art--coins"
-                  width={72}
-                  height={68}
+                  width={76}
+                  height={72}
                   decoding="async"
                 />
                 <div className="nova-arena-stat-copy">
                   <AnimatedStatNumber
                     target={5855000}
                     active={numbersReveal.isVisible}
-                    delayMs={280}
-                    durationMs={1500}
+                    delayMs={340}
+                    durationMs={3800}
                     className="nova-arena-stat-num--coins"
                   />
                   <span className="nova-arena-stat-label-caps">COINS AWARDED</span>
@@ -530,8 +295,8 @@ export default function ArenaPage({ onNavigate }: ArenaPageProps) {
                     target={52}
                     suffix="+"
                     active={numbersReveal.isVisible}
-                    delayMs={340}
-                    durationMs={1150}
+                    delayMs={420}
+                    durationMs={3200}
                   />
                 </div>
                 <span className="nova-arena-stat-label-dm">Events Hosted</span>
@@ -662,7 +427,7 @@ export default function ArenaPage({ onNavigate }: ArenaPageProps) {
                   <span className="nova-tool-num">{tool.number}</span>
                   <ToolArrowIcon />
                   <div className="nova-tool-icon-stage">
-                    {toolsReveal.isVisible && <ToolCenterIcon id={tool.id} />}
+                    {toolsReveal.isVisible && <ArenaToolIcon id={tool.id} />}
                   </div>
                   <div className="nova-tool-tab">
                     <span className="nova-tool-tab-label">{tool.label}</span>
@@ -686,7 +451,7 @@ export default function ArenaPage({ onNavigate }: ArenaPageProps) {
                     <span className="nova-tool-num nova-tool-num--compact">{tool.number}</span>
                     <ToolArrowIcon compact />
                     <div className="nova-tool-icon-stage nova-tool-icon-stage--compact">
-                      {toolsReveal.isVisible && <ToolCenterIcon id={tool.id} />}
+                      {toolsReveal.isVisible && <ArenaToolIcon id={tool.id} />}
                     </div>
                     <div className="nova-tool-tab nova-tool-tab--compact">
                       <span className="nova-tool-tab-label nova-tool-tab-label--compact">
