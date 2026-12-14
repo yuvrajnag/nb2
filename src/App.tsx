@@ -8,16 +8,18 @@ import { Navbar } from './components/Navbar';
 import { RepNovaSection } from './components/RepNovaSection';
 import { SparkleField } from './components/SparkleField';
 import ArenaPage from './pages/ArenaPage';
+import EventsPage from './pages/EventsPage';
 import LeaderboardPage from './pages/LeaderboardPage';
 import RulesPage from './pages/RulesPage';
 
-type RoutePath = '/' | '/arena' | '/rules' | '/leaderboard';
+type RoutePath = '/' | '/arena' | '/events' | '/rules' | '/leaderboard';
 
 function resolveRoute(): RoutePath {
   if (typeof window === 'undefined') return '/';
   const cleanPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
   const cleanHash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
   if (cleanPath === '/arena' || cleanHash === 'arena') return '/arena';
+  if (cleanPath === '/events' || cleanHash === 'events') return '/events';
   if (cleanPath === '/rules' || cleanHash === 'rules') return '/rules';
   if (cleanPath === '/leaderboard' || cleanHash === 'leaderboard') return '/leaderboard';
   return '/';
@@ -96,6 +98,8 @@ export function App() {
   useEffect(() => {
     if (route === '/arena') {
       document.title = 'Arena · Nova Blaze';
+    } else if (route === '/events') {
+      document.title = 'Events · Nova Blaze';
     } else if (route === '/rules') {
       document.title = 'Rules · Nova Blaze';
     } else if (route === '/leaderboard') {
@@ -110,11 +114,13 @@ export function App() {
       const normalized: RoutePath =
         nextPath === '/arena'
           ? '/arena'
-          : nextPath === '/rules'
-            ? '/rules'
-            : nextPath === '/leaderboard'
-              ? '/leaderboard'
-              : '/';
+          : nextPath === '/events'
+            ? '/events'
+            : nextPath === '/rules'
+              ? '/rules'
+              : nextPath === '/leaderboard'
+                ? '/leaderboard'
+                : '/';
       const targetUrl = hash ? `${normalized}${hash}` : normalized;
 
       // Same-page anchor jump on Home: smooth scroll directly without fading out
@@ -200,6 +206,10 @@ export function App() {
             ) : route === '/arena' ? (
               <main className="nova-main">
                 <ArenaPage onNavigate={navigate} />
+              </main>
+            ) : route === '/events' ? (
+              <main className="nova-main">
+                <EventsPage onNavigate={navigate} />
               </main>
             ) : route === '/rules' ? (
               <main className="nova-main">

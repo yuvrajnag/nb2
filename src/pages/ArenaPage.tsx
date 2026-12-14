@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { ArenaTitle } from '../components/ArenaTitle';
 import { ArenaToolIcon } from '../components/ArenaToolIcons';
 import { DriftCanvas, type DriftVariant } from '../components/cards/DriftCanvas';
+import { EventGlassInfoButton, EventInfoModal } from '../components/EventInfoModal';
 import { ARENA_EVENTS, ARENA_TOOLS, type ArenaEventItem, type ArenaToolItem } from '../data/arenaData';
 import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
 import './arena.css';
@@ -258,8 +259,6 @@ function ArenaToolCard({
 
 export default function ArenaPage({ onNavigate }: ArenaPageProps) {
   const [selectedEvent, setSelectedEvent] = useState<ArenaEventItem | null>(null);
-  const [showAllEvents, setShowAllEvents] = useState(false);
-  const [eventFilter, setEventFilter] = useState<'all' | 'themed' | 'bday'>('all');
   const [selectedTool, setSelectedTool] = useState<ArenaToolItem | null>(null);
 
   const numbersReveal = useRevealOnScroll<HTMLElement>({
@@ -279,29 +278,14 @@ export default function ArenaPage({ onNavigate }: ArenaPageProps) {
   const wideTools = ARENA_TOOLS.filter((tool) => tool.size === 'wide');
   const compactTools = ARENA_TOOLS.filter((tool) => tool.size === 'compact');
 
-  const filteredArchiveEvents =
-    eventFilter === 'all'
-      ? ARENA_EVENTS
-      : ARENA_EVENTS.filter((event) => event.category === eventFilter);
-
-  const anyModalOpen = Boolean(selectedEvent || showAllEvents || selectedTool);
-
   useEffect(() => {
-    if (!anyModalOpen) return;
+    if (!selectedTool) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (selectedEvent) {
-          setSelectedEvent(null);
-        } else if (selectedTool) {
-          setSelectedTool(null);
-        } else {
-          setShowAllEvents(false);
-        }
-      }
+      if (e.key === 'Escape') setSelectedTool(null);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [anyModalOpen, selectedEvent, selectedTool]);
+  }, [selectedTool]);
 
   return (
     <div className="nova-arena-page">
@@ -355,7 +339,7 @@ export default function ArenaPage({ onNavigate }: ArenaPageProps) {
                     durationMs={3200}
                   />
                 </div>
-                <span className="nova-arena-stat-label-dm">Total Participants</span>
+                <span className="nova-arena-stat-label-dm">TOTAL PARTICIPANTS</span>
               </div>
 
               <div
@@ -423,7 +407,7 @@ export default function ArenaPage({ onNavigate }: ArenaPageProps) {
                     durationMs={3200}
                   />
                 </div>
-                <span className="nova-arena-stat-label-dm">Events Hosted</span>
+                <span className="nova-arena-stat-label-dm">EVENTS HOSTED</span>
               </div>
             </div>
           </div>
@@ -443,12 +427,12 @@ export default function ArenaPage({ onNavigate }: ArenaPageProps) {
               <AnimatedHeadingChars text="EVENTS" baseDelay={0.28} step={0.048} />
             </h2>
             <span className="nova-arena-sec-line nova-arena-sec-line--events" aria-hidden="true" />
-            <button
-              type="button"
+            <a
+              href="/events"
               className="nova-arena-viewall"
-              onClick={() => {
-                setEventFilter('all');
-                setShowAllEvents(true);
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/events');
               }}
             >
               <span>View all</span>
@@ -468,7 +452,7 @@ export default function ArenaPage({ onNavigate }: ArenaPageProps) {
                   strokeLinejoin="round"
                 />
               </svg>
-            </button>
+            </a>
           </div>
 
           <div className="nova-arena-events-grid">
@@ -502,17 +486,13 @@ export default function ArenaPage({ onNavigate }: ArenaPageProps) {
 
                   <span className="nova-arena-status-pill">{ev.status}</span>
 
-                  <button
-                    type="button"
-                    className="nova-arena-info-btn"
-                    aria-label={`Event info for ${ev.title}`}
+                  <EventGlassInfoButton
+                    title={ev.title}
                     onClick={(e) => {
                       e.stopPropagation();
                       setSelectedEvent(ev);
                     }}
-                  >
-                    <span aria-hidden="true">i</span>
-                  </button>
+                  />
                 </div>
               </article>
             ))}
@@ -569,168 +549,8 @@ export default function ArenaPage({ onNavigate }: ArenaPageProps) {
         </div>
       </section>
 
-      {/* VIEW ALL EVENTS MODAL */}
-      {showAllEvents &&
-        createPortal(
-          <div
-            className="nova-arena-modal-backdrop"
-            role="dialog"
-            aria-modal="true"
-            aria-label="All Nova Blaze Events"
-            onClick={() => setShowAllEvents(false)}
-          >
-            <div
-              className="nova-arena-modal nova-arena-modal--archive"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="nova-arena-modal-top">
-                <div>
-                  <h3 className="nova-arena-modal-title">ALL EVENTS</h3>
-                  <p className="nova-arena-modal-sub">
-                    {ARENA_EVENTS.length} Nova Blaze tournaments &amp; celebrations
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="nova-arena-modal-close"
-                  aria-label="Close all events"
-                  onClick={() => setShowAllEvents(false)}
-                >
-                  ×
-                </button>
-              </div>
-
-              <div className="nova-arena-filter-row" role="tablist" aria-label="Filter events">
-                {(
-                  [
-                    { id: 'all', label: `All (${ARENA_EVENTS.length})` },
-                    {
-                      id: 'themed',
-                      label: `Themed (${ARENA_EVENTS.filter((e) => e.category === 'themed').length})`,
-                    },
-                    {
-                      id: 'bday',
-                      label: `Birthday (${ARENA_EVENTS.filter((e) => e.category === 'bday').length})`,
-                    },
-                  ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={eventFilter === tab.id}
-                    className={`nova-arena-filter-pill${eventFilter === tab.id ? ' is-active' : ''}`}
-                    onClick={() => setEventFilter(tab.id)}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="nova-arena-archive-grid">
-                {filteredArchiveEvents.map((ev) => (
-                  <button
-                    key={ev.id}
-                    type="button"
-                    className="nova-arena-archive-card"
-                    onClick={() => setSelectedEvent(ev)}
-                  >
-                    <div className="nova-arena-archive-media">
-                      <img
-                        src={ev.image}
-                        alt={ev.title}
-                        className="nova-arena-archive-img"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                      <span className="nova-arena-status-pill nova-arena-status-pill--sm">
-                        {ev.status}
-                      </span>
-                    </div>
-                    <div className="nova-arena-archive-body">
-                      <span className="nova-arena-archive-title">{ev.title}</span>
-                      <span className="nova-arena-archive-meta">
-                        {ev.schedule} · {ev.prizePool}
-                      </span>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>,
-          document.body,
-        )}
-
       {/* EVENT DETAILS MODAL */}
-      {selectedEvent &&
-        createPortal(
-          <div
-            className="nova-arena-modal-backdrop nova-arena-modal-backdrop--front"
-            role="dialog"
-            aria-modal="true"
-            aria-label={selectedEvent.title}
-            onClick={() => setSelectedEvent(null)}
-          >
-            <div className="nova-arena-modal" onClick={(e) => e.stopPropagation()}>
-              <div className="nova-arena-modal-top">
-                <div className="nova-arena-detail-head">
-                  <span className="nova-arena-status-pill nova-arena-status-pill--inline">
-                    {selectedEvent.status}
-                  </span>
-                  <h3 className="nova-arena-modal-title">{selectedEvent.title}</h3>
-                </div>
-                <button
-                  type="button"
-                  className="nova-arena-modal-close"
-                  aria-label="Close event details"
-                  onClick={() => setSelectedEvent(null)}
-                >
-                  ×
-                </button>
-              </div>
-
-              <div className="nova-arena-detail-banner">
-                <img
-                  src={selectedEvent.image}
-                  alt={selectedEvent.title}
-                  className="nova-arena-detail-img"
-                  decoding="async"
-                />
-              </div>
-
-              <div className="nova-arena-detail-meta">
-                <div className="nova-arena-detail-chip">
-                  <span className="nova-arena-detail-chip-label">PRIZE POOL</span>
-                  <span className="nova-arena-detail-chip-val">{selectedEvent.prizePool}</span>
-                </div>
-                <div className="nova-arena-detail-chip">
-                  <span className="nova-arena-detail-chip-label">DATE</span>
-                  <span className="nova-arena-detail-chip-val">{selectedEvent.date}</span>
-                </div>
-              </div>
-
-              <p className="nova-arena-detail-about">{selectedEvent.about}</p>
-
-              <div className="nova-arena-detail-list-wrap">
-                <h4 className="nova-arena-detail-subhead">HIGHLIGHTS &amp; PRIZES</h4>
-                <ul className="nova-arena-detail-list">
-                  {selectedEvent.prizeBreakdown.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                  {selectedEvent.highlights.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <p className="nova-arena-detail-req">
-                <strong>Timings:</strong> {selectedEvent.timings} · <strong>Requirement:</strong>{' '}
-                {selectedEvent.requirements}
-              </p>
-            </div>
-          </div>,
-          document.body,
-        )}
+      <EventInfoModal event={selectedEvent} onClose={() => setSelectedEvent(null)} />
 
       {/* TOOL INFO MODAL */}
       {selectedTool &&
