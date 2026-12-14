@@ -211,7 +211,7 @@ export function App() {
               </main>
             )}
 
-            <FooterSection onNavigate={navigate} />
+            <FooterSection key={route} onNavigate={navigate} />
           </div>
         </>
       )}

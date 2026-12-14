@@ -16,8 +16,8 @@
 .nova-arena-page {
   position: relative;
   width: 100%;
-  padding-top: 124px;
-  padding-bottom: 18px;
+  padding-top: 0;
+  padding-bottom: 24px;
 }
 
 .nova-arena-container {
@@ -27,13 +27,42 @@
   padding: 0 18px;
 }
 
+/* Shared letter-by-letter masked heading reveal (identical to Home's Rep Nova & FAQ) */
+.nova-arena-char-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  line-height: 1.08;
+}
+
+.nova-arena-char {
+  display: inline-block;
+  transform: translateY(112%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nova-arena-char-space {
+  display: inline-block;
+  width: 0.28em;
+}
+
+.nova-arena-numbers.is-shown .nova-arena-char,
+.nova-arena-events.is-shown .nova-arena-char,
+.nova-arena-tools-intro.is-shown .nova-arena-char {
+  transform: translateY(0);
+}
+
 /* =========================================================
-   1. HERO — ARENA WORDMARK + SUBTEXT (Centered & pushed down)
+   1. HERO — CENTERED ARENA WORDMARK + LINE-BY-LINE SUBTEXT
    ========================================================= */
 .nova-arena-hero {
   width: 100%;
-  padding-top: 56px;
-  padding-bottom: 72px;
+  min-height: 52svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 92px;
+  padding-bottom: 26px;
   text-align: center;
 }
 
@@ -51,7 +80,7 @@
 }
 
 .nova-arena-letter {
-  animation: novaArenaLetterUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: novaArenaLetterUp 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes novaArenaLetterUp {
@@ -70,15 +99,19 @@
   font-family: var(--font-sans);
   font-size: 0.815rem;
   font-weight: 400;
-  line-height: 1.46;
+  line-height: 1.48;
   letter-spacing: -0.005em;
-  animation: novaArenaFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.42s both;
+}
+
+.nova-arena-hero-subline {
+  display: block;
+  animation: novaArenaFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes novaArenaFadeUp {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -91,34 +124,27 @@
    ========================================================= */
 .nova-arena-numbers {
   width: 100%;
-  padding-bottom: 62px;
+  padding-top: 10px;
+  padding-bottom: 132px;
 }
 
 .nova-arena-numbers-heading {
-  margin: 0 0 20px;
+  margin: 0 0 22px;
   color: #ffffff;
   font-family: var(--font-heading);
   font-size: clamp(1.24rem, 5.55vw, 1.48rem);
   font-weight: 400;
-  line-height: 1.05;
+  line-height: 1.08;
   letter-spacing: 0.008em;
   text-transform: uppercase;
   text-align: center;
   white-space: nowrap;
-  opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 0.5s ease-out, transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.nova-arena-numbers.is-shown .nova-arena-numbers-heading {
-  opacity: 1;
-  transform: none;
 }
 
 .nova-arena-bento {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 14px;
 }
 
 .nova-arena-bento-row {
@@ -127,18 +153,18 @@
 }
 
 .nova-arena-bento-row--top {
-  grid-template-columns: minmax(0, 0.415fr) minmax(0, 0.585fr);
+  grid-template-columns: minmax(0, 0.405fr) minmax(0, 0.595fr);
 }
 
 .nova-arena-bento-row--bottom {
-  grid-template-columns: minmax(0, 0.585fr) minmax(0, 0.415fr);
+  grid-template-columns: minmax(0, 0.595fr) minmax(0, 0.405fr);
 }
 
 .nova-arena-stat-card {
   position: relative;
   min-width: 0;
-  min-height: 98px;
-  border-radius: 15px;
+  min-height: 84px;
+  border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.3);
   background: linear-gradient(
     145deg,
@@ -152,10 +178,10 @@
     0 8px 20px rgba(0, 0, 0, 0.18);
   padding: 10px 8px;
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(18px);
   transition:
-    opacity 0.52s ease-out,
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.58s ease-out,
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nova-arena-numbers.is-shown .nova-arena-stat-card {
@@ -168,7 +194,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
   text-align: center;
 }
 
@@ -176,8 +202,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 8px 8px;
+  gap: 8px;
+  padding: 6px 10px;
 }
 
 .nova-arena-stat-inline {
@@ -193,13 +219,13 @@
 }
 
 .nova-arena-stat-svg--people {
-  width: 39px;
-  height: 28px;
+  width: 36px;
+  height: 26px;
 }
 
 .nova-arena-stat-svg--calendar {
-  width: 33px;
-  height: 31px;
+  width: 31px;
+  height: 29px;
 }
 
 .nova-arena-stat-art {
@@ -209,13 +235,13 @@
 }
 
 .nova-arena-stat-art--pips {
-  width: 68px;
-  height: 64px;
+  width: 64px;
+  height: 60px;
 }
 
 .nova-arena-stat-art--coins {
-  width: 66px;
-  height: 62px;
+  width: 64px;
+  height: 60px;
 }
 
 .nova-arena-stat-copy {
@@ -224,45 +250,62 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
 }
 
+/* Zero-shake locked-width number grid */
 .nova-arena-stat-num {
+  display: inline-grid;
+  place-items: center;
   color: #ffffff;
   font-family: 'Orbitron', sans-serif;
-  font-size: clamp(1.26rem, 5.65vw, 1.5rem);
+  font-size: clamp(1.22rem, 5.4vw, 1.46rem);
   font-weight: 900;
   line-height: 1;
   letter-spacing: 0.015em;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.nova-arena-stat-num-ghost {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.nova-arena-stat-num-live {
+  grid-area: 1 / 1;
+  text-align: center;
 }
 
 .nova-arena-stat-num--lg {
-  font-size: clamp(1.32rem, 5.9vw, 1.58rem);
+  font-size: clamp(1.34rem, 5.95vw, 1.6rem);
 }
 
 .nova-arena-stat-num--coins {
-  font-size: clamp(0.88rem, 4vw, 1.12rem);
+  font-size: clamp(0.92rem, 4.1vw, 1.14rem);
   letter-spacing: 0.005em;
 }
 
 .nova-arena-stat-label-dm {
   color: #cad2f9;
-  font-family: var(--font-sans);
-  font-size: clamp(0.71rem, 3.15vw, 0.82rem);
-  font-weight: 700;
-  line-height: 1.15;
+  font-family: var(--font-heading);
+  font-size: clamp(0.57rem, 2.55vw, 0.7rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
   white-space: nowrap;
 }
 
 .nova-arena-stat-label-caps {
   color: #cad2f9;
   font-family: var(--font-heading);
-  font-size: clamp(0.6rem, 2.65vw, 0.72rem);
+  font-size: clamp(0.61rem, 2.75vw, 0.74rem);
   font-weight: 400;
   line-height: 1.1;
-  letter-spacing: 0.025em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -272,14 +315,15 @@
    ========================================================= */
 .nova-arena-events {
   width: 100%;
-  padding-bottom: 66px;
+  padding-top: 12px;
+  padding-bottom: 92px;
 }
 
 .nova-arena-events-head {
   display: flex;
   align-items: center;
   gap: 11px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 .nova-arena-sec-heading {
@@ -288,7 +332,7 @@
   font-family: var(--font-heading);
   font-size: clamp(1.38rem, 6.2vw, 1.72rem);
   font-weight: 400;
-  line-height: 1;
+  line-height: 1.05;
   letter-spacing: 0.015em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -306,7 +350,7 @@
 .nova-arena-sec-line--events {
   transform-origin: left center;
   transform: scaleX(0);
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.06s;
 }
 
 .nova-arena-events.is-shown .nova-arena-sec-line--events {
@@ -328,7 +372,17 @@
   white-space: nowrap;
   cursor: pointer;
   flex-shrink: 0;
-  transition: color 180ms ease;
+  opacity: 0;
+  transform: translateX(10px);
+  transition:
+    opacity 0.5s ease-out 0.52s,
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.52s,
+    color 180ms ease;
+}
+
+.nova-arena-events.is-shown .nova-arena-viewall {
+  opacity: 1;
+  transform: none;
 }
 
 .nova-arena-viewall:hover {
@@ -472,27 +526,33 @@
   border-radius: 0 999px 999px 0;
   transform-origin: left center;
   transform: scaleX(0);
-  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.06s;
 }
 
-.nova-arena-tools.is-shown .nova-arena-sec-line--tools {
+.nova-arena-tools-intro.is-shown .nova-arena-sec-line--tools {
   transform: scaleX(1);
 }
 
 .nova-arena-tools-sub {
-  margin: 0 0 24px;
+  margin: 0 0 26px;
   color: #cad2f9;
   font-family: var(--font-sans);
-  font-size: 0.87rem;
+  font-size: 0.805rem;
   font-weight: 400;
-  line-height: 1.46;
-  max-width: 356px;
-  opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.55s ease-out 0.16s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.16s;
+  line-height: 1.48;
+  max-width: 100%;
 }
 
-.nova-arena-tools.is-shown .nova-arena-tools-sub {
+.nova-arena-tools-subline {
+  display: block;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.58s ease-out,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nova-arena-tools-intro.is-shown .nova-arena-tools-subline {
   opacity: 1;
   transform: none;
 }
@@ -509,7 +569,7 @@
   gap: 18px;
 }
 
-/* White outer frame */
+/* White outer frame — each card reveals individually on scroll just like Home Explore cards */
 .nova-tool-card {
   display: block;
   width: 100%;
@@ -520,13 +580,13 @@
   text-align: left;
   cursor: pointer;
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(24px);
   transition:
-    opacity 0.55s ease-out,
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.62s ease-out,
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.nova-arena-tools.is-shown .nova-tool-card {
+.nova-tool-card--visible {
   opacity: 1;
   transform: none;
 }
@@ -1819,12 +1879,17 @@
 
 @media (min-width: 768px) {
   .nova-arena-page {
-    padding-top: 136px;
+    padding-top: 0;
   }
 
   .nova-arena-hero {
-    padding-top: 64px;
-    padding-bottom: 84px;
+    min-height: 54svh;
+    padding-top: 108px;
+    padding-bottom: 34px;
+  }
+
+  .nova-arena-numbers {
+    padding-bottom: 148px;
   }
 
   .nova-arena-container {
@@ -1847,17 +1912,17 @@
   }
 
   .nova-arena-stat-card {
-    min-height: 126px;
+    min-height: 112px;
     border-radius: 18px;
-    padding: 16px 20px;
+    padding: 14px 18px;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
 
   .nova-arena-stat-art--pips,
   .nova-arena-stat-art--coins {
-    width: 86px;
-    height: 80px;
+    width: 82px;
+    height: 78px;
   }
 
   .nova-arena-stat-svg--people {
@@ -1871,23 +1936,23 @@
   }
 
   .nova-arena-stat-num {
-    font-size: 1.9rem;
+    font-size: 1.92rem;
   }
 
   .nova-arena-stat-num--lg {
-    font-size: 2.05rem;
+    font-size: 2.1rem;
   }
 
   .nova-arena-stat-num--coins {
-    font-size: 1.52rem;
+    font-size: 1.54rem;
   }
 
   .nova-arena-stat-label-dm {
-    font-size: 0.92rem;
+    font-size: 0.84rem;
   }
 
   .nova-arena-stat-label-caps {
-    font-size: 0.8rem;
+    font-size: 0.86rem;
   }
 
   .nova-arena-sec-heading {
@@ -1998,7 +2063,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .nova-arena-letter,
-  .nova-arena-hero-sub,
+  .nova-arena-hero-subline,
   .bk-a,
   .bk-b,
   .bk-c,
@@ -2034,10 +2099,11 @@
     animation: none;
   }
 
-  .nova-arena-numbers-heading,
+  .nova-arena-char,
   .nova-arena-stat-card,
+  .nova-arena-viewall,
   .nova-arena-event-frame,
-  .nova-arena-tools-sub,
+  .nova-arena-tools-subline,
   .nova-tool-card {
     opacity: 1;
     transform: none;
