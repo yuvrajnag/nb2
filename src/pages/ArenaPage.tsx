@@ -1,12 +1,77 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArenaTitle } from '../components/ArenaTitle';
+import { DriftCanvas, type DriftVariant } from '../components/cards/DriftCanvas';
 import { ARENA_EVENTS, ARENA_TOOLS, type ArenaEventItem, type ArenaToolItem } from '../data/arenaData';
 import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
 import './arena.css';
 
 interface ArenaPageProps {
   onNavigate: (path: string, hash?: string) => void;
+}
+
+const TOOL_DRIFT: Record<ArenaToolItem['id'], DriftVariant> = {
+  bracket: 'crimson',
+  wheel: 'cyan',
+  contest: 'mocha',
+  list: 'rose',
+  form: 'plum',
+};
+
+function AnimatedStatNumber({
+  target,
+  suffix = '',
+  active,
+  delayMs = 0,
+  durationMs = 1350,
+  className = '',
+}: {
+  target: number;
+  suffix?: string;
+  active: boolean;
+  delayMs?: number;
+  durationMs?: number;
+  className?: string;
+}) {
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    if (!active) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      setValue(target);
+      return;
+    }
+
+    let rafId = 0;
+    const startTimer = window.setTimeout(() => {
+      const startMs = performance.now();
+      const tick = (now: number) => {
+        const elapsed = now - startMs;
+        const progress = Math.min(1, elapsed / durationMs);
+        // Smooth easeOutQuart deceleration
+        const eased = 1 - Math.pow(1 - progress, 4);
+        const current = progress >= 1 ? target : Math.round(target * eased);
+        setValue(current);
+        if (progress < 1) {
+          rafId = window.requestAnimationFrame(tick);
+        }
+      };
+      rafId = window.requestAnimationFrame(tick);
+    }, delayMs);
+
+    return () => {
+      window.clearTimeout(startTimer);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [active, target, delayMs, durationMs]);
+
+  return (
+    <span className={`nova-arena-stat-num ${className}`.trim()}>
+      {value.toLocaleString('en-US')}
+      {suffix}
+    </span>
+  );
 }
 
 function ParticipantsIcon() {
@@ -294,25 +359,40 @@ function ToolCenterIcon({ id }: { id: ArenaToolItem['id'] }) {
       return (
         <svg
           className="nova-tool-icon nova-tool-icon--form"
-          viewBox="0 0 56 56"
+          viewBox="0 0 1100 1100"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"
         >
-          {/* Clipboard clip */}
-          <rect x="17" y="4" width="16" height="7.5" rx="3" fill="#FFFFFF" />
-          {/* Clipboard body with 3 inner cutout lines */}
+          <defs>
+            <mask id="arenaNotesPaper" maskUnits="userSpaceOnUse" x="0" y="0" width="1100" height="1100">
+              <rect width="1100" height="1100" fill="#fff" />
+              <rect x="333" y="100" width="429" height="232" rx="78" fill="#000" />
+              <g stroke="#000" strokeWidth="62" strokeLinecap="round">
+                <path className="nt-l1" pathLength={1} d="M351 465H660" />
+                <path className="nt-l2" pathLength={1} d="M349 616H492" />
+              </g>
+              <g className="nt-pen">
+                <path
+                  d="M548 968L577 861Q580 850 590 841L845 585C870 562 905 562 925 582L948 606C970 628 968 662 946 686L682 958Q672 968 658 971L580 987C555 990 545 980 548 968Z"
+                  fill="#000"
+                  stroke="#000"
+                  strokeWidth="72"
+                  strokeLinejoin="round"
+                />
+              </g>
+            </mask>
+          </defs>
           <path
-            fillRule="evenodd"
-            clipRule="evenodd"
-            d="M14.5 8.5H35.5C38.8 8.5 41.5 11.2 41.5 14.5V29.2L30.2 40.5L28 48.2H14.5C11.2 48.2 8.5 45.5 8.5 42.2V14.5C8.5 11.2 11.2 8.5 14.5 8.5ZM15.5 18.2C14.7 18.2 14 18.9 14 19.7C14 20.5 14.7 21.2 15.5 21.2H34.5C35.3 21.2 36 20.5 36 19.7C36 18.9 35.3 18.2 34.5 18.2H15.5ZM15.5 25.5C14.7 25.5 14 26.2 14 27C14 27.8 14.7 28.5 15.5 28.5H31.5C32.3 28.5 33 27.8 33 27C33 26.2 32.3 25.5 31.5 25.5H15.5ZM15.5 32.8C14.7 32.8 14 33.5 14 34.3C14 35.1 14.7 35.8 15.5 35.8H26C26.8 35.8 27.5 35.1 27.5 34.3C27.5 33.5 26.8 32.8 26 32.8H15.5Z"
-            fill="#FFFFFF"
+            d="M287 205H803C864 205 913 254 913 315V857C913 918 864 967 803 967H287C226 967 177 918 177 857V315C177 254 226 205 287 205Z"
+            fill="#fff"
+            mask="url(#arenaNotesPaper)"
           />
-          {/* Angled pencil overlapping bottom-right */}
-          <path
-            d="M44.3 31.2L48.4 35.3C49.2 36.1 49.2 37.4 48.4 38.2L36.8 49.8L29.6 51.4L31.2 44.2L42.8 32.6C43.2 32.1 43.8 31.6 44.3 31.2Z"
-            fill="#FFFFFF"
-          />
+          <rect className="nt-clip" x="365" y="113" width="366" height="177" rx="60" fill="#fff" />
+          <g className="nt-pen" fill="#fff">
+            <path d="M770 664L872 764L682 958Q672 968 658 971L580 987C555 990 545 980 548 968L577 861Q580 850 590 841Z" />
+            <path d="M799 634L845 585C870 562 905 562 925 582L948 606C970 628 968 662 946 686L902 734Z" />
+          </g>
         </svg>
       );
   }
@@ -387,7 +467,13 @@ export default function ArenaPage({ onNavigate }: ArenaPageProps) {
               <div className="nova-arena-stat-card nova-arena-stat-card--stack" style={{ transitionDelay: '0.06s' }}>
                 <div className="nova-arena-stat-inline">
                   <ParticipantsIcon />
-                  <span className="nova-arena-stat-num">500+</span>
+                  <AnimatedStatNumber
+                    target={500}
+                    suffix="+"
+                    active={numbersReveal.isVisible}
+                    delayMs={120}
+                    durationMs={1200}
+                  />
                 </div>
                 <span className="nova-arena-stat-label-dm">Total Participants</span>
               </div>
@@ -397,12 +483,18 @@ export default function ArenaPage({ onNavigate }: ArenaPageProps) {
                   src="/arena/pips-vault.png"
                   alt="Pips vault"
                   className="nova-arena-stat-art nova-arena-stat-art--pips"
-                  width={60}
-                  height={56}
+                  width={72}
+                  height={68}
                   decoding="async"
                 />
                 <div className="nova-arena-stat-copy">
-                  <span className="nova-arena-stat-num nova-arena-stat-num--lg">12,750</span>
+                  <AnimatedStatNumber
+                    target={12750}
+                    active={numbersReveal.isVisible}
+                    delayMs={200}
+                    durationMs={1350}
+                    className="nova-arena-stat-num--lg"
+                  />
                   <span className="nova-arena-stat-label-caps">PIPS AWARDED</span>
                 </div>
               </div>
@@ -415,12 +507,18 @@ export default function ArenaPage({ onNavigate }: ArenaPageProps) {
                   src="/arena/coins-chest.png"
                   alt="Coins treasure chest"
                   className="nova-arena-stat-art nova-arena-stat-art--coins"
-                  width={60}
-                  height={56}
+                  width={72}
+                  height={68}
                   decoding="async"
                 />
                 <div className="nova-arena-stat-copy">
-                  <span className="nova-arena-stat-num nova-arena-stat-num--coins">5,855,000</span>
+                  <AnimatedStatNumber
+                    target={5855000}
+                    active={numbersReveal.isVisible}
+                    delayMs={280}
+                    durationMs={1500}
+                    className="nova-arena-stat-num--coins"
+                  />
                   <span className="nova-arena-stat-label-caps">COINS AWARDED</span>
                 </div>
               </div>
@@ -428,7 +526,13 @@ export default function ArenaPage({ onNavigate }: ArenaPageProps) {
               <div className="nova-arena-stat-card nova-arena-stat-card--stack" style={{ transitionDelay: '0.30s' }}>
                 <div className="nova-arena-stat-inline">
                   <CalendarStarIcon />
-                  <span className="nova-arena-stat-num">52+</span>
+                  <AnimatedStatNumber
+                    target={52}
+                    suffix="+"
+                    active={numbersReveal.isVisible}
+                    delayMs={340}
+                    durationMs={1150}
+                  />
                 </div>
                 <span className="nova-arena-stat-label-dm">Events Hosted</span>
               </div>
@@ -554,10 +658,11 @@ export default function ArenaPage({ onNavigate }: ArenaPageProps) {
                 aria-label={`${tool.number} ${tool.label} tool`}
               >
                 <div className="nova-tool-inner">
+                  <DriftCanvas variant={TOOL_DRIFT[tool.id]} className="nova-tool-drift" />
                   <span className="nova-tool-num">{tool.number}</span>
                   <ToolArrowIcon />
                   <div className="nova-tool-icon-stage">
-                    <ToolCenterIcon id={tool.id} />
+                    {toolsReveal.isVisible && <ToolCenterIcon id={tool.id} />}
                   </div>
                   <div className="nova-tool-tab">
                     <span className="nova-tool-tab-label">{tool.label}</span>
@@ -577,10 +682,11 @@ export default function ArenaPage({ onNavigate }: ArenaPageProps) {
                   aria-label={`${tool.number} ${tool.label} tool`}
                 >
                   <div className="nova-tool-inner">
+                    <DriftCanvas variant={TOOL_DRIFT[tool.id]} className="nova-tool-drift" />
                     <span className="nova-tool-num nova-tool-num--compact">{tool.number}</span>
                     <ToolArrowIcon compact />
                     <div className="nova-tool-icon-stage nova-tool-icon-stage--compact">
-                      <ToolCenterIcon id={tool.id} />
+                      {toolsReveal.isVisible && <ToolCenterIcon id={tool.id} />}
                     </div>
                     <div className="nova-tool-tab nova-tool-tab--compact">
                       <span className="nova-tool-tab-label nova-tool-tab-label--compact">

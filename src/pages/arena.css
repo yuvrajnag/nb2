@@ -16,7 +16,7 @@
 .nova-arena-page {
   position: relative;
   width: 100%;
-  padding-top: 96px;
+  padding-top: 124px;
   padding-bottom: 18px;
 }
 
@@ -28,12 +28,12 @@
 }
 
 /* =========================================================
-   1. HERO — ARENA WORDMARK + SUBTEXT
+   1. HERO — ARENA WORDMARK + SUBTEXT (Centered & pushed down)
    ========================================================= */
 .nova-arena-hero {
   width: 100%;
-  padding-top: 26px;
-  padding-bottom: 44px;
+  padding-top: 56px;
+  padding-bottom: 72px;
   text-align: center;
 }
 
@@ -95,7 +95,7 @@
 }
 
 .nova-arena-numbers-heading {
-  margin: 0 0 18px;
+  margin: 0 0 20px;
   color: #ffffff;
   font-family: var(--font-heading);
   font-size: clamp(1.24rem, 5.55vw, 1.48rem);
@@ -103,6 +103,7 @@
   line-height: 1.05;
   letter-spacing: 0.008em;
   text-transform: uppercase;
+  text-align: center;
   white-space: nowrap;
   opacity: 0;
   transform: translateY(12px);
@@ -126,16 +127,17 @@
 }
 
 .nova-arena-bento-row--top {
-  grid-template-columns: 0.43fr 0.57fr;
+  grid-template-columns: minmax(0, 0.425fr) minmax(0, 0.575fr);
 }
 
 .nova-arena-bento-row--bottom {
-  grid-template-columns: 0.57fr 0.43fr;
+  grid-template-columns: minmax(0, 0.575fr) minmax(0, 0.425fr);
 }
 
 .nova-arena-stat-card {
   position: relative;
-  min-height: 88px;
+  min-width: 0;
+  min-height: 98px;
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.34);
   background: linear-gradient(
@@ -163,7 +165,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   text-align: center;
 }
 
@@ -171,8 +173,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  padding: 10px 12px;
+  gap: 6px;
+  padding: 8px 8px;
 }
 
 .nova-arena-stat-inline {
@@ -188,13 +190,13 @@
 }
 
 .nova-arena-stat-svg--people {
-  width: 34px;
-  height: 24px;
+  width: 39px;
+  height: 28px;
 }
 
 .nova-arena-stat-svg--calendar {
-  width: 28px;
-  height: 27px;
+  width: 33px;
+  height: 31px;
 }
 
 .nova-arena-stat-art {
@@ -204,13 +206,13 @@
 }
 
 .nova-arena-stat-art--pips {
-  width: 54px;
-  height: 52px;
+  width: 66px;
+  height: 62px;
 }
 
 .nova-arena-stat-art--coins {
-  width: 54px;
-  height: 52px;
+  width: 64px;
+  height: 60px;
 }
 
 .nova-arena-stat-copy {
@@ -237,7 +239,7 @@
 }
 
 .nova-arena-stat-num--coins {
-  font-size: clamp(0.92rem, 4.05vw, 1.12rem);
+  font-size: clamp(0.84rem, 3.7vw, 1.08rem);
   letter-spacing: 0.005em;
 }
 
@@ -555,29 +557,38 @@
   border-radius: 10px;
 }
 
-/* Exact per-card gradients & tab text accent colors from Mockup 3 */
+/* Exact per-card CSS fallbacks & tab text accent colors matching the 5 WebGL drift shaders */
+.nova-tool-drift {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
 .nova-tool-card--bracket .nova-tool-inner {
-  background: linear-gradient(180deg, #520000 0%, #8f0000 42%, #d30000 78%, #f40000 100%);
+  background: linear-gradient(180deg, #870303 0%, #940303 28%, #aa0404 55%, #e40202 82%, #fe0101 100%);
   --tool-accent: #d91c1c;
 }
 
 .nova-tool-card--wheel .nova-tool-inner {
-  background: linear-gradient(180deg, #004556 0%, #007e94 42%, #00c5dc 78%, #00f1ff 100%);
+  background: linear-gradient(180deg, #015a70 0%, #017289 28%, #01a0b4 55%, #02e4ec 82%, #02fbfe 100%);
   --tool-accent: #1bd4eb;
 }
 
 .nova-tool-card--contest .nova-tool-inner {
-  background: linear-gradient(180deg, #2d1307 0%, #5c3422 44%, #a1745c 78%, #d2a487 100%);
+  background: linear-gradient(180deg, #461e19 0%, #56302a 28%, #734639 55%, #b17a63 82%, #d29d7c 100%);
   --tool-accent: #c7987b;
 }
 
 .nova-tool-card--list .nova-tool-inner {
-  background: linear-gradient(180deg, #57334c 0%, #875774 44%, #c691ad 78%, #f8cde2 100%);
+  background: linear-gradient(180deg, #814e61 0%, #925c72 28%, #b77b94 55%, #e9acc6 82%, #fac4db 100%);
   --tool-accent: #ddb0c7;
 }
 
 .nova-tool-card--form .nova-tool-inner {
-  background: linear-gradient(180deg, #2a0422 0%, #5a134c 44%, #8d2870 78%, #b3388b 100%);
+  background: linear-gradient(180deg, #450b39 0%, #561547 28%, #752760 55%, #9f407d 82%, #b74f8f 100%);
   --tool-accent: #dda4c7;
 }
 
@@ -625,6 +636,8 @@
 
 /* Center icon stage */
 .nova-tool-icon-stage {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -634,7 +647,7 @@
 }
 
 .nova-tool-icon-stage--compact {
-  padding: 12px 18px 14px;
+  padding: 10px 18px 12px;
 }
 
 .nova-tool-icon {
@@ -663,8 +676,143 @@
 }
 
 .nova-tool-icon--form {
-  width: 42px;
-  height: 42px;
+  width: 54px;
+  height: 54px;
+}
+
+/* Exact notes.svg keyframes for 05 FORM */
+.nt-pen {
+  transform-origin: 565px 965px;
+  animation: arenaNotesPen 4s ease-in-out infinite;
+}
+
+@keyframes arenaNotesPen {
+  0%,
+  12% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  24% {
+    transform: translate(-215px, -500px) rotate(0deg);
+    animation-timing-function: linear;
+  }
+  28.5% {
+    transform: translate(-137px, -500px) rotate(5deg);
+    animation-timing-function: linear;
+  }
+  33% {
+    transform: translate(-60px, -500px) rotate(-3deg);
+    animation-timing-function: linear;
+  }
+  37.5% {
+    transform: translate(17px, -500px) rotate(5deg);
+    animation-timing-function: linear;
+  }
+  42% {
+    transform: translate(95px, -500px) rotate(0deg);
+  }
+  50% {
+    transform: translate(-217px, -349px) rotate(0deg);
+    animation-timing-function: linear;
+  }
+  54% {
+    transform: translate(-169px, -349px) rotate(5deg);
+    animation-timing-function: linear;
+  }
+  58% {
+    transform: translate(-121px, -349px) rotate(-3deg);
+    animation-timing-function: linear;
+  }
+  62% {
+    transform: translate(-73px, -349px) rotate(0deg);
+  }
+  76%,
+  100% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+}
+
+.nt-l1 {
+  stroke-dasharray: 1 1.5;
+  animation: arenaNotesL1 4s linear infinite;
+}
+
+@keyframes arenaNotesL1 {
+  0%,
+  12% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  18% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  18.1%,
+  23.9% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  24% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  42%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.nt-l2 {
+  stroke-dasharray: 1 1.5;
+  animation: arenaNotesL2 4s linear infinite;
+}
+
+@keyframes arenaNotesL2 {
+  0%,
+  12% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  18% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  18.1%,
+  49.9% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  50% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  62%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.nt-clip {
+  transform-origin: 548px 200px;
+  animation: arenaNotesClip 4s ease-in-out infinite;
+}
+
+@keyframes arenaNotesClip {
+  0%,
+  74% {
+    transform: none;
+  }
+  79% {
+    transform: scale(1.12, 0.88);
+  }
+  84% {
+    transform: scale(0.95, 1.06);
+  }
+  89%,
+  100% {
+    transform: none;
+  }
 }
 
 /* Bottom-right white notched cutout tab with concave fillets */
@@ -1074,7 +1222,12 @@
 
 @media (min-width: 768px) {
   .nova-arena-page {
-    padding-top: 112px;
+    padding-top: 136px;
+  }
+
+  .nova-arena-hero {
+    padding-top: 64px;
+    padding-bottom: 84px;
   }
 
   .nova-arena-container {
@@ -1093,11 +1246,11 @@
 
   .nova-arena-numbers-heading {
     font-size: 1.85rem;
-    margin-bottom: 22px;
+    margin-bottom: 24px;
   }
 
   .nova-arena-stat-card {
-    min-height: 112px;
+    min-height: 126px;
     border-radius: 18px;
     padding: 16px 20px;
     backdrop-filter: blur(12px);
@@ -1106,18 +1259,18 @@
 
   .nova-arena-stat-art--pips,
   .nova-arena-stat-art--coins {
-    width: 68px;
-    height: 64px;
+    width: 86px;
+    height: 80px;
   }
 
   .nova-arena-stat-svg--people {
-    width: 42px;
-    height: 30px;
+    width: 46px;
+    height: 33px;
   }
 
   .nova-arena-stat-svg--calendar {
-    width: 34px;
-    height: 33px;
+    width: 38px;
+    height: 37px;
   }
 
   .nova-arena-stat-num {
@@ -1229,8 +1382,8 @@
   }
 
   .nova-tool-icon--form {
-    width: 54px;
-    height: 54px;
+    width: 68px;
+    height: 68px;
   }
 
   .nova-tool-tab-label {
@@ -1248,7 +1401,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .nova-arena-letter,
-  .nova-arena-hero-sub {
+  .nova-arena-hero-sub,
+  .nt-pen,
+  .nt-l1,
+  .nt-l2,
+  .nt-clip {
     animation: none;
   }
 

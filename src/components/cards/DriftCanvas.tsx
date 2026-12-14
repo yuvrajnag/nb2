@@ -1,6 +1,17 @@
 import { useEffect, useRef } from 'react';
 
-export type DriftVariant = 'magenta' | 'green' | 'violet' | 'amber' | 'ember' | 'rust';
+export type DriftVariant =
+  | 'magenta'
+  | 'green'
+  | 'violet'
+  | 'amber'
+  | 'ember'
+  | 'rust'
+  | 'crimson'
+  | 'cyan'
+  | 'mocha'
+  | 'rose'
+  | 'plum';
 
 interface DriftCanvasProps {
   variant: DriftVariant;
@@ -187,6 +198,181 @@ void main(){
  col=mix(col,rgb(255.,104.,3.),exp(-dot(d,d))*.8);
  float s=u.y-u.x*.75-.22+w*.3-.18*sin(t*.16);
  col+=rgb(36.,10.,0.)*exp(-s*s*70.)*(1.-smoothstep(.1,.6,u.x))*.6;
+ col+=(h(gl_FragCoord.xy)-.5)/255.*2.;
+ gl_FragColor=vec4(col,1);
+}`,
+  crimson: `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 r;uniform float t;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+vec3 rgb(float a,float b,float c){return vec3(a,b,c)/255.;}
+void main(){
+ vec2 u=gl_FragCoord.xy/r;
+ vec2 p=vec2(u.x*2.2,u.y);
+ float w=n(p*1.1+vec2(t*.11,-t*.07))-.5;
+ float w2=n(p*1.8+vec2(-t*.09,t*.05)+7.)-.5;
+ float y=1.-u.y+w*.5+w2*.22+(u.x-.5)*.28*sin(t*.23);
+ vec3 col=rgb(134.,3.,3.);
+ col=mix(col,rgb(146.,3.,3.),smoothstep(0.,.3,y));
+ col=mix(col,rgb(166.,4.,4.),smoothstep(.25,.55,y));
+ col=mix(col,rgb(200.,4.,4.),smoothstep(.5,.78,y));
+ col=mix(col,rgb(240.,2.,2.),smoothstep(.72,.96,y));
+ col=mix(col,rgb(255.,3.,3.),smoothstep(.95,1.15,y));
+ vec2 b=vec2(.93+.28*sin(t*.19),.3+.18*cos(t*.27));
+ vec2 d=(u-b)*vec2(2.4,2.8);
+ col=mix(col,rgb(255.,2.,2.),exp(-dot(d,d))*.8);
+ float s=u.y-u.x*.75-.22+w*.3-.18*sin(t*.16);
+ col+=rgb(45.,3.,3.)*exp(-s*s*70.)*(1.-smoothstep(.1,.6,u.x))*.6;
+ float m=t/3.5;
+ float fl=n(vec2(u.x*1.6-m*.22,u.y*1.2+m*.12));
+ float band=sin((u.x*1.9-u.y*1.1)*3.+fl*3.2-m*.9);
+ col+=vec3(.17,.022,.01)*pow(.5+.5*band,3.)*(1.-u.y*.5);
+ col*=1.-.11*pow(.5-.5*band,2.);
+ col+=(h(gl_FragCoord.xy)-.5)/255.*2.;
+ gl_FragColor=vec4(col,1);
+}`,
+  cyan: `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 r;uniform float t;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+vec3 rgb(float a,float b,float c){return vec3(a,b,c)/255.;}
+void main(){
+ vec2 u=gl_FragCoord.xy/r;
+ vec2 p=vec2(u.x*2.2,u.y);
+ float w=n(p*1.1+vec2(t*.11,-t*.07))-.5;
+ float w2=n(p*1.8+vec2(-t*.09,t*.05)+7.)-.5;
+ float y=1.-u.y+w*.5+w2*.22+(u.x-.5)*.28*sin(t*.23);
+ vec3 col=rgb(1.,89.,112.);
+ col=mix(col,rgb(1.,109.,132.),smoothstep(0.,.3,y));
+ col=mix(col,rgb(1.,141.,164.),smoothstep(.25,.55,y));
+ col=mix(col,rgb(1.,190.,206.),smoothstep(.5,.78,y));
+ col=mix(col,rgb(2.,236.,242.),smoothstep(.72,.96,y));
+ col=mix(col,rgb(2.,253.,255.),smoothstep(.95,1.15,y));
+ vec2 b=vec2(.93+.28*sin(t*.19),.3+.18*cos(t*.27));
+ vec2 d=(u-b)*vec2(2.4,2.8);
+ col=mix(col,rgb(3.,245.,250.),exp(-dot(d,d))*.8);
+ float s=u.y-u.x*.75-.22+w*.3-.18*sin(t*.16);
+ col+=rgb(0.,34.,34.)*exp(-s*s*70.)*(1.-smoothstep(.1,.6,u.x))*.6;
+ float m=t/3.5;
+ float fl=n(vec2(u.x*1.6-m*.22,u.y*1.2+m*.12));
+ float band=sin((u.x*1.9-u.y*1.1)*3.+fl*3.2-m*.9);
+ col+=vec3(.01,.13,.13)*pow(.5+.5*band,3.)*(1.-u.y*.5);
+ col*=1.-.11*pow(.5-.5*band,2.);
+ col+=(h(gl_FragCoord.xy)-.5)/255.*2.;
+ gl_FragColor=vec4(col,1);
+}`,
+  mocha: `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 r;uniform float t;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+vec3 rgb(float a,float b,float c){return vec3(a,b,c)/255.;}
+void main(){
+ vec2 u=gl_FragCoord.xy/r;
+ vec2 p=vec2(u.x*2.2,u.y);
+ float w=n(p*1.1+vec2(t*.11,-t*.07))-.5;
+ float w2=n(p*1.8+vec2(-t*.09,t*.05)+7.)-.5;
+ float y=1.-u.y+w*.5+w2*.22+(u.x-.5)*.28*sin(t*.23);
+ vec3 col=rgb(70.,30.,25.);
+ col=mix(col,rgb(83.,42.,34.),smoothstep(0.,.3,y));
+ col=mix(col,rgb(111.,67.,54.),smoothstep(.25,.55,y));
+ col=mix(col,rgb(150.,100.,79.),smoothstep(.5,.78,y));
+ col=mix(col,rgb(196.,143.,115.),smoothstep(.72,.96,y));
+ col=mix(col,rgb(213.,160.,127.),smoothstep(.95,1.15,y));
+ vec2 b=vec2(.93+.28*sin(t*.19),.3+.18*cos(t*.27));
+ vec2 d=(u-b)*vec2(2.4,2.8);
+ col=mix(col,rgb(190.,135.,110.),exp(-dot(d,d))*.8);
+ float s=u.y-u.x*.75-.22+w*.3-.18*sin(t*.16);
+ col+=rgb(24.,15.,11.)*exp(-s*s*70.)*(1.-smoothstep(.1,.6,u.x))*.6;
+ float m=t/3.5;
+ float fl=n(vec2(u.x*1.6-m*.22,u.y*1.2+m*.12));
+ float band=sin((u.x*1.9-u.y*1.1)*3.+fl*3.2-m*.9);
+ col+=vec3(.09,.065,.052)*pow(.5+.5*band,3.)*(1.-u.y*.5);
+ col*=1.-.11*pow(.5-.5*band,2.);
+ col+=(h(gl_FragCoord.xy)-.5)/255.*2.;
+ gl_FragColor=vec4(col,1);
+}`,
+  rose: `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 r;uniform float t;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+vec3 rgb(float a,float b,float c){return vec3(a,b,c)/255.;}
+void main(){
+ vec2 u=gl_FragCoord.xy/r;
+ vec2 p=vec2(u.x*2.2,u.y);
+ float w=n(p*1.1+vec2(t*.11,-t*.07))-.5;
+ float w2=n(p*1.8+vec2(-t*.09,t*.05)+7.)-.5;
+ float y=1.-u.y+w*.5+w2*.22+(u.x-.5)*.28*sin(t*.23);
+ vec3 col=rgb(128.,78.,97.);
+ col=mix(col,rgb(141.,88.,111.),smoothstep(0.,.3,y));
+ col=mix(col,rgb(170.,112.,137.),smoothstep(.25,.55,y));
+ col=mix(col,rgb(206.,142.,168.),smoothstep(.5,.78,y));
+ col=mix(col,rgb(238.,178.,204.),smoothstep(.72,.96,y));
+ col=mix(col,rgb(252.,198.,221.),smoothstep(.95,1.15,y));
+ vec2 b=vec2(.93+.28*sin(t*.19),.3+.18*cos(t*.27));
+ vec2 d=(u-b)*vec2(2.4,2.8);
+ col=mix(col,rgb(240.,178.,204.),exp(-dot(d,d))*.8);
+ float s=u.y-u.x*.75-.22+w*.3-.18*sin(t*.16);
+ col+=rgb(28.,18.,23.)*exp(-s*s*70.)*(1.-smoothstep(.1,.6,u.x))*.6;
+ float m=t/3.5;
+ float fl=n(vec2(u.x*1.6-m*.22,u.y*1.2+m*.12));
+ float band=sin((u.x*1.9-u.y*1.1)*3.+fl*3.2-m*.9);
+ col+=vec3(.09,.075,.082)*pow(.5+.5*band,3.)*(1.-u.y*.5);
+ col*=1.-.11*pow(.5-.5*band,2.);
+ col+=(h(gl_FragCoord.xy)-.5)/255.*2.;
+ gl_FragColor=vec4(col,1);
+}`,
+  plum: `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 r;uniform float t;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+vec3 rgb(float a,float b,float c){return vec3(a,b,c)/255.;}
+void main(){
+ vec2 u=gl_FragCoord.xy/r;
+ vec2 p=vec2(u.x*2.2,u.y);
+ float w=n(p*1.1+vec2(t*.11,-t*.07))-.5;
+ float w2=n(p*1.8+vec2(-t*.09,t*.05)+7.)-.5;
+ float y=1.-u.y+w*.5+w2*.22+(u.x-.5)*.28*sin(t*.23);
+ vec3 col=rgb(69.,11.,57.);
+ col=mix(col,rgb(80.,17.,67.),smoothstep(0.,.3,y));
+ col=mix(col,rgb(101.,29.,82.),smoothstep(.25,.55,y));
+ col=mix(col,rgb(134.,50.,106.),smoothstep(.5,.78,y));
+ col=mix(col,rgb(165.,69.,129.),smoothstep(.72,.96,y));
+ col=mix(col,rgb(185.,80.,144.),smoothstep(.95,1.15,y));
+ vec2 b=vec2(.93+.28*sin(t*.19),.3+.18*cos(t*.27));
+ vec2 d=(u-b)*vec2(2.4,2.8);
+ col=mix(col,rgb(168.,70.,132.),exp(-dot(d,d))*.8);
+ float s=u.y-u.x*.75-.22+w*.3-.18*sin(t*.16);
+ col+=rgb(24.,4.,18.)*exp(-s*s*70.)*(1.-smoothstep(.1,.6,u.x))*.6;
+ float m=t/3.5;
+ float fl=n(vec2(u.x*1.6-m*.22,u.y*1.2+m*.12));
+ float band=sin((u.x*1.9-u.y*1.1)*3.+fl*3.2-m*.9);
+ col+=vec3(.09,.025,.065)*pow(.5+.5*band,3.)*(1.-u.y*.5);
+ col*=1.-.11*pow(.5-.5*band,2.);
  col+=(h(gl_FragCoord.xy)-.5)/255.*2.;
  gl_FragColor=vec4(col,1);
 }`,
