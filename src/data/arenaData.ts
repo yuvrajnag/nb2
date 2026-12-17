@@ -27,7 +27,7 @@ export interface ArenaToolItem {
   features: string[];
   actionLabel: string;
   actionHref?: string;
-  internalRoute?: '/bracket' | '/wheel' | '/contest' | '/leaderboard' | '/rules';
+  internalRoute?: '/bracket' | '/wheel' | '/contest' | '/list' | '/forms' | '/leaderboard' | '/rules';
 }
 
 export const ARENA_EVENTS: ArenaEventItem[] = [
@@ -515,10 +515,10 @@ export const ARENA_TOOLS: ArenaToolItem[] = [
     label: 'BRACKET',
     size: 'wide',
     summary:
-      'Generate single elimination, double elimination, round-robin, and group-stage tournament brackets in seconds with shareable match links.',
+      'Generate single elimination, double elimination, round-robin, and group-stage brackets for up to 100 players with full-screen landscape view.',
     features: [
-      'Auto-seeded 4 to 64+ player & duo brackets',
-      'Live round advancement & score tracking',
+      'Auto-seeded 2 to 100 player brackets & 4 Challonge modes',
+      'Live animated progress tree & rotatable fullscreen view',
       'Instant bracket announcements for Plato GC & Discord',
     ],
     actionLabel: 'Open Bracket',
@@ -560,14 +560,14 @@ export const ARENA_TOOLS: ArenaToolItem[] = [
     label: 'LIST',
     size: 'compact',
     summary:
-      'Quickly organize participant rosters, winners lists, team drafts, and prize distribution sheets for every tournament.',
+      'Build clean spreadsheet-style winners lists, team rosters, verification sheets, and prize claim trackers right from your phone.',
     features: [
-      'Clean winners tracking with prize & distributor tags',
-      'Check live XP rankings on the Nova Blaze Leaderboard',
-      'Zero ticket hassle — find your name & claim directly',
+      'Add custom rows, columns, and verified/claimed checkboxes',
+      'Instant Sheet & Mobile Card views with 1-tap paste',
+      'Copy formatted lists for Plato chat or export CSV',
     ],
-    actionLabel: 'Open Leaderboard',
-    internalRoute: '/leaderboard',
+    actionLabel: 'Open List',
+    internalRoute: '/list',
   },
   {
     id: 'form',
@@ -575,13 +575,13 @@ export const ARENA_TOOLS: ArenaToolItem[] = [
     label: 'FORM',
     size: 'compact',
     summary:
-      'Collect tournament registrations, staff applications, sponsor inquiries, and community suggestions in one streamlined flow.',
+      'Create custom tournament registrations, team builders, and staff applications with 9 field types and direct Bracket & Wheel sync.',
     features: [
-      'Fast team & solo sign-up formatting for Plato events',
-      'Staff applications, sponsorships & community feedback',
-      'Direct coordination with Nova Blaze hosts & admins',
+      '9 field types, slot caps, progress bar & instant templates',
+      'Visual response charts, CSV export & clean chat copy',
+      'Send responses straight into Bracket or Spin Wheel in 1 tap',
     ],
-    actionLabel: 'Join Arena on Discord',
-    actionHref: 'https://discord.gg/novablaze',
+    actionLabel: 'Open Forms',
+    internalRoute: '/forms',
   },
 ];

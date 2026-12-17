@@ -1,69 +1,84 @@
+export type BracketFormat = 'single_elim' | 'double_elim' | 'round_robin' | 'groups';
+export type MatchLane = 'winners' | 'losers' | 'grand_final' | 'third_place' | 'round_robin' | 'group';
+
 export interface BracketPlayer {
   id: string;
   name: string;
   seed: number;
+  group?: string;
 }
 
 export interface BracketMatch {
   id: string;
-  round: number; // 0-based
-  index: number; // 0-based within round
-  matchNumber: number; // 1-based global label (M1, M2...)
+  lane: MatchLane;
+  group?: string;
+  round: number; // 0-based within its lane
+  index: number;
+  matchNumber: number;
   p1Id: string | null;
   p2Id: string | null;
   score1: number;
   score2: number;
   winnerId: string | null;
   isBye: boolean;
-  isThirdPlace?: boolean;
-  nextMatchId: string | null;
-  nextSlot: 1 | 2 | null;
+  nextWinMatchId: string | null;
+  nextWinSlot: 1 | 2 | null;
+  nextLoseMatchId: string | null;
+  nextLoseSlot: 1 | 2 | null;
+}
+
+export interface BracketStanding {
+  playerId: string;
+  name: string;
+  seed: number;
+  group?: string;
+  played: number;
+  wins: number;
+  losses: number;
+  pointsFor: number;
+  pointsAgainst: number;
+  diff: number;
 }
 
 export interface BracketTournament {
   title: string;
+  format: BracketFormat;
   includeThirdPlace: boolean;
+  groupCount: number;
+  knockoutStarted: boolean;
   players: BracketPlayer[];
   matches: BracketMatch[];
-  totalRounds: number;
+  winnersRounds: number;
+  losersRounds: number;
   createdAt: number;
 }
 
+export const MAX_BRACKET_PLAYERS = 100;
+
 export const SAMPLE_BRACKET_NAMES = [
-  '@TUHIN',
-  '@Dice',
-  '@Kimche3e',
-  '@TheOGGoose',
-  '@zuriah',
-  '@BabyBee',
-  '@Zeuss',
-  '@Hawtshot',
-  '@Viinay',
-  '@diviii',
-  '@AD4RSHH',
-  '@kithv',
-  '@elevxn',
-  '@eyn',
-  '@ZO1R',
-  '@srzt',
+  '@TUHIN', '@Dice', '@Kimche3e', '@TheOGGoose', '@zuriah', '@X1_i',
+  '@BabyBee', '@Zeuss', '@diviii', '@Viinay', '@phew', '@AD4RSHH',
+  '@kithv', '@elevxn', '@eyn', '@ZO1R', '@srzt', '@eos', '@Afrizzle', '@Hawtshot',
 ];
 
-/**
- * Smart Plato-chat friendly name parser:
- * Supports one-per-line, comma/semicolon/pipe separated, numbered lists ("1. @Dice"),
- * bullets ("- zuriah"), and space-separated @mentions ("@TUHIN @Dice @Hawtshot").
- */
-export function parsePlayerList(raw: string, max = 64): string[] {
+export function generateDemoNames(count: number): string[] {
+  const safe = Math.min(MAX_BRACKET_PLAYERS, Math.max(2, count));
+  const out: string[] = [];
+  for (let i = 0; i < safe; i += 1) {
+    out.push(SAMPLE_BRACKET_NAMES[i] ?? `@Player${i + 1}`);
+  }
+  return out;
+}
+
+export function parsePlayerList(raw: string, max = MAX_BRACKET_PLAYERS): string[] {
   const trimmed = raw.trim();
   if (!trimmed) return [];
-
   const chunks = trimmed.split(/[\n\r,;\t|]+/);
   const tokens: string[] = [];
 
   for (const chunk of chunks) {
     const c = chunk.trim();
     if (!c) continue;
-    // Split inline " - " separators and whitespace-preceded @mentions
     const dashParts = c.split(/\s+[-–—]\s+/);
     for (const part of dashParts) {
       const atParts = part.trim().split(/\s+(?=@\S)/);
@@ -78,7 +93,6 @@ export function parsePlayerList(raw: string, max = 64): string[] {
     }
   }
 
-  // Deduplicate case-insensitively while preserving order
   const seen = new Set<string>();
   const unique: string[] = [];
   for (const name of tokens) {
@@ -100,10 +114,9 @@ export function shuffleArray<T>(items: T[]): T[] {
   return copy;
 }
 
-/** Standard balanced bracket seeding order (1v8, 4v5, 2v7, 3v6, etc.) */
-function buildSeedOrder(bracketSize: number): number[] {
+function buildSeedOrder(size: number): number[] {
   let order = [1, 2];
-  while (order.length < bracketSize) {
+  while (order.length < size) {
     const nextSize = order.length * 2;
     const expanded: number[] = [];
     for (const seed of order) {
@@ -114,25 +127,74 @@ function buildSeedOrder(bracketSize: number): number[] {
   return order;
 }
 
-export function getRoundLabel(round: number, totalRounds: number): string {
-  const remaining = totalRounds - round;
-  if (remaining === 1) return 'Final';
-  if (remaining === 2) return 'Semifinals';
-  if (remaining === 3) return 'Quarterfinals';
+export function getElimRoundLabel(round: number, totalRounds: number, lane: MatchLane = 'winners'): string {
+  if (lane === 'grand_final') return 'Grand Final';
+  if (lane === 'third_place') return '3rd Place';
+  if (lane === 'losers') {
+    if (round === totalRounds - 1) return 'Losers Final';
+    if (round === totalRounds - 2) return 'Losers Semi';
+    return `Losers R${round + 1}`;
+  }
+  const rem = totalRounds - round;
+  if (rem === 1) return 'Final';
+  if (rem === 2) return 'Semifinals';
+  if (rem === 3) return 'Quarterfinals';
   return `Round ${round + 1}`;
 }
 
-export function createTournament(
-  rawNames: string[],
-  options: { title: string; shuffle: boolean; includeThirdPlace: boolean },
-): BracketTournament {
-  const ordered = options.shuffle ? shuffleArray(rawNames) : [...rawNames];
-  const players: BracketPlayer[] = ordered.map((name, idx) => ({
-    id: `pl-${idx + 1}`,
-    name,
-    seed: idx + 1,
-  }));
+/** Circle-method Round Robin pairings for any participant list */
+function generateRoundRobinMatches(
+  list: BracketPlayer[],
+  lane: 'round_robin' | 'group',
+  startMatchNum: number,
+  groupName?: string,
+): { matches: BracketMatch[]; nextNum: number; rounds: number } {
+  const ids: Array<string | null> = list.map((p) => p.id);
+  if (ids.length % 2 === 1) ids.push(null);
+  const n = ids.length;
+  const totalRounds = n - 1;
+  const half = n / 2;
+  const matches: BracketMatch[] = [];
+  let num = startMatchNum;
 
+  const rot = [...ids];
+  for (let r = 0; r < totalRounds; r += 1) {
+    let idxInRound = 0;
+    for (let i = 0; i < half; i += 1) {
+      const a = rot[i];
+      const b = rot[n - 1 - i];
+      if (!a || !b) continue;
+      matches.push({
+        id: `${groupName ? `g${groupName}-` : 'rr-'}r${r}-m${idxInRound}`,
+        lane,
+        group: groupName,
+        round: r,
+        index: idxInRound,
+        matchNumber: num++,
+        p1Id: a,
+        p2Id: b,
+        score1: 0,
+        score2: 0,
+        winnerId: null,
+        isBye: false,
+        nextWinMatchId: null,
+        nextWinSlot: null,
+        nextLoseMatchId: null,
+        nextLoseSlot: null,
+      });
+      idxInRound += 1;
+    }
+    const last = rot.pop()!;
+    rot.splice(1, 0, last);
+  }
+  return { matches, nextNum: num, rounds: totalRounds };
+}
+
+function buildSingleElimMatches(
+  players: BracketPlayer[],
+  includeThirdPlace: boolean,
+  startNum = 1,
+): { matches: BracketMatch[]; winnersRounds: number } {
   const count = players.length;
   let size = 2;
   while (size < count) size *= 2;
@@ -140,20 +202,88 @@ export function createTournament(
   const seedOrder = buildSeedOrder(size);
 
   const matches: BracketMatch[] = [];
-  let matchCounter = 1;
+  let num = startNum;
 
-  // Build rounds 0..totalRounds-1
   for (let r = 0; r < totalRounds; r += 1) {
     const matchCount = size / Math.pow(2, r + 1);
     for (let i = 0; i < matchCount; i += 1) {
-      const id = `r${r}-m${i}`;
       const hasNext = r < totalRounds - 1;
-      const nextMatchId = hasNext ? `r${r + 1}-m${Math.floor(i / 2)}` : null;
-      const nextSlot: 1 | 2 | null = hasNext ? ((i % 2 === 0 ? 1 : 2) as 1 | 2) : null;
-
       let p1Id: string | null = null;
       let p2Id: string | null = null;
+      if (r === 0) {
+        const s1 = seedOrder[i * 2];
+        const s2 = seedOrder[i * 2 + 1];
+        p1Id = s1 <= count ? players[s1 - 1].id : null;
+        p2Id = s2 <= count ? players[s2 - 1].id : null;
+      }
+      matches.push({
+        id: `w-r${r}-m${i}`,
+        lane: 'winners',
+        round: r,
+        index: i,
+        matchNumber: num++,
+        p1Id,
+        p2Id,
+        score1: 0,
+        score2: 0,
+        winnerId: null,
+        isBye: false,
+        nextWinMatchId: hasNext ? `w-r${r + 1}-m${Math.floor(i / 2)}` : null,
+        nextWinSlot: hasNext ? ((i % 2 === 0 ? 1 : 2) as 1 | 2) : null,
+        nextLoseMatchId: null,
+        nextLoseSlot: null,
+      });
+    }
+  }
 
+  if (includeThirdPlace && totalRounds >= 2) {
+    matches.push({
+      id: 'third-place',
+      lane: 'third_place',
+      round: totalRounds - 1,
+      index: 1,
+      matchNumber: num++,
+      p1Id: null,
+      p2Id: null,
+      score1: 0,
+      score2: 0,
+      winnerId: null,
+      isBye: false,
+      nextWinMatchId: null,
+      nextWinSlot: null,
+      nextLoseMatchId: null,
+      nextLoseSlot: null,
+    });
+  }
+
+  return { matches, winnersRounds: totalRounds };
+}
+
+function buildDoubleElimMatches(players: BracketPlayer[]): {
+  matches: BracketMatch[];
+  winnersRounds: number;
+  losersRounds: number;
+} {
+  const count = players.length;
+  let size = 4;
+  while (size < count) size *= 2;
+  if (count <= 2) {
+    const single = buildSingleElimMatches(players, false);
+    return { matches: single.matches, winnersRounds: single.winnersRounds, losersRounds: 0 };
+  }
+
+  const wRounds = Math.round(Math.log2(size));
+  const lRounds = (wRounds - 1) * 2;
+  const seedOrder = buildSeedOrder(size);
+  const matches: BracketMatch[] = [];
+  let num = 1;
+
+  // Winners bracket
+  for (let r = 0; r < wRounds; r += 1) {
+    const mCount = size / Math.pow(2, r + 1);
+    for (let i = 0; i < mCount; i += 1) {
+      let p1Id: string | null = null;
+      let p2Id: string | null = null;
       if (r === 0) {
         const s1 = seedOrder[i * 2];
         const s2 = seedOrder[i * 2 + 1];
@@ -161,59 +291,160 @@ export function createTournament(
         p2Id = s2 <= count ? players[s2 - 1].id : null;
       }
 
+      const nextWinMatchId = r < wRounds - 1 ? `w-r${r + 1}-m${Math.floor(i / 2)}` : 'grand-final';
+      const nextWinSlot: 1 | 2 = r < wRounds - 1 ? ((i % 2 === 0 ? 1 : 2) as 1 | 2) : 1;
+
+      let nextLoseMatchId: string | null = null;
+      let nextLoseSlot: 1 | 2 | null = null;
+      if (r === 0) {
+        nextLoseMatchId = `l-r0-m${Math.floor(i / 2)}`;
+        nextLoseSlot = (i % 2 === 0 ? 1 : 2) as 1 | 2;
+      } else {
+        const targetLRound = r * 2 - 1;
+        const targetIdx = mCount - 1 - i; // mirror to avoid early rematches
+        nextLoseMatchId = `l-r${targetLRound}-m${targetIdx}`;
+        nextLoseSlot = 2;
+      }
+
       matches.push({
-        id,
+        id: `w-r${r}-m${i}`,
+        lane: 'winners',
         round: r,
         index: i,
-        matchNumber: matchCounter++,
+        matchNumber: num++,
         p1Id,
         p2Id,
         score1: 0,
         score2: 0,
         winnerId: null,
         isBye: false,
-        nextMatchId,
-        nextSlot,
+        nextWinMatchId,
+        nextWinSlot,
+        nextLoseMatchId,
+        nextLoseSlot,
       });
     }
   }
 
-  // Optional 3rd-place match when at least 4 players (2+ rounds)
-  if (options.includeThirdPlace && totalRounds >= 2) {
-    matches.push({
-      id: 'third-place',
-      round: totalRounds - 1,
-      index: 1,
-      matchNumber: matchCounter++,
-      p1Id: null,
-      p2Id: null,
-      score1: 0,
-      score2: 0,
-      winnerId: null,
-      isBye: false,
-      isThirdPlace: true,
-      nextMatchId: null,
-      nextSlot: null,
-    });
+  // Losers bracket
+  for (let lr = 0; lr < lRounds; lr += 1) {
+    const mCount = size / Math.pow(2, Math.floor(lr / 2) + 2);
+    for (let i = 0; i < mCount; i += 1) {
+      const isLastLosers = lr === lRounds - 1;
+      const isEven = lr % 2 === 0;
+      const nextWinMatchId = isLastLosers
+        ? 'grand-final'
+        : isEven
+          ? `l-r${lr + 1}-m${i}`
+          : `l-r${lr + 1}-m${Math.floor(i / 2)}`;
+      const nextWinSlot: 1 | 2 = isLastLosers
+        ? 2
+        : isEven
+          ? 1
+          : ((i % 2 === 0 ? 1 : 2) as 1 | 2);
+
+      matches.push({
+        id: `l-r${lr}-m${i}`,
+        lane: 'losers',
+        round: lr,
+        index: i,
+        matchNumber: num++,
+        p1Id: null,
+        p2Id: null,
+        score1: 0,
+        score2: 0,
+        winnerId: null,
+        isBye: false,
+        nextWinMatchId,
+        nextWinSlot,
+        nextLoseMatchId: null,
+        nextLoseSlot: null,
+      });
+    }
   }
 
-  const tournament: BracketTournament = {
-    title: options.title.trim() || 'Nova Blaze Tournament',
-    includeThirdPlace: options.includeThirdPlace && totalRounds >= 2,
-    players,
-    matches,
-    totalRounds,
-    createdAt: Date.now(),
-  };
+  // Grand Final
+  matches.push({
+    id: 'grand-final',
+    lane: 'grand_final',
+    round: 0,
+    index: 0,
+    matchNumber: num++,
+    p1Id: null,
+    p2Id: null,
+    score1: 0,
+    score2: 0,
+    winnerId: null,
+    isBye: false,
+    nextWinMatchId: null,
+    nextWinSlot: null,
+    nextLoseMatchId: null,
+    nextLoseSlot: null,
+  });
 
-  return resolveAutomaticByes(tournament);
+  return { matches, winnersRounds: wRounds, losersRounds: lRounds };
 }
 
-function syncThirdPlace(matches: BracketMatch[], totalRounds: number): void {
-  const third = matches.find((m) => m.isThirdPlace);
-  if (!third || totalRounds < 2) return;
-  const semis = matches.filter((m) => !m.isThirdPlace && m.round === totalRounds - 2);
-  const loserOf = (m: BracketMatch | undefined): string | null => {
+function resolveByes(matches: BracketMatch[], winnersRounds: number): BracketMatch[] {
+  const cloned = matches.map((m) => ({ ...m }));
+  const byId = new Map(cloned.map((m) => [m.id, m]));
+
+  // Pass 1: resolve Round 0 Winners byes
+  for (const m of cloned) {
+    if (m.lane === 'winners' && m.round === 0) {
+      if (m.p1Id && !m.p2Id) {
+        m.isBye = true;
+        m.winnerId = m.p1Id;
+        if (m.nextWinMatchId && m.nextWinSlot) {
+          const t = byId.get(m.nextWinMatchId);
+          if (t) {
+            if (m.nextWinSlot === 1) t.p1Id = m.p1Id;
+            else t.p2Id = m.p1Id;
+          }
+        }
+      } else if (!m.p1Id && m.p2Id) {
+        m.isBye = true;
+        m.winnerId = m.p2Id;
+        if (m.nextWinMatchId && m.nextWinSlot) {
+          const t = byId.get(m.nextWinMatchId);
+          if (t) {
+            if (m.nextWinSlot === 1) t.p1Id = m.p2Id;
+            else t.p2Id = m.p2Id;
+          }
+        }
+      } else if (!m.p1Id && !m.p2Id) {
+        m.isBye = true;
+      }
+    }
+  }
+
+  // Pass 2: mark Losers R0 matches fed solely by Round 0 byes cleanly
+  const losersFeeders = new Map<string, BracketMatch[]>();
+  for (const m of cloned) {
+    if (m.nextLoseMatchId) {
+      const arr = losersFeeders.get(m.nextLoseMatchId) ?? [];
+      arr.push(m);
+      losersFeeders.set(m.nextLoseMatchId, arr);
+    }
+  }
+  for (const m of cloned) {
+    if (m.lane === 'losers' && m.round === 0) {
+      const feeders = losersFeeders.get(m.id) ?? [];
+      if (feeders.length > 0 && feeders.every((f) => f.isBye)) {
+        m.isBye = true;
+      }
+    }
+  }
+
+  syncThirdPlace(cloned, winnersRounds);
+  return cloned;
+}
+
+function syncThirdPlace(matches: BracketMatch[], winnersRounds: number): void {
+  const third = matches.find((m) => m.lane === 'third_place');
+  if (!third || winnersRounds < 2) return;
+  const semis = matches.filter((m) => m.lane === 'winners' && m.round === winnersRounds - 2);
+  const loserOf = (m?: BracketMatch): string | null => {
     if (!m || !m.winnerId || !m.p1Id || !m.p2Id) return null;
     return m.winnerId === m.p1Id ? m.p2Id : m.p1Id;
   };
@@ -230,61 +461,177 @@ function syncThirdPlace(matches: BracketMatch[], totalRounds: number): void {
   }
 }
 
-function clearDownstream(matchesById: Map<string, BracketMatch>, startMatch: BracketMatch): void {
-  let curr = startMatch;
-  while (curr.nextMatchId && curr.nextSlot) {
-    const next = matchesById.get(curr.nextMatchId);
-    if (!next) break;
-    if (curr.nextSlot === 1) next.p1Id = null;
-    else next.p2Id = null;
-    next.winnerId = null;
-    next.score1 = 0;
-    next.score2 = 0;
-    next.isBye = false;
-    curr = next;
+export function createTournament(
+  rawNames: string[],
+  options: {
+    title: string;
+    format: BracketFormat;
+    shuffle: boolean;
+    includeThirdPlace: boolean;
+    groupCount?: number;
+  },
+): BracketTournament {
+  const ordered = options.shuffle ? shuffleArray(rawNames) : [...rawNames];
+  const players: BracketPlayer[] = ordered.map((name, idx) => ({
+    id: `pl-${idx + 1}`,
+    name,
+    seed: idx + 1,
+  }));
+
+  const title = options.title.trim() || 'Nova Blaze Tournament';
+
+  if (options.format === 'round_robin') {
+    const rr = generateRoundRobinMatches(players, 'round_robin', 1);
+    return {
+      title,
+      format: 'round_robin',
+      includeThirdPlace: false,
+      groupCount: 1,
+      knockoutStarted: false,
+      players,
+      matches: rr.matches,
+      winnersRounds: rr.rounds,
+      losersRounds: 0,
+      createdAt: Date.now(),
+    };
   }
+
+  if (options.format === 'groups') {
+    const gCount = Math.min(
+      Math.max(2, options.groupCount ?? (players.length >= 16 ? 4 : 2)),
+      Math.max(2, Math.floor(players.length / 2)),
+    );
+    const groupLetters = Array.from({ length: gCount }, (_, i) => String.fromCharCode(65 + i));
+    const buckets: BracketPlayer[][] = Array.from({ length: gCount }, () => []);
+    // Snake draft into groups for balanced seeding
+    players.forEach((p, idx) => {
+      const cycle = Math.floor(idx / gCount);
+      const pos = idx % gCount;
+      const gIdx = cycle % 2 === 0 ? pos : gCount - 1 - pos;
+      p.group = groupLetters[gIdx];
+      buckets[gIdx].push(p);
+    });
+
+    const matches: BracketMatch[] = [];
+    let num = 1;
+    let maxRounds = 0;
+    buckets.forEach((bucket, idx) => {
+      const res = generateRoundRobinMatches(bucket, 'group', num, groupLetters[idx]);
+      matches.push(...res.matches);
+      num = res.nextNum;
+      maxRounds = Math.max(maxRounds, res.rounds);
+    });
+
+    return {
+      title,
+      format: 'groups',
+      includeThirdPlace: options.includeThirdPlace,
+      groupCount: gCount,
+      knockoutStarted: false,
+      players,
+      matches,
+      winnersRounds: maxRounds,
+      losersRounds: 0,
+      createdAt: Date.now(),
+    };
+  }
+
+  if (options.format === 'double_elim') {
+    const de = buildDoubleElimMatches(players);
+    return {
+      title,
+      format: 'double_elim',
+      includeThirdPlace: false,
+      groupCount: 1,
+      knockoutStarted: true,
+      players,
+      matches: resolveByes(de.matches, de.winnersRounds),
+      winnersRounds: de.winnersRounds,
+      losersRounds: de.losersRounds,
+      createdAt: Date.now(),
+    };
+  }
+
+  const se = buildSingleElimMatches(players, options.includeThirdPlace);
+  return {
+    title,
+    format: 'single_elim',
+    includeThirdPlace: options.includeThirdPlace && se.winnersRounds >= 2,
+    groupCount: 1,
+    knockoutStarted: true,
+    players,
+    matches: resolveByes(se.matches, se.winnersRounds),
+    winnersRounds: se.winnersRounds,
+    losersRounds: 0,
+    createdAt: Date.now(),
+  };
 }
 
-function resolveAutomaticByes(tournament: BracketTournament): BracketTournament {
-  const nextMatches = tournament.matches.map((m) => ({ ...m }));
-  const byId = new Map(nextMatches.map((m) => [m.id, m]));
+export function startGroupKnockout(tournament: BracketTournament): BracketTournament {
+  if (tournament.format !== 'groups') return tournament;
+  const standings = computeStandings(tournament);
+  const groups = Array.from(new Set(tournament.players.map((p) => p.group).filter(Boolean))) as string[];
+  const qualified: BracketPlayer[] = [];
 
-  for (const m of nextMatches) {
-    if (m.round === 0 && !m.isThirdPlace) {
-      if (m.p1Id && !m.p2Id) {
-        m.isBye = true;
-        m.winnerId = m.p1Id;
-        if (m.nextMatchId && m.nextSlot) {
-          const target = byId.get(m.nextMatchId);
-          if (target) {
-            if (m.nextSlot === 1) target.p1Id = m.p1Id;
-            else target.p2Id = m.p1Id;
-          }
-        }
-      } else if (!m.p1Id && m.p2Id) {
-        m.isBye = true;
-        m.winnerId = m.p2Id;
-        if (m.nextMatchId && m.nextSlot) {
-          const target = byId.get(m.nextMatchId);
-          if (target) {
-            if (m.nextSlot === 1) target.p1Id = m.p2Id;
-            else target.p2Id = m.p2Id;
-          }
-        }
+  groups.forEach((g) => {
+    const top2 = standings.filter((s) => s.group === g).slice(0, 2);
+    top2.forEach((s) => {
+      const orig = tournament.players.find((p) => p.id === s.playerId);
+      if (orig) qualified.push({ ...orig });
+    });
+  });
+
+  if (qualified.length < 2) return tournament;
+  const seeded = qualified.map((p, idx) => ({ ...p, seed: idx + 1 }));
+  const keepGroupMatches = tournament.matches.filter((m) => m.lane === 'group');
+  const startNum = keepGroupMatches.length + 1;
+  const knockout = buildSingleElimMatches(seeded, tournament.includeThirdPlace, startNum);
+  const resolvedKo = resolveByes(knockout.matches, knockout.winnersRounds);
+
+  return {
+    ...tournament,
+    knockoutStarted: true,
+    winnersRounds: knockout.winnersRounds,
+    matches: [...keepGroupMatches, ...resolvedKo],
+  };
+}
+
+function clearDownstream(byId: Map<string, BracketMatch>, startMatch: BracketMatch): void {
+  const queue: Array<{ id: string; slot: 1 | 2 }> = [];
+  if (startMatch.nextWinMatchId && startMatch.nextWinSlot) {
+    queue.push({ id: startMatch.nextWinMatchId, slot: startMatch.nextWinSlot });
+  }
+  if (startMatch.nextLoseMatchId && startMatch.nextLoseSlot) {
+    queue.push({ id: startMatch.nextLoseMatchId, slot: startMatch.nextLoseSlot });
+  }
+
+  const visited = new Set<string>();
+  while (queue.length > 0) {
+    const { id, slot } = queue.shift()!;
+    const m = byId.get(id);
+    if (!m) continue;
+    if (slot === 1) m.p1Id = null;
+    else m.p2Id = null;
+    const hadWinner = m.winnerId !== null;
+    m.winnerId = null;
+    m.score1 = 0;
+    m.score2 = 0;
+    if (hadWinner && !visited.has(m.id)) {
+      visited.add(m.id);
+      if (m.nextWinMatchId && m.nextWinSlot) {
+        queue.push({ id: m.nextWinMatchId, slot: m.nextWinSlot });
+      }
+      if (m.nextLoseMatchId && m.nextLoseSlot) {
+        queue.push({ id: m.nextLoseMatchId, slot: m.nextLoseSlot });
       }
     }
   }
-
-  syncThirdPlace(nextMatches, tournament.totalRounds);
-  return { ...tournament, matches: nextMatches };
 }
 
 export function setMatchWinner(
   tournament: BracketTournament,
   matchId: string,
   winnerId: string,
-  score1?: number,
-  score2?: number,
 ): BracketTournament {
   const nextMatches = tournament.matches.map((m) => ({ ...m }));
   const byId = new Map(nextMatches.map((m) => [m.id, m]));
@@ -292,30 +639,51 @@ export function setMatchWinner(
   if (!match || match.isBye) return tournament;
   if (winnerId !== match.p1Id && winnerId !== match.p2Id) return tournament;
 
-  const changedWinner = match.winnerId !== winnerId;
-  if (changedWinner && match.winnerId !== null) {
+  if (match.winnerId !== null && match.winnerId !== winnerId) {
     clearDownstream(byId, match);
   }
 
   match.winnerId = winnerId;
-  if (score1 !== undefined) match.score1 = Math.max(0, score1);
-  if (score2 !== undefined) match.score2 = Math.max(0, score2);
-
-  // If scores weren't manually incremented, default to clean 1-0
-  if (score1 === undefined && score2 === undefined && match.score1 === 0 && match.score2 === 0) {
+  if (match.score1 === 0 && match.score2 === 0) {
     match.score1 = winnerId === match.p1Id ? 1 : 0;
     match.score2 = winnerId === match.p2Id ? 1 : 0;
   }
 
-  if (match.nextMatchId && match.nextSlot) {
-    const target = byId.get(match.nextMatchId);
+  const loserId = winnerId === match.p1Id ? match.p2Id : match.p1Id;
+
+  if (match.nextWinMatchId && match.nextWinSlot) {
+    const target = byId.get(match.nextWinMatchId);
     if (target) {
-      if (match.nextSlot === 1) target.p1Id = winnerId;
+      if (match.nextWinSlot === 1) target.p1Id = winnerId;
       else target.p2Id = winnerId;
     }
   }
 
-  syncThirdPlace(nextMatches, tournament.totalRounds);
+  if (match.nextLoseMatchId && match.nextLoseSlot && loserId) {
+    const target = byId.get(match.nextLoseMatchId);
+    if (target) {
+      if (match.nextLoseSlot === 1) target.p1Id = loserId;
+      else target.p2Id = loserId;
+      // Auto-advance if the paired feeder into this losers match was a bye
+      if (target.lane === 'losers' && target.round === 0) {
+        const feeders = nextMatches.filter((f) => f.nextLoseMatchId === target.id);
+        const otherIsBye = feeders.some((f) => f.id !== match.id && f.isBye);
+        if (otherIsBye && ((target.p1Id && !target.p2Id) || (!target.p1Id && target.p2Id))) {
+          target.isBye = true;
+          target.winnerId = loserId;
+          if (target.nextWinMatchId && target.nextWinSlot) {
+            const lNext = byId.get(target.nextWinMatchId);
+            if (lNext) {
+              if (target.nextWinSlot === 1) lNext.p1Id = loserId;
+              else lNext.p2Id = loserId;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  syncThirdPlace(nextMatches, tournament.winnersRounds);
   return { ...tournament, matches: nextMatches };
 }
 
@@ -325,73 +693,156 @@ export function adjustMatchScore(
   slot: 1 | 2,
   delta: number,
 ): BracketTournament {
-  const nextMatches = tournament.matches.map((m) => {
-    if (m.id !== matchId) return m;
-    if (slot === 1) return { ...m, score1: Math.max(0, Math.min(99, m.score1 + delta)) };
-    return { ...m, score2: Math.max(0, Math.min(99, m.score2 + delta)) };
-  });
-  return { ...tournament, matches: nextMatches };
+  return {
+    ...tournament,
+    matches: tournament.matches.map((m) => {
+      if (m.id !== matchId) return m;
+      return slot === 1
+        ? { ...m, score1: Math.max(0, Math.min(99, m.score1 + delta)) }
+        : { ...m, score2: Math.max(0, Math.min(99, m.score2 + delta)) };
+    }),
+  };
 }
 
-export function resetMatchResult(
-  tournament: BracketTournament,
-  matchId: string,
-): BracketTournament {
+export function resetMatchResult(tournament: BracketTournament, matchId: string): BracketTournament {
   const nextMatches = tournament.matches.map((m) => ({ ...m }));
   const byId = new Map(nextMatches.map((m) => [m.id, m]));
   const match = byId.get(matchId);
   if (!match || match.isBye) return tournament;
-
   clearDownstream(byId, match);
   match.winnerId = null;
   match.score1 = 0;
   match.score2 = 0;
-
-  syncThirdPlace(nextMatches, tournament.totalRounds);
+  syncThirdPlace(nextMatches, tournament.winnersRounds);
   return { ...tournament, matches: nextMatches };
 }
 
-export function formatRoundForChat(
-  tournament: BracketTournament,
-  round: number,
-): string {
-  const playersById = new Map(tournament.players.map((p) => [p.id, p.name]));
-  const label = getRoundLabel(round, tournament.totalRounds).toUpperCase();
-  const matches = tournament.matches.filter((m) => m.round === round && !m.isBye);
-  const lines = [`⚔️ ${tournament.title.toUpperCase()} — ${label}`];
-  matches.forEach((m, idx) => {
-    const p1 = m.p1Id ? playersById.get(m.p1Id) ?? 'TBD' : 'TBD';
-    const p2 = m.p2Id ? playersById.get(m.p2Id) ?? 'TBD' : 'TBD';
-    const prefix = m.isThirdPlace ? '🥉 3rd Place' : `${idx + 1})`;
-    if (m.winnerId) {
-      const winName = playersById.get(m.winnerId) ?? '';
-      lines.push(`${prefix} ${p1} vs ${p2} → 🏆 ${winName}`);
+export function computeStandings(tournament: BracketTournament): BracketStanding[] {
+  const map = new Map<string, BracketStanding>();
+  for (const p of tournament.players) {
+    map.set(p.id, {
+      playerId: p.id,
+      name: p.name,
+      seed: p.seed,
+      group: p.group,
+      played: 0,
+      wins: 0,
+      losses: 0,
+      pointsFor: 0,
+      pointsAgainst: 0,
+      diff: 0,
+    });
+  }
+
+  for (const m of tournament.matches) {
+    if (m.lane !== 'round_robin' && m.lane !== 'group') continue;
+    if (!m.winnerId || !m.p1Id || !m.p2Id) continue;
+    const s1 = map.get(m.p1Id);
+    const s2 = map.get(m.p2Id);
+    if (!s1 || !s2) continue;
+    s1.played += 1;
+    s2.played += 1;
+    s1.pointsFor += m.score1;
+    s1.pointsAgainst += m.score2;
+    s2.pointsFor += m.score2;
+    s2.pointsAgainst += m.score1;
+    if (m.winnerId === m.p1Id) {
+      s1.wins += 1;
+      s2.losses += 1;
     } else {
-      lines.push(`${prefix} ${p1} vs ${p2}`);
+      s2.wins += 1;
+      s1.losses += 1;
     }
+    s1.diff = s1.pointsFor - s1.pointsAgainst;
+    s2.diff = s2.pointsFor - s2.pointsAgainst;
+  }
+
+  return Array.from(map.values()).sort((a, b) => {
+    if (b.wins !== a.wins) return b.wins - a.wins;
+    if (b.diff !== a.diff) return b.diff - a.diff;
+    if (b.pointsFor !== a.pointsFor) return b.pointsFor - a.pointsFor;
+    return a.seed - b.seed;
   });
+}
+
+export function getTournamentChampion(tournament: BracketTournament): {
+  champion: BracketPlayer | null;
+  runnerUp: BracketPlayer | null;
+  thirdPlace: BracketPlayer | null;
+} {
+  const byId = new Map(tournament.players.map((p) => [p.id, p]));
+
+  if (tournament.format === 'round_robin') {
+    const allDone =
+      tournament.matches.length > 0 && tournament.matches.every((m) => Boolean(m.winnerId));
+    if (!allDone) return { champion: null, runnerUp: null, thirdPlace: null };
+    const st = computeStandings(tournament);
+    return {
+      champion: st[0] ? byId.get(st[0].playerId) ?? null : null,
+      runnerUp: st[1] ? byId.get(st[1].playerId) ?? null : null,
+      thirdPlace: st[2] ? byId.get(st[2].playerId) ?? null : null,
+    };
+  }
+
+  if (tournament.format === 'double_elim') {
+    const gf = tournament.matches.find((m) => m.lane === 'grand_final');
+    const lf = tournament.matches.find(
+      (m) => m.lane === 'losers' && m.round === tournament.losersRounds - 1,
+    );
+    const champ = gf?.winnerId ? byId.get(gf.winnerId) ?? null : null;
+    const runnerId = gf?.winnerId ? (gf.winnerId === gf.p1Id ? gf.p2Id : gf.p1Id) : null;
+    const thirdId = lf?.winnerId ? (lf.winnerId === lf.p1Id ? lf.p2Id : lf.p1Id) : null;
+    return {
+      champion: champ,
+      runnerUp: runnerId ? byId.get(runnerId) ?? null : null,
+      thirdPlace: thirdId ? byId.get(thirdId) ?? null : null,
+    };
+  }
+
+  if (tournament.format === 'groups' && !tournament.knockoutStarted) {
+    return { champion: null, runnerUp: null, thirdPlace: null };
+  }
+
+  const finalMatch = tournament.matches.find(
+    (m) => m.lane === 'winners' && m.round === tournament.winnersRounds - 1,
+  );
+  const thirdMatch = tournament.matches.find((m) => m.lane === 'third_place');
+  const champ = finalMatch?.winnerId ? byId.get(finalMatch.winnerId) ?? null : null;
+  const runnerId = finalMatch?.winnerId
+    ? finalMatch.winnerId === finalMatch.p1Id
+      ? finalMatch.p2Id
+      : finalMatch.p1Id
+    : null;
+  return {
+    champion: champ,
+    runnerUp: runnerId ? byId.get(runnerId) ?? null : null,
+    thirdPlace: thirdMatch?.winnerId ? byId.get(thirdMatch.winnerId) ?? null : null,
+  };
+}
+
+export function formatMatchesForChat(title: string, label: string, matches: BracketMatch[], players: BracketPlayer[]): string {
+  const byId = new Map(players.map((p) => [p.id, p.name]));
+  const lines = [`${title.toUpperCase()} — ${label.toUpperCase()}`];
+  matches
+    .filter((m) => !m.isBye)
+    .forEach((m, idx) => {
+      const p1 = m.p1Id ? byId.get(m.p1Id) ?? 'TBD' : 'TBD';
+      const p2 = m.p2Id ? byId.get(m.p2Id) ?? 'TBD' : 'TBD';
+      if (m.winnerId) {
+        const w = byId.get(m.winnerId) ?? '';
+        lines.push(`${idx + 1}) ${p1} vs ${p2} -> WINNER: ${w}`);
+      } else {
+        lines.push(`${idx + 1}) ${p1} vs ${p2}`);
+      }
+    });
   return lines.join('\n');
 }
 
 export function formatResultsForChat(tournament: BracketTournament): string {
-  const playersById = new Map(tournament.players.map((p) => [p.id, p.name]));
-  const finalMatch = tournament.matches.find(
-    (m) => !m.isThirdPlace && m.round === tournament.totalRounds - 1,
-  );
-  const thirdMatch = tournament.matches.find((m) => m.isThirdPlace);
-
-  const lines = [`🏆 ${tournament.title.toUpperCase()} — RESULTS`];
-  if (finalMatch?.winnerId) {
-    const champ = playersById.get(finalMatch.winnerId) ?? '';
-    const runnerId =
-      finalMatch.winnerId === finalMatch.p1Id ? finalMatch.p2Id : finalMatch.p1Id;
-    const runner = runnerId ? playersById.get(runnerId) ?? '' : '';
-    lines.push(`🥇 1st Place: ${champ}`);
-    if (runner) lines.push(`🥈 2nd Place: ${runner}`);
-  }
-  if (thirdMatch?.winnerId) {
-    const third = playersById.get(thirdMatch.winnerId) ?? '';
-    if (third) lines.push(`🥉 3rd Place: ${third}`);
-  }
+  const { champion, runnerUp, thirdPlace } = getTournamentChampion(tournament);
+  const lines = [`${tournament.title.toUpperCase()} — FINAL RESULTS`];
+  if (champion) lines.push(`1st Place: ${champion.name}`);
+  if (runnerUp) lines.push(`2nd Place: ${runnerUp.name}`);
+  if (thirdPlace) lines.push(`3rd Place: ${thirdPlace.name}`);
   return lines.join('\n');
 }

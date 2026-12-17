@@ -12,7 +12,9 @@ import ArenaPage from './pages/ArenaPage';
 import BracketPage from './pages/BracketPage';
 import ContestPage from './pages/ContestPage';
 import EventsPage from './pages/EventsPage';
+import FormsPage from './pages/FormsPage';
 import LeaderboardPage from './pages/LeaderboardPage';
+import ListPage from './pages/ListPage';
 import RulesPage from './pages/RulesPage';
 import WheelPage from './pages/WheelPage';
 
@@ -23,6 +25,8 @@ type RoutePath =
   | '/bracket'
   | '/wheel'
   | '/contest'
+  | '/list'
+  | '/forms'
   | '/events'
   | '/rules'
   | '/leaderboard';
@@ -36,6 +40,8 @@ function resolveRoute(): RoutePath {
   if (cleanPath === '/bracket' || cleanHash === 'bracket') return '/bracket';
   if (cleanPath === '/wheel' || cleanPath === '/spin' || cleanHash === 'wheel' || cleanHash === 'spin') return '/wheel';
   if (cleanPath === '/contest' || cleanHash === 'contest') return '/contest';
+  if (cleanPath === '/list' || cleanHash === 'list') return '/list';
+  if (cleanPath === '/forms' || cleanPath === '/form' || cleanHash === 'forms' || cleanHash === 'form') return '/forms';
   if (cleanPath === '/events' || cleanHash === 'events') return '/events';
   if (cleanPath === '/rules' || cleanHash === 'rules') return '/rules';
   if (cleanPath === '/leaderboard' || cleanHash === 'leaderboard') return '/leaderboard';
@@ -123,6 +129,10 @@ export function App() {
       document.title = 'Spin Wheel · Nova Blaze';
     } else if (route === '/contest') {
       document.title = 'Contest · Nova Blaze';
+    } else if (route === '/list') {
+      document.title = 'List · Nova Blaze';
+    } else if (route === '/forms') {
+      document.title = 'Forms · Nova Blaze';
     } else if (route === '/events') {
       document.title = 'Events · Nova Blaze';
     } else if (route === '/rules') {
@@ -147,13 +157,17 @@ export function App() {
                 ? '/wheel'
                 : nextPath === '/contest'
                   ? '/contest'
-                  : nextPath === '/events'
-                    ? '/events'
-                    : nextPath === '/rules'
-                      ? '/rules'
-                      : nextPath === '/leaderboard'
-                        ? '/leaderboard'
-                        : '/';
+                  : nextPath === '/list'
+                    ? '/list'
+                    : nextPath === '/forms' || nextPath === '/form'
+                      ? '/forms'
+                      : nextPath === '/events'
+                        ? '/events'
+                        : nextPath === '/rules'
+                          ? '/rules'
+                          : nextPath === '/leaderboard'
+                            ? '/leaderboard'
+                            : '/';
       const targetUrl = hash ? `${normalized}${hash}` : normalized;
 
       // Same-page anchor jump on Home: smooth scroll directly without fading out
@@ -255,6 +269,14 @@ export function App() {
             ) : route === '/contest' ? (
               <main className="nova-main">
                 <ContestPage onNavigate={navigate} />
+              </main>
+            ) : route === '/list' ? (
+              <main className="nova-main">
+                <ListPage onNavigate={navigate} />
+              </main>
+            ) : route === '/forms' ? (
+              <main className="nova-main">
+                <FormsPage onNavigate={navigate} />
               </main>
             ) : route === '/events' ? (
               <main className="nova-main">

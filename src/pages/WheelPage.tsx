@@ -1,5 +1,16 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
+import {
+  ArrowLeftIcon,
+  CheckIcon,
+  CloseIcon,
+  CopyIcon,
+  CrownIcon,
+  PlusIcon,
+  ShuffleIcon,
+  TrashIcon,
+  VolumeIcon,
+} from '../components/ArenaIcons';
 import { NovaLogo } from '../components/NovaLogo';
 import { parsePlayerList, shuffleArray } from '../utils/bracketEngine';
 import { soundEngine } from '../utils/soundEngine';
@@ -17,7 +28,8 @@ interface SpinRecord {
   at: number;
 }
 
-const STORAGE_KEY = 'nb_mobile_wheel_v1';
+const STORAGE_KEY = 'nb_mobile_wheel_v2';
+const PREFILL_KEY = 'nb_prefill_wheel_names';
 
 const DEFAULT_ENTRIES = [
   '@TUHIN',
@@ -30,13 +42,12 @@ const DEFAULT_ENTRIES = [
   '@eos',
 ];
 
+/** High-contrast alternating Nova Blaze luxury slice palette (White, Navy, Ice Lavender, Royal Blue) */
 const SLICE_PALETTE = [
-  { id: 's0', inner: '#060D38', outer: '#16288C' },
-  { id: 's1', inner: '#0E1C6B', outer: '#2C56F2' },
-  { id: 's2', inner: '#12155A', outer: '#4E3FE0' },
-  { id: 's3', inner: '#072448', outer: '#0CA6C4' },
-  { id: 's4', inner: '#091248', outer: '#1F39B8' },
-  { id: 's5', inner: '#181E6E', outer: '#5B6BFF' },
+  { id: 'w0', fill: '#FFFFFF', text: '#070B28' },
+  { id: 'w1', fill: '#0B144A', text: '#FFFFFF' },
+  { id: 'w2', fill: '#DCE3FF', text: '#070B28' },
+  { id: 'w3', fill: '#223BC7', text: '#FFFFFF' },
 ];
 
 function buildSlicePath(startDeg: number, endDeg: number, r = 216): string {
@@ -50,12 +61,13 @@ function buildSlicePath(startDeg: number, endDeg: number, r = 216): string {
   return `M0 0 L${x1} ${y1} A${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z`;
 }
 
-function easeOutQuint(t: number): number {
-  return 1 - Math.pow(1 - t, 5);
+/** Realistic suspense spin easing: snappy launch + prolonged silky slow-down near the end */
+function suspenseEase(t: number): number {
+  return 1 - Math.pow(1 - t, 4.2);
 }
 
-/** Fullscreen cosmic starburst + confetti canvas in Nova Blaze colors */
-function NovaWinConfetti() {
+/** Strict Nova Blaze cosmic burst canvas (white, cyan, ice lavender, royal blue ONLY) */
+function NovaWinBurst() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -73,23 +85,23 @@ function NovaWinConfetti() {
     };
     resize();
 
-    const colors = ['#FFFFFF', '#6DFBFD', '#A5B4FC', '#3B82F6', '#FACC15', '#C084FC'];
+    const colors = ['#FFFFFF', '#6DFBFD', '#CAD2F9', '#60A5FA', '#A5B4FC'];
     const cx = window.innerWidth / 2;
     const cy = window.innerHeight * 0.44;
 
-    const particles = Array.from({ length: 78 }, (_, idx) => {
-      const angle = (Math.PI * 2 * idx) / 78 + (Math.random() - 0.5) * 0.4;
-      const speed = 3.2 + Math.random() * 8.6;
+    const particles = Array.from({ length: 84 }, (_, idx) => {
+      const angle = (Math.PI * 2 * idx) / 84 + (Math.random() - 0.5) * 0.35;
+      const speed = 3.4 + Math.random() * 9.2;
       return {
         x: cx,
         y: cy,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 2.6,
-        size: 3.5 + Math.random() * 5.2,
+        size: 3.4 + Math.random() * 5.2,
         rot: Math.random() * Math.PI * 2,
-        vRot: (Math.random() - 0.5) * 0.22,
+        vRot: (Math.random() - 0.5) * 0.2,
         color: colors[idx % colors.length],
-        star: idx % 3 === 0,
+        star: idx % 2 === 0,
         alpha: 1,
       };
     });
@@ -102,11 +114,11 @@ function NovaWinConfetti() {
       ctx.translate(x, y);
       ctx.rotate(rot);
       ctx.beginPath();
-      ctx.moveTo(0, -r * 1.45);
-      ctx.quadraticCurveTo(0, 0, r * 1.45, 0);
-      ctx.quadraticCurveTo(0, 0, 0, r * 1.45);
-      ctx.quadraticCurveTo(0, 0, -r * 1.45, 0);
-      ctx.quadraticCurveTo(0, 0, 0, -r * 1.45);
+      ctx.moveTo(0, -r * 1.48);
+      ctx.quadraticCurveTo(0, 0, r * 1.48, 0);
+      ctx.quadraticCurveTo(0, 0, 0, r * 1.48);
+      ctx.quadraticCurveTo(0, 0, -r * 1.48, 0);
+      ctx.quadraticCurveTo(0, 0, 0, -r * 1.48);
       ctx.fill();
       ctx.restore();
     };
@@ -117,14 +129,12 @@ function NovaWinConfetti() {
 
       let alive = 0;
       for (const p of particles) {
-        p.vx *= 0.986;
-        p.vy = p.vy * 0.986 + 0.14;
+        p.vx *= 0.985;
+        p.vy = p.vy * 0.985 + 0.13;
         p.x += p.vx;
         p.y += p.vy;
         p.rot += p.vRot;
-        if (elapsed > 1700) {
-          p.alpha = Math.max(0, p.alpha - 0.022);
-        }
+        if (elapsed > 1800) p.alpha = Math.max(0, p.alpha - 0.02);
         if (p.alpha <= 0.01) continue;
         alive += 1;
 
@@ -136,12 +146,12 @@ function NovaWinConfetti() {
           ctx.save();
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rot);
-          ctx.fillRect(-p.size, -p.size * 0.45, p.size * 2, p.size * 0.9);
+          ctx.fillRect(-p.size, -p.size * 0.38, p.size * 2, p.size * 0.76);
           ctx.restore();
         }
       }
       ctx.globalAlpha = 1;
-      if (alive > 0 && elapsed < 4200) {
+      if (alive > 0 && elapsed < 4400) {
         rafId = window.requestAnimationFrame(frame);
       }
     };
@@ -161,6 +171,12 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
   const wheelUid = useId().replace(/:/g, '');
   const [entries, setEntries] = useState<string[]>(() => {
     try {
+      const prefill = window.sessionStorage.getItem(PREFILL_KEY);
+      if (prefill) {
+        window.sessionStorage.removeItem(PREFILL_KEY);
+        const parsed = parsePlayerList(prefill, 100);
+        if (parsed.length > 0) return parsed;
+      }
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as { entries?: string[] };
@@ -196,6 +212,7 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
   const [isSpinning, setIsSpinning] = useState(false);
   const [rotationDeg, setRotationDeg] = useState(0);
   const [pointerKick, setPointerKick] = useState(false);
+  const [livePointerName, setLivePointerName] = useState<string>('');
   const [winner, setWinner] = useState<string | null>(null);
   const [showWinModal, setShowWinModal] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -230,16 +247,14 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
     if (!clean || isSpinning) return;
     setEntries((prev) => [...prev, clean.slice(0, 24)]);
     setSingleName('');
-    soundEngine.playTap();
   };
 
   const handlePasteAdd = () => {
-    const parsed = parsePlayerList(pasteText, 80);
+    const parsed = parsePlayerList(pasteText, 100);
     if (parsed.length === 0) return;
     setEntries((prev) => [...prev, ...parsed]);
     setPasteText('');
     setPasteOpen(false);
-    soundEngine.playAdvance();
     showToast(`Added ${parsed.length} entries`);
   };
 
@@ -255,16 +270,23 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
     const winnerIndex = Math.floor(Math.random() * count);
     const chosen = snapshot[winnerIndex];
 
-    const jitter = (Math.random() - 0.5) * stepDeg * 0.58;
+    const jitter = (Math.random() - 0.5) * stepDeg * 0.56;
     const desiredMod = (((-winnerIndex * stepDeg + jitter) % 360) + 360) % 360;
     const startRot = rotRef.current;
     const currentMod = ((startRot % 360) + 360) % 360;
     const deltaMod = (desiredMod - currentMod + 360) % 360;
-    const extraSpins = (6 + Math.floor(Math.random() * 3)) * 360;
+    const extraSpins = (7 + Math.floor(Math.random() * 3)) * 360;
     const targetRot = startRot + extraSpins + deltaMod;
+
+    const getNameUnderPointer = (deg: number) => {
+      const norm = (((-deg % 360) + 360) % 360);
+      const idx = Math.floor(((norm + stepDeg / 2) % 360) / stepDeg) % count;
+      return snapshot[idx] ?? '';
+    };
 
     const finishSpin = () => {
       setIsSpinning(false);
+      setLivePointerName(chosen);
       setWinner(chosen);
       setShowWinModal(true);
       soundEngine.playWin();
@@ -275,7 +297,7 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
           prize: prizeLabel.trim() || 'Nova Blaze Giveaway',
           at: Date.now(),
         },
-        ...prev.slice(0, 24),
+        ...prev.slice(0, 30),
       ]);
       if (autoRemove) {
         setEntries((prev) => {
@@ -293,20 +315,21 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
       return;
     }
 
-    const durationMs = 4700;
+    const durationMs = 5600;
     const startMs = performance.now();
     let lastPeg = Math.floor((((startRot + stepDeg / 2) % 360) + 360) / stepDeg);
 
     const animate = (now: number) => {
       const t = Math.min(1, (now - startMs) / durationMs);
-      const nextRot = startRot + (targetRot - startRot) * easeOutQuint(t);
+      const nextRot = startRot + (targetRot - startRot) * suspenseEase(t);
       rotRef.current = nextRot;
       setRotationDeg(nextRot);
 
       const peg = Math.floor((nextRot + stepDeg / 2) / stepDeg);
       if (peg !== lastPeg) {
         lastPeg = peg;
-        soundEngine.playWheelTick(Math.max(0.08, 1 - t));
+        setLivePointerName(getNameUnderPointer(nextRot));
+        soundEngine.playWheelTick(Math.max(0.06, 1 - t));
         setPointerKick(true);
         if (kickTimerRef.current !== undefined) window.clearTimeout(kickTimerRef.current);
         kickTimerRef.current = window.setTimeout(() => setPointerKick(false), 62);
@@ -336,7 +359,6 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
       document.execCommand('copy');
       document.body.removeChild(ta);
     }
-    soundEngine.playTap();
     showToast(label);
   };
 
@@ -349,30 +371,28 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
       });
     }
     setShowWinModal(false);
-    soundEngine.playTap();
   };
 
   const sliceAngle = entries.length > 0 ? 360 / entries.length : 360;
-  const labelFontSize = entries.length > 24 ? 10 : entries.length > 14 ? 12 : entries.length > 8 ? 14 : 16;
+  const labelFontSize =
+    entries.length > 28 ? 9.5 : entries.length > 16 ? 11.5 : entries.length > 8 ? 13.5 : 15.5;
 
   return (
     <div className="nova-tool-page">
       <div className="nova-tool-container">
         <div className="nova-tool-topbar">
-          <button
-            type="button"
-            className="nova-tool-back"
-            onClick={() => onNavigate('/arena')}
-          >
-            ← Arena
+          <button type="button" className="nova-tool-back" onClick={() => onNavigate('/arena')}>
+            <ArrowLeftIcon size={15} />
+            <span>Arena</span>
           </button>
 
           <button
             type="button"
-            className="nova-tool-mute"
+            className="nova-tool-action-pill"
             onClick={() => setMuted(soundEngine.toggleMute())}
           >
-            {muted ? '🔇 Sound Off' : '🔊 Sound On'}
+            <VolumeIcon size={15} muted={muted} />
+            <span>{muted ? 'Muted' : 'Sound'}</span>
           </button>
         </div>
 
@@ -385,6 +405,10 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
 
         {/* Wheel Stage */}
         <section className="nova-wheel-stage" aria-label="Spin wheel">
+          <div className={`nova-wheel-live-readout${isSpinning ? ' is-spinning' : ''}`}>
+            <span>{livePointerName || (entries.length >= 2 ? 'READY TO SPIN' : 'ADD 2+ NAMES')}</span>
+          </div>
+
           <div className="nova-wheel-aura" aria-hidden="true" />
 
           <div className="nova-wheel-svg-wrap">
@@ -395,51 +419,34 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
               aria-label={`Lucky wheel with ${entries.length} entries`}
             >
               <defs>
-                {SLICE_PALETTE.map((p) => (
-                  <radialGradient
-                    key={p.id}
-                    id={`${wheelUid}-${p.id}`}
-                    cx="0"
-                    cy="0"
-                    r="218"
-                    gradientUnits="userSpaceOnUse"
-                  >
-                    <stop offset="16%" stopColor={p.inner} />
-                    <stop offset="100%" stopColor={p.outer} />
-                  </radialGradient>
-                ))}
-                <linearGradient id={`${wheelUid}-rim`} x1="0" y1="0" x2="500" y2="500" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#6DFBFD" />
-                  <stop offset="50%" stopColor="#818CF8" />
-                  <stop offset="100%" stopColor="#FFFFFF" />
-                </linearGradient>
-                <linearGradient id={`${wheelUid}-ptr`} x1="250" y1="8" x2="250" y2="62" gradientUnits="userSpaceOnUse">
+                <linearGradient id={`${wheelUid}-bezel`} x1="0" y1="0" x2="500" y2="500" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stopColor="#FFFFFF" />
-                  <stop offset="100%" stopColor="#6DFBFD" />
+                  <stop offset="45%" stopColor="#6DFBFD" />
+                  <stop offset="100%" stopColor="#CAD2F9" />
                 </linearGradient>
               </defs>
 
-              {/* Outer dashed cosmic ring */}
+              {/* Outer precision halo */}
               <circle
                 cx="250"
                 cy="250"
-                r="229"
+                r="232"
                 fill="none"
-                stroke="rgba(202, 210, 249, 0.34)"
-                strokeWidth="2"
-                strokeDasharray="6 9"
+                stroke="rgba(255, 255, 255, 0.2)"
+                strokeWidth="1.5"
+                strokeDasharray="4 8"
               />
-              {/* Main luminous rim */}
+              {/* Metallic Bezel Ring */}
               <circle
                 cx="250"
                 cy="250"
-                r="219"
-                fill="#040822"
-                stroke={`url(#${wheelUid}-rim)`}
-                strokeWidth="4.5"
+                r="221"
+                fill="#070C32"
+                stroke={`url(#${wheelUid}-bezel)`}
+                strokeWidth="6"
               />
 
-              {/* Rotating wheel slices */}
+              {/* Rotating Wheel */}
               <g transform="translate(250, 250)">
                 <g
                   style={{
@@ -448,15 +455,15 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
                   }}
                 >
                   {entries.length === 0 ? (
-                    <circle cx="0" cy="0" r="215" fill="#0A1244" />
+                    <circle cx="0" cy="0" r="215" fill="#0B144A" />
                   ) : entries.length === 1 ? (
                     <g>
-                      <circle cx="0" cy="0" r="215" fill={`url(#${wheelUid}-s1)`} />
+                      <circle cx="0" cy="0" r="215" fill="#FFFFFF" />
                       <text
                         x="0"
                         y="-108"
                         textAnchor="middle"
-                        fill="#FFFFFF"
+                        fill="#070B28"
                         fontFamily="DM Sans, sans-serif"
                         fontWeight="800"
                         fontSize="22"
@@ -469,35 +476,47 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
                       const start = idx * sliceAngle - sliceAngle / 2;
                       const end = start + sliceAngle;
                       const mid = idx * sliceAngle;
-                      const pal = SLICE_PALETTE[idx % SLICE_PALETTE.length];
+                      // Avoid identical colors touching between last and first slice
+                      const palIdx =
+                        idx === entries.length - 1 && entries.length % SLICE_PALETTE.length === 1
+                          ? 1
+                          : idx % SLICE_PALETTE.length;
+                      const pal = SLICE_PALETTE[palIdx];
                       const shortName = name.length > 13 ? `${name.slice(0, 12)}…` : name;
                       const pegRad = ((start - 90) * Math.PI) / 180;
-                      const px = (208 * Math.cos(pegRad)).toFixed(1);
-                      const py = (208 * Math.sin(pegRad)).toFixed(1);
+                      const px = (209 * Math.cos(pegRad)).toFixed(1);
+                      const py = (209 * Math.sin(pegRad)).toFixed(1);
                       return (
                         <g key={`${idx}-${name}`}>
                           <path
                             d={buildSlicePath(start, end, 215)}
-                            fill={`url(#${wheelUid}-${pal.id})`}
-                            stroke="rgba(255,255,255,0.22)"
-                            strokeWidth="1.4"
+                            fill={pal.fill}
+                            stroke="rgba(7, 11, 40, 0.22)"
+                            strokeWidth="1.2"
                           />
                           <g transform={`rotate(${mid})`}>
                             <text
                               x="0"
-                              y="-138"
+                              y="-136"
                               textAnchor="middle"
                               dominantBaseline="middle"
-                              fill="#FFFFFF"
+                              fill={pal.text}
                               fontFamily="DM Sans, sans-serif"
                               fontWeight="800"
                               fontSize={labelFontSize}
-                              transform="rotate(-90 0 -138)"
+                              transform="rotate(-90 0 -136)"
                             >
                               {shortName}
                             </text>
                           </g>
-                          <circle cx={px} cy={py} r="3.2" fill="#E8F9FF" opacity="0.85" />
+                          <circle
+                            cx={px}
+                            cy={py}
+                            r="3.6"
+                            fill="#6DFBFD"
+                            stroke="#070B28"
+                            strokeWidth="1.2"
+                          />
                         </g>
                       );
                     })
@@ -508,13 +527,13 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
               {/* Top Pointer */}
               <g className={`nova-wheel-pointer${pointerKick ? ' is-kicked' : ''}`}>
                 <path
-                  d="M250 56L234 18Q250 10 266 18Z"
-                  fill={`url(#${wheelUid}-ptr)`}
-                  stroke="#050B2F"
-                  strokeWidth="2.5"
+                  d="M250 58L233 16Q250 8 267 16Z"
+                  fill="#FFFFFF"
+                  stroke="#070B28"
+                  strokeWidth="3"
                   strokeLinejoin="round"
                 />
-                <circle cx="250" cy="24" r="4.5" fill="#060D38" />
+                <circle cx="250" cy="23" r="4.8" fill="#6DFBFD" stroke="#070B28" strokeWidth="1.8" />
               </g>
             </svg>
 
@@ -536,7 +555,7 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
             onClick={handleSpin}
           >
             {isSpinning
-              ? 'Spinning…'
+              ? 'Spinning'
               : entries.length < 2
                 ? 'Add at least 2 names'
                 : 'Spin the Wheel'}
@@ -547,7 +566,7 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
         <section className="nova-glass-panel" aria-label="Wheel participants">
           <div className="nova-field">
             <label htmlFor="nb-wheel-prize" className="nova-field-label">
-              Prize / Draw Label
+              Draw / Prize Label
             </label>
             <input
               id="nb-wheel-prize"
@@ -566,18 +585,19 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
               className="nova-input"
               value={singleName}
               onChange={(e) => setSingleName(e.target.value)}
-              placeholder="Add player name…"
+              placeholder="Add player name"
               maxLength={24}
             />
             <button type="submit" className="nova-wheel-add-btn" disabled={isSpinning}>
-              + Add
+              <PlusIcon size={15} />
+              <span>Add</span>
             </button>
           </form>
 
           <div className="nova-quick-row">
             <button
               type="button"
-              className="nova-chip-btn"
+              className={`nova-chip-btn${pasteOpen ? ' nova-chip-btn--white' : ''}`}
               onClick={() => setPasteOpen((v) => !v)}
             >
               {pasteOpen ? 'Close Paste' : 'Paste List'}
@@ -586,27 +606,22 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
               type="button"
               className="nova-chip-btn"
               disabled={isSpinning || entries.length < 2}
-              onClick={() => {
-                setEntries((prev) => shuffleArray(prev));
-                soundEngine.playTap();
-              }}
+              onClick={() => setEntries((prev) => shuffleArray(prev))}
             >
-              Shuffle
+              <ShuffleIcon size={13} />
+              <span>Shuffle</span>
             </button>
             <button
               type="button"
               className="nova-chip-btn"
               disabled={isSpinning}
-              onClick={() => {
-                setEntries(DEFAULT_ENTRIES);
-                soundEngine.playTap();
-              }}
+              onClick={() => setEntries(DEFAULT_ENTRIES)}
             >
               Demo 8
             </button>
             <button
               type="button"
-              className="nova-chip-btn nova-chip-btn--danger"
+              className="nova-chip-btn nova-chip-btn--subtle"
               disabled={isSpinning || entries.length === 0}
               onClick={() => setEntries([])}
             >
@@ -621,7 +636,7 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
                 style={{ minHeight: '96px' }}
                 value={pasteText}
                 onChange={(e) => setPasteText(e.target.value)}
-                placeholder="Paste names from Plato chat (lines, commas, or @mentions)…"
+                placeholder="Paste names from Plato chat (lines, commas, or @mentions)"
               />
               <button
                 type="button"
@@ -634,7 +649,7 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
             </div>
           )}
 
-          <div style={{ marginBottom: '12px' }}>
+          <div style={{ marginBottom: '14px' }}>
             <button
               type="button"
               className={`nova-toggle-pill${autoRemove ? ' is-on' : ''}`}
@@ -642,7 +657,7 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
               onClick={() => setAutoRemove((v) => !v)}
             >
               <span>Auto-remove winner after spin</span>
-              <span className="nova-toggle-dot">{autoRemove ? '✓' : ''}</span>
+              <span className="nova-toggle-dot">{autoRemove && <CheckIcon size={12} />}</span>
             </button>
           </div>
 
@@ -662,37 +677,39 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
                   disabled={isSpinning}
                   onClick={() => setEntries((prev) => prev.filter((_, i) => i !== idx))}
                 >
-                  ×
+                  <CloseIcon size={11} />
                 </button>
               </span>
             ))}
           </div>
         </section>
 
-        {/* Winners History */}
+        {/* Crisp White Winners List */}
         {history.length > 0 && (
           <section className="nova-glass-panel nova-wheel-history" aria-label="Winner history">
             <div className="nova-wheel-history-head">
-              <span className="nova-field-label">Recent Winners</span>
+              <span className="nova-field-label">Winners ({history.length})</span>
               <div style={{ display: 'flex', gap: '6px' }}>
                 <button
                   type="button"
-                  className="nova-chip-btn"
+                  className="nova-chip-btn nova-chip-btn--white"
                   onClick={() => {
                     const summary = history
                       .map((h, i) => `${i + 1}) ${h.name} — ${h.prize}`)
                       .join('\n');
-                    void handleCopy(`🎉 NOVA BLAZE WHEEL WINNERS\n${summary}`, 'Copied all winners!');
+                    void handleCopy(`NOVA BLAZE WHEEL WINNERS\n${summary}`, 'Copied winners!');
                   }}
                 >
-                  Copy All
+                  <CopyIcon size={13} />
+                  <span>Copy All</span>
                 </button>
                 <button
                   type="button"
-                  className="nova-chip-btn nova-chip-btn--danger"
+                  className="nova-chip-btn nova-chip-btn--subtle"
                   onClick={() => setHistory([])}
+                  aria-label="Clear winner history"
                 >
-                  Clear
+                  <TrashIcon size={13} />
                 </button>
               </div>
             </div>
@@ -700,9 +717,13 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
             <div className="nova-wheel-history-list">
               {history.map((item, idx) => (
                 <div className="nova-wheel-history-item" key={item.id}>
-                  <span className="nova-wheel-history-rank">#{idx + 1}</span>
-                  <span className="nova-wheel-history-name">{item.name}</span>
-                  <span className="nova-wheel-history-prize">{item.prize}</span>
+                  <span className="nova-wheel-history-rank">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <div className="nova-wheel-history-meta">
+                    <span className="nova-wheel-history-name">{item.name}</span>
+                    <span className="nova-wheel-history-prize">{item.prize}</span>
+                  </div>
                 </div>
               ))}
             </div>
@@ -710,7 +731,7 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
         )}
       </div>
 
-      {/* Cosmic Nova Blaze Winner Celebration Portal */}
+      {/* Cosmic Nova Blaze Winner Celebration */}
       {showWinModal &&
         winner &&
         createPortal(
@@ -721,9 +742,10 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
             aria-label={`Winner ${winner}`}
             onClick={() => setShowWinModal(false)}
           >
-            <NovaWinConfetti />
+            <NovaWinBurst />
             <div className="nova-win-rays" aria-hidden="true" />
             <div className="nova-win-ring" aria-hidden="true" />
+            <div className="nova-win-ring nova-win-ring--2" aria-hidden="true" />
 
             <div className="nova-win-card-frame" onClick={(e) => e.stopPropagation()}>
               <div className="nova-win-card">
@@ -731,7 +753,10 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
                   <NovaLogo className="nova-win-crest-logo" />
                 </div>
 
-                <span className="nova-win-badge">★ LUCKY WINNER</span>
+                <span className="nova-win-badge">
+                  <CrownIcon size={13} />
+                  <span>LUCKY WINNER</span>
+                </span>
                 <h2 className="nova-win-name">{winner}</h2>
                 <p className="nova-win-prize">{prizeLabel.trim() || 'Nova Blaze Giveaway'}</p>
 
@@ -741,12 +766,13 @@ export default function WheelPage({ onNavigate }: WheelPageProps) {
                     className="nova-primary-pill"
                     onClick={() =>
                       void handleCopy(
-                        `🎉 LUCKY WINNER: ${winner} (${prizeLabel.trim() || 'Nova Blaze Giveaway'})`,
+                        `LUCKY WINNER: ${winner} (${prizeLabel.trim() || 'Nova Blaze Giveaway'})`,
                         'Copied winner!',
                       )
                     }
                   >
-                    Copy Winner for Chat
+                    <CopyIcon size={15} />
+                    <span>Copy Winner</span>
                   </button>
 
                   <div className="nova-win-actions-row">

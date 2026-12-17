@@ -1,0 +1,345 @@
+/* =========================================================
+   FORMS PAGE — Better-Than-Google-Forms Mobile Builder
+   Strict Nova Blaze Palette: Pure White Cards + Navy + Cyan
+   ========================================================= */
+.nova-form-banner {
+  border-radius: 20px;
+  background: #ffffff;
+  color: #070b28;
+  padding: 18px 16px 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 12px 28px rgba(3, 6, 30, 0.28);
+  border-top: 5px solid #0b144a;
+}
+
+.nova-form-banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.nova-form-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #0b144a;
+  color: #6dfbfd;
+  font-family: var(--font-heading);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.nova-form-status-pill.is-closed {
+  background: #e5eaf8;
+  color: #5b678f;
+}
+
+.nova-form-slot-count {
+  font-family: var(--font-number);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #2563eb;
+}
+
+.nova-form-title-h2 {
+  margin: 0 0 6px;
+  color: #070b28;
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  line-height: 1.15;
+}
+
+.nova-form-desc-p {
+  margin: 0;
+  color: #556187;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.nova-form-progress {
+  margin-top: 14px;
+  height: 6px;
+  border-radius: 999px;
+  background: #e8eeff;
+  overflow: hidden;
+}
+
+.nova-form-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0b144a 0%, #2563eb 100%);
+  transition: width 260ms ease;
+}
+
+/* Question Cards */
+.nova-q-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nova-q-card {
+  border-radius: 18px;
+  background: #ffffff;
+  color: #070b28;
+  padding: 15px;
+  box-shadow: 0 8px 22px rgba(3, 6, 30, 0.24);
+}
+
+.nova-q-card--section {
+  background: rgba(10, 16, 58, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  padding: 13px 15px;
+}
+
+.nova-q-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.nova-q-label {
+  margin: 0;
+  color: #070b28;
+  font-family: var(--font-heading);
+  font-size: 0.88rem;
+  line-height: 1.25;
+}
+
+.nova-q-req {
+  flex-shrink: 0;
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #2563eb;
+  background: #eef3ff;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+/* Choice Pills */
+.nova-choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nova-choice-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #d7dff7;
+  background: #f5f7ff;
+  color: #070b28;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nova-choice-btn.is-selected {
+  border-color: #0b144a;
+  background: #0b144a;
+  color: #ffffff;
+}
+
+.nova-choice-indicator {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 2px solid #9aa7cf;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nova-choice-btn.is-multi .nova-choice-indicator {
+  border-radius: 6px;
+}
+
+.nova-choice-btn.is-selected .nova-choice-indicator {
+  border-color: #6dfbfd;
+  background: #6dfbfd;
+  color: #070b28;
+}
+
+/* Star Rating */
+.nova-rating-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nova-rating-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid #d7dff7;
+  background: #f5f7ff;
+  color: #8b96ba;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.nova-rating-btn.is-on {
+  border-color: #0b144a;
+  background: #0b144a;
+  color: #6dfbfd;
+}
+
+/* Builder Palette */
+.nova-builder-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.nova-builder-card-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #eef1fa;
+  flex-wrap: wrap;
+}
+
+.nova-builder-type-tag {
+  font-family: var(--font-heading);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #0b144a;
+}
+
+.nova-builder-icon-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.nova-builder-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid #d7dff7;
+  background: #f5f7ff;
+  color: #070b28;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.nova-builder-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.nova-opt-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+/* Responses Dashboard */
+.nova-resp-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.nova-resp-card {
+  border-radius: 17px;
+  background: #ffffff;
+  color: #070b28;
+  padding: 14px;
+  box-shadow: 0 8px 22px rgba(3, 6, 30, 0.24);
+}
+
+.nova-resp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #eef1fa;
+}
+
+.nova-resp-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 9px;
+}
+
+.nova-resp-row:last-child {
+  margin-bottom: 0;
+}
+
+.nova-resp-q {
+  font-family: var(--font-heading);
+  font-size: 0.64rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #65729b;
+}
+
+.nova-resp-a {
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #070b28;
+  word-break: break-word;
+}
+
+.nova-resp-proof-img {
+  margin-top: 6px;
+  width: 112px;
+  height: 112px;
+  border-radius: 11px;
+  object-fit: cover;
+  border: 1px solid #dce3f6;
+}
+
+.nova-summary-bar-row {
+  margin-bottom: 8px;
+}
+
+.nova-summary-bar-head {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #070b28;
+  margin-bottom: 4px;
+}

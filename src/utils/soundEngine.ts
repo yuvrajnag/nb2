@@ -1,10 +1,10 @@
 /**
- * Subtle tactile Web Audio synthesizer for Nova Blaze Arena tools.
- * Zero external audio files; automatically respects mute preference.
+ * Web Audio synthesizer strictly reserved for Spin Wheel peg ticks and winner fanfare.
+ * No other tool or button plays audio.
  */
-const MUTE_KEY = 'nb_arena_muted';
+const MUTE_KEY = 'nb_wheel_muted';
 
-class ArenaSoundEngine {
+class WheelSoundEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private noiseBuf: AudioBuffer | null = null;
@@ -32,7 +32,6 @@ class ArenaSoundEngine {
     } catch {
       // ignore storage errors
     }
-    if (!this.muted) this.playTap();
     return this.muted;
   }
 
@@ -74,11 +73,11 @@ class ArenaSoundEngine {
     }
   }
 
-  private tickNoise(freq: number, q: number, dur: number, gain: number, delay = 0) {
+  private tickNoise(freq: number, q: number, dur: number, gain: number) {
     const g = this.ensure();
     if (!g || !this.noiseBuf) return;
     try {
-      const now = g.ctx.currentTime + delay;
+      const now = g.ctx.currentTime;
       const src = g.ctx.createBufferSource();
       src.buffer = this.noiseBuf;
       const filter = g.ctx.createBiquadFilter();
@@ -133,42 +132,28 @@ class ArenaSoundEngine {
     }
   }
 
-  public playTap() {
-    this.tickNoise(1600, 2.2, 0.014, 0.036);
-    this.tone(210, 120, 0.035, 0.035, { type: 'sine', cutoff: 800 });
-  }
-
-  public playAdvance() {
-    this.tickNoise(1800, 2.5, 0.014, 0.042);
-    this.tone(330, 330, 0.08, 0.034, { type: 'triangle' });
-    this.tone(493.88, 493.88, 0.13, 0.04, { type: 'sine', delay: 0.055 });
-  }
-
+  /** Crisp physical wheel peg tick fired while the Spin Wheel rotates */
   public playWheelTick(speedRatio = 1) {
     const now = performance.now();
     if (now - this.lastTickAt < 26) return;
     this.lastTickAt = now;
-    const freq = 1550 + Math.min(1, Math.max(0, speedRatio)) * 780;
-    this.tickNoise(freq, 4.2, 0.015, 0.068);
-    this.tone(320 + speedRatio * 95, 125, 0.024, 0.042, { type: 'triangle', cutoff: 1200 });
+    const clamped = Math.min(1, Math.max(0, speedRatio));
+    this.tickNoise(1500 + clamped * 820, 4.4, 0.015, 0.068);
+    this.tone(310 + clamped * 95, 118, 0.024, 0.044, { type: 'triangle', cutoff: 1200 });
   }
 
+  /** Lush harmonic arpeggio chime fired when Spin Wheel lands on winner */
   public playWin() {
     const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
     notes.forEach((f, idx) => {
-      this.tone(f, f * 1.003, 0.45, 0.038, {
+      this.tone(f, f * 1.003, 0.46, 0.038, {
         type: idx % 2 === 0 ? 'sine' : 'triangle',
         cutoff: 2600,
         delay: idx * 0.062,
       });
     });
-    this.tone(130.81, 130.81, 0.62, 0.048, { type: 'sine', cutoff: 420, delay: 0.05 });
-  }
-
-  public playLike() {
-    this.tone(440, 587.33, 0.09, 0.036, { type: 'sine', cutoff: 1900 });
-    this.tone(659.25, 659.25, 0.14, 0.034, { type: 'triangle', delay: 0.045 });
+    this.tone(130.81, 130.81, 0.64, 0.048, { type: 'sine', cutoff: 420, delay: 0.05 });
   }
 }
 
-export const soundEngine = new ArenaSoundEngine();
+export const soundEngine = new WheelSoundEngine();
