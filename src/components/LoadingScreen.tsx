@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { AlphaVideo, needsStackedAlphaVideo } from './AlphaVideo';
 
 interface LoadingScreenProps {
   onComplete: () => void;
@@ -19,7 +20,8 @@ const EXIT_DURATION_MS = 1050;
 const PRELOAD_IMAGES = [
   '/avatar-mascot.webp',
   '/zeno-rose.webp',
-  '/zeno-fishing-poster.webp',
+  '/zeno-walk-poster.webp',
+  '/zeno-footer-still.png',
 ];
 
 function warmCoreAssets() {
@@ -31,7 +33,7 @@ function warmCoreAssets() {
   const v = document.createElement('video');
   v.preload = 'metadata';
   v.muted = true;
-  v.src = '/robot-loop-30.webm';
+  v.src = needsStackedAlphaVideo() ? '/robot-loop-30-alpha.mp4' : '/robot-loop-30.webm';
 }
 
 function easeOutCubic(t: number): number {
@@ -116,18 +118,18 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
             className="nova-loader-runner-pos"
             style={{ left: `${runnerLeft}%` }}
           >
-            <video
+            <AlphaVideo
               ref={videoRef}
               className="nova-loader-runner-video"
+              webmSrc="/robot4-walk-loop-web-lite.webm"
+              alphaMp4Src="/robot4-walk-loop-web-lite-alpha.mp4"
+              poster="/zeno-walk-poster.webp"
+              width={360}
+              height={522}
               autoPlay
-              muted
               loop
-              playsInline
               preload="auto"
-              disablePictureInPicture
-            >
-              <source src="/robot4-walk-loop-web-lite.webm" type="video/webm" />
-            </video>
+            />
           </div>
         </div>
 

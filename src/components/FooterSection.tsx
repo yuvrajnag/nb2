@@ -1,27 +1,22 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import footerWireTrack from '../data/footerWireTrack.json';
 import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
+import { AlphaVideo } from './AlphaVideo';
 import { NovaLogo } from './NovaLogo';
 
 const PLATO_JOIN_URL = 'https://platoapp.com/link/25hurg2omgs2y';
 
 /* Single centralized timing & media config for the footer ZENO video */
 const FOOTER_VIDEO_CONFIG = {
-  startDelay: 300, // ms after canplaythrough
+  startDelay: 300, // ms after video is ready to play
   replayDelay: 0, // ms; 0 = native loop, >0 = hold last frame then replay from 0
   playbackRate: 1.0,
   webmSrc: '/zeno-footer-loop.webm',
-  hevcSrc: undefined as string | undefined, // optional HEVC-with-alpha .mov for Safari
-  stillSrc: '/zeno-footer-still.png', // transparent PNG still fallback
+  alphaMp4Src: '/zeno-footer-loop-alpha.mp4',
+  stillSrc: '/zeno-footer-still.png', // transparent PNG still poster / fallback
   nativeWidth: 692,
   nativeHeight: 632,
 } as const;
-
-function isSafariBrowser(): boolean {
-  if (typeof navigator === 'undefined') return false;
-  const ua = navigator.userAgent;
-  return /safari/i.test(ua) && !/chrome|chromium|crios|fxios|edg|opr|android/i.test(ua);
-}
 
 const SOCIAL_LINKS = [
   {
@@ -124,21 +119,15 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const zenoBoxRef = useRef<HTMLDivElement>(null);
   const wireTrackRef = useRef<HTMLSpanElement>(null);
 
-  // Safari WebM alpha is unreliable; fall back to transparent PNG still unless HEVC .mov is set
-  const useStaticStill = useMemo(
-    () => isSafariBrowser() && !FOOTER_VIDEO_CONFIG.hevcSrc,
-    [],
-  );
-
   useEffect(() => {
-    if (useStaticStill) return;
-
     const vid = videoRef.current;
     const stage = stageRef.current;
+    const zenoBox = zenoBoxRef.current;
     const wireTrack = wireTrackRef.current;
-    if (!vid || !stage || !wireTrack) return;
+    if (!vid || !stage || !zenoBox || !wireTrack) return;
 
     const samples = footerWireTrack.samples;
     const trackDur = footerWireTrack.duration;
@@ -150,7 +139,7 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
     let active = true;
     let inView = false;
     let tabVisible = document.visibilityState === 'visible';
-    let canPlayThrough = vid.readyState >= 4;
+    let canPlayReady = vid.readyState >= 3;
     let hasStartedOnce = false;
     let awaitingInteraction = false;
     let startTimer: number | undefined;
@@ -166,11 +155,11 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
     const vfcVid = vid as VideoWithVFC;
 
     const syncRenderWidth = () => {
-      const boxW = vid.clientWidth;
-      const boxH = vid.clientHeight;
+      const boxW = zenoBox.clientWidth;
+      const boxH = zenoBox.clientHeight;
       if (boxW && boxH) {
-        const vw = vid.videoWidth || footerWireTrack.width;
-        const vh = vid.videoHeight || footerWireTrack.height;
+        const vw = FOOTER_VIDEO_CONFIG.nativeWidth;
+        const vh = FOOTER_VIDEO_CONFIG.nativeHeight;
         const boxAspect = boxW / boxH;
         const vidAspect = vw / vh;
         cachedRenderW = vidAspect > boxAspect ? boxW : boxH * vidAspect;
@@ -290,7 +279,7 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
         return;
       }
 
-      if (!canPlayThrough) return;
+      if (!canPlayReady) return;
 
       if (!hasStartedOnce && FOOTER_VIDEO_CONFIG.startDelay > 0) {
         if (startTimer === undefined) {
@@ -304,16 +293,20 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
       }
     };
 
-    const handleCanPlayThrough = () => {
-      canPlayThrough = true;
+    const handleCanPlayReady = () => {
+      canPlayReady = true;
       syncRenderWidth();
       updateWireFromTime(vid.currentTime);
       syncPlaybackState();
     };
 
     const handleLoadedData = () => {
+      if (vid.readyState >= 2) {
+        canPlayReady = true;
+      }
       syncRenderWidth();
       updateWireFromTime(vid.currentTime);
+      syncPlaybackState();
     };
 
     const handleEnded = () => {
@@ -334,7 +327,8 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
       syncPlaybackState();
     };
 
-    vid.addEventListener('canplaythrough', handleCanPlayThrough);
+    vid.addEventListener('canplaythrough', handleCanPlayReady);
+    vid.addEventListener('canplay', handleCanPlayReady);
     vid.addEventListener('loadeddata', handleLoadedData);
     vid.addEventListener('ended', handleEnded);
     document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -343,7 +337,7 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
       syncRenderWidth();
       updateWireFromTime(vid.currentTime);
     });
-    ro.observe(vid);
+    ro.observe(zenoBox);
 
     const io = new IntersectionObserver(
       (entries) => {
@@ -354,7 +348,7 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
     );
     io.observe(stage);
 
-    if (canPlayThrough) {
+    if (canPlayReady) {
       syncRenderWidth();
       updateWireFromTime(vid.currentTime);
     }
@@ -364,14 +358,15 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
       clearTimers();
       detachInteractionUnlock();
       stopWireLoop();
-      vid.removeEventListener('canplaythrough', handleCanPlayThrough);
+      vid.removeEventListener('canplaythrough', handleCanPlayReady);
+      vid.removeEventListener('canplay', handleCanPlayReady);
       vid.removeEventListener('loadeddata', handleLoadedData);
       vid.removeEventListener('ended', handleEnded);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       ro.disconnect();
       io.disconnect();
     };
-  }, [useStaticStill]);
+  }, []);
 
   return (
     <footer
@@ -416,36 +411,19 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
       </div>
 
       <div className="nova-footer-stage" ref={stageRef}>
-        <div className="nova-footer-zeno-box">
-          {useStaticStill ? (
-            <img
-              src={FOOTER_VIDEO_CONFIG.stillSrc}
-              alt="ZENO sitting and fishing"
-              className="nova-footer-zeno"
-              width={FOOTER_VIDEO_CONFIG.nativeWidth}
-              height={FOOTER_VIDEO_CONFIG.nativeHeight}
-              decoding="async"
-            />
-          ) : (
-            <video
-              ref={videoRef}
-              className="nova-footer-zeno"
-              muted
-              playsInline
-              loop={FOOTER_VIDEO_CONFIG.replayDelay === 0}
-              preload="auto"
-              poster={FOOTER_VIDEO_CONFIG.stillSrc}
-              width={FOOTER_VIDEO_CONFIG.nativeWidth}
-              height={FOOTER_VIDEO_CONFIG.nativeHeight}
-              disablePictureInPicture
-              aria-label="ZENO sitting and fishing"
-            >
-              {FOOTER_VIDEO_CONFIG.hevcSrc && (
-                <source src={FOOTER_VIDEO_CONFIG.hevcSrc} type='video/mp4; codecs="hvc1"' />
-              )}
-              <source src={FOOTER_VIDEO_CONFIG.webmSrc} type="video/webm" />
-            </video>
-          )}
+        <div className="nova-footer-zeno-box" ref={zenoBoxRef}>
+          <AlphaVideo
+            ref={videoRef}
+            className="nova-footer-zeno"
+            webmSrc={FOOTER_VIDEO_CONFIG.webmSrc}
+            alphaMp4Src={FOOTER_VIDEO_CONFIG.alphaMp4Src}
+            poster={FOOTER_VIDEO_CONFIG.stillSrc}
+            width={FOOTER_VIDEO_CONFIG.nativeWidth}
+            height={FOOTER_VIDEO_CONFIG.nativeHeight}
+            loop={FOOTER_VIDEO_CONFIG.replayDelay === 0}
+            preload="auto"
+            aria-label="ZENO sitting and fishing"
+          />
         </div>
 
         {/* Continuous #6DFBFD fishing wire tracked smoothly on GPU right between NOVA & BLAZE */}

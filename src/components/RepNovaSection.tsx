@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
+import { AlphaVideo } from './AlphaVideo';
 import { DriftCanvas } from './cards/DriftCanvas';
 
 const OFFICIAL_BIO_TAG = '» NOVΛ ✧ BLAZΞ «';
@@ -272,19 +273,18 @@ export function RepNovaSection() {
         </p>
 
         <div className="nova-rep-stage">
-          <video
+          <AlphaVideo
             ref={videoRef}
             className="nova-rep-robot"
-            muted
-            loop
-            playsInline
-            preload="none"
+            webmSrc="/robot3-loop-web.webm"
+            alphaMp4Src="/robot3-loop-web-alpha.mp4"
             poster="/zeno-rose.webp"
-            disablePictureInPicture
+            width={480}
+            height={342}
+            loop
+            preload="none"
             aria-label="ZENO lounging with a rose"
-          >
-            <source src="/robot3-loop-web.webm" type="video/webm" />
-          </video>
+          />
 
           <div className="nova-rep-glass-card">
             <div className="nova-rep-rust-bar">

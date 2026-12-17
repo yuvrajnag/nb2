@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { AlphaVideo } from './AlphaVideo';
 import { NovaBlazeTitle } from './NovaBlazeTitle';
 import { NovaLogo } from './NovaLogo';
 
@@ -93,20 +94,17 @@ export function HeroSection() {
       <div className="nova-hero-spacer" aria-hidden="true" />
 
       <div className="nova-hero-floater" ref={floaterRef} aria-hidden="true">
-        <video
+        <AlphaVideo
           ref={videoRef}
           className="nova-hero-floater-video"
-          loop
-          muted
-          playsInline
-          preload="none"
+          webmSrc="/robot-loop-30.webm"
+          alphaMp4Src="/robot-loop-30-alpha.mp4"
           poster="/zeno-float-poster.webp"
           width={320}
           height={306}
-          disablePictureInPicture
-        >
-          <source src="/robot-loop-30.webm" type="video/webm" />
-        </video>
+          loop
+          preload="none"
+        />
       </div>
 
       <div className="nova-hero-center">
