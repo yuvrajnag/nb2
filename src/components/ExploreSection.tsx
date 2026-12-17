@@ -39,7 +39,7 @@ const FEATURE_CARDS: FeatureCardConfig[] = [
     description:
       'A leading Plato community. Home to top players, epic tournaments and a community that goes beyond Plato.',
     ctaLabel: 'Learn More',
-    ctaHref: '#about',
+    ctaHref: '/about',
     drift: 'magenta',
     logoClassName: 'nova-feature-logo nova-feature-logo--formation',
     Logo: FormationLogo,

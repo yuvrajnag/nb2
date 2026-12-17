@@ -3,7 +3,7 @@ import { NovaLogo } from './NovaLogo';
 
 const NAV_LINKS = [
   { label: 'Home', path: '/', hash: undefined },
-  { label: 'About Us', path: '/', hash: '#about' },
+  { label: 'About Us', path: '/about', hash: undefined },
   { label: 'Arena', path: '/arena', hash: undefined },
   { label: 'ZENO', path: '/', hash: '#zeno' },
 ];
