@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
 import { AboutTitle } from '../components/AboutTitle';
-import { ABOUT_STAFF, type StaffMember, type StaffTier } from '../data/aboutData';
+import {
+  ABOUT_STAFF_GROUPS,
+  type StaffMember,
+  type StaffSectionGroup,
+  type StaffTier,
+} from '../data/aboutData';
 import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
 import './about.css';
 
@@ -50,7 +55,7 @@ function AnimatedStatNumber({
   suffix = '',
   active,
   delayMs = 0,
-  durationMs = 3200,
+  durationMs = 1400,
 }: {
   target: number;
   suffix?: string;
@@ -159,16 +164,23 @@ function StaffRoleIcon({ tier }: { tier: StaffTier }) {
   switch (tier) {
     case 'founder':
       return (
-        <span className="nova-staff-icon" aria-hidden="true">
+        <span className="nova-staff-icon nova-staff-icon--founder" aria-hidden="true">
           <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="novaFounderCrownGrad" x1="4" y1="6" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FFE27A" />
+                <stop offset="48%" stopColor="#F5A623" />
+                <stop offset="100%" stopColor="#B86B00" />
+              </linearGradient>
+            </defs>
             <path
-              d="M4.2 19.8L6 9.6L11 14L14 7.5L17 14L22 9.6L23.8 19.8H4.2Z"
-              stroke="#E59A00"
-              strokeWidth="2.5"
-              strokeLinecap="round"
+              d="M4 19.6L5.8 9.2L11 13.8L14 6.6L17 13.8L22.2 9.2L24 19.6H4Z"
+              fill="url(#novaFounderCrownGrad)"
+              stroke="#B86B00"
+              strokeWidth="1.6"
               strokeLinejoin="round"
             />
-            <path d="M5.5 23.2H22.5" stroke="#E59A00" strokeWidth="2.5" strokeLinecap="round" />
+            <rect x="4.6" y="21.6" width="18.8" height="2.6" rx="1.3" fill="url(#novaFounderCrownGrad)" />
           </svg>
         </span>
       );
@@ -258,12 +270,64 @@ function StaffRoleIcon({ tier }: { tier: StaffTier }) {
   }
 }
 
-function StaffCard({ member, index }: { member: StaffMember; index: number }) {
+function StaffCard({
+  member,
+  index,
+  isFounder = false,
+}: {
+  member: StaffMember;
+  index: number;
+  isFounder?: boolean;
+}) {
   const { ref, isVisible } = useRevealOnScroll<HTMLElement>({
-    threshold: 0.12,
+    threshold: 0.14,
     rootMargin: '0px 0px -4% 0px',
-    delayMs: (index % 2) * 85,
+    delayMs: isFounder ? 80 : (index % 2) * 85,
   });
+
+  if (isFounder) {
+    return (
+      <article
+        ref={ref}
+        className={`nova-staff-card nova-staff-card--founder${
+          isVisible ? ' nova-staff-card--visible' : ''
+        }`}
+      >
+        <div className="nova-founder-aura" aria-hidden="true" />
+        <div className="nova-founder-shell">
+          <div className="nova-founder-sheen" aria-hidden="true" />
+          <div className="nova-staff-photo-wrap nova-staff-photo-wrap--founder">
+            <img
+              src={member.image}
+              alt={member.name}
+              className="nova-staff-photo"
+              width={440}
+              height={440}
+              loading="eager"
+              decoding="async"
+            />
+            <span className="nova-founder-crown-tag" aria-hidden="true">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M3 18L4.8 8.2L9.8 12.6L12 5.6L14.2 12.6L19.2 8.2L21 18H3Z"
+                  fill="#FFE27A"
+                />
+              </svg>
+              <span>CREATOR</span>
+            </span>
+          </div>
+
+          <div className="nova-staff-footer nova-staff-footer--founder">
+            <div className="nova-staff-meta">
+              <h3 className="nova-staff-name nova-staff-name--founder">{member.name}</h3>
+              <span className="nova-staff-role nova-staff-role--founder">{member.role}</span>
+            </div>
+            <StaffRoleIcon tier={member.tier} />
+          </div>
+        </div>
+      </article>
+    );
+  }
 
   return (
     <article
@@ -290,6 +354,41 @@ function StaffCard({ member, index }: { member: StaffMember; index: number }) {
         <StaffRoleIcon tier={member.tier} />
       </div>
     </article>
+  );
+}
+
+function StaffTierSection({ group }: { group: StaffSectionGroup }) {
+  const { ref, isVisible } = useRevealOnScroll<HTMLDivElement>({
+    threshold: 0.2,
+    rootMargin: '0px 0px -6% 0px',
+  });
+
+  const isFounder = group.id === 'founder';
+
+  return (
+    <div
+      className={`nova-staff-tier nova-staff-tier--${group.id}${isVisible ? ' is-shown' : ''}`}
+      aria-label={group.title}
+    >
+      <div ref={ref} className="nova-staff-tier-header">
+        <span className="nova-staff-tier-line nova-staff-tier-line--left" aria-hidden="true" />
+        <h3 className={`nova-staff-tier-title${isFounder ? ' nova-staff-tier-title--founder' : ''}`}>
+          {group.title}
+        </h3>
+        <span className="nova-staff-tier-line nova-staff-tier-line--right" aria-hidden="true" />
+      </div>
+
+      <div className={`nova-staff-grid${isFounder ? ' nova-staff-grid--founder' : ''}`}>
+        {group.members.map((member, index) => (
+          <StaffCard
+            key={member.id}
+            member={member}
+            index={index}
+            isFounder={isFounder}
+          />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -328,7 +427,7 @@ export default function AboutPage(_props: AboutPageProps) {
         </div>
       </section>
 
-      {/* 2. NOVA BLAZE IN NUMBERS — 2 GLASS CARDS (20 STAFF & 825+ MEMBERS) */}
+      {/* 2. NOVA BLAZE IN NUMBERS — 2 GLASS CARDS (ICON LEFT, NUMBER + LABEL STACKED RIGHT LIKE ARENA) */}
       <section
         ref={numbersReveal.ref}
         className={`nova-about-numbers${numbersReveal.isVisible ? ' is-shown' : ''}`}
@@ -340,37 +439,37 @@ export default function AboutPage(_props: AboutPageProps) {
           </h2>
 
           <div className="nova-about-stats-row">
-            <div className="nova-about-stat-card" style={{ transitionDelay: '0.28s' }}>
-              <div className="nova-about-stat-inline">
-                <StaffBadgeStatIcon />
+            <div className="nova-about-stat-card" style={{ transitionDelay: '0.24s' }}>
+              <StaffBadgeStatIcon />
+              <div className="nova-about-stat-copy">
                 <AnimatedStatNumber
                   target={20}
                   active={numbersReveal.isVisible}
-                  delayMs={420}
-                  durationMs={3000}
+                  delayMs={260}
+                  durationMs={850}
                 />
+                <span className="nova-about-stat-label">STAFF</span>
               </div>
-              <span className="nova-about-stat-label">STAFF</span>
             </div>
 
-            <div className="nova-about-stat-card" style={{ transitionDelay: '0.42s' }}>
-              <div className="nova-about-stat-inline">
-                <MembersStatIcon />
+            <div className="nova-about-stat-card" style={{ transitionDelay: '0.36s' }}>
+              <MembersStatIcon />
+              <div className="nova-about-stat-copy">
                 <AnimatedStatNumber
                   target={825}
                   suffix="+"
                   active={numbersReveal.isVisible}
-                  delayMs={540}
-                  durationMs={3400}
+                  delayMs={340}
+                  durationMs={1850}
                 />
+                <span className="nova-about-stat-label">MEMBERS</span>
               </div>
-              <span className="nova-about-stat-label">MEMBERS</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3. MEET THE STAFF — 20 STAFF CARDS */}
+      {/* 3. MEET THE STAFF — SECTION-WISE (FOUNDER -> OWNERS -> ADMINS -> MODS -> VOLUNTEERS -> TECHNICAL LEAD) */}
       <section id="staff" className="nova-about-staff" aria-label="Meet the Staff">
         <div className="nova-about-container">
           <div
@@ -379,15 +478,15 @@ export default function AboutPage(_props: AboutPageProps) {
           >
             <div className="nova-about-staff-head">
               <h2 className="nova-about-staff-heading" aria-label="MEET THE STAFF">
-                <AnimatedAboutHeadingChars text="MEET THE STAFF" baseDelay={0.28} step={0.036} />
+                <AnimatedAboutHeadingChars text="MEET THE STAFF" baseDelay={0.24} step={0.034} />
               </h2>
               <span className="nova-about-staff-line" aria-hidden="true" />
             </div>
           </div>
 
-          <div className="nova-staff-grid">
-            {ABOUT_STAFF.map((member, index) => (
-              <StaffCard key={member.id} member={member} index={index} />
+          <div className="nova-staff-tiers-stack">
+            {ABOUT_STAFF_GROUPS.map((group) => (
+              <StaffTierSection key={group.id} group={group} />
             ))}
           </div>
         </div>

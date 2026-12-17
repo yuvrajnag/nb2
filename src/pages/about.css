@@ -107,7 +107,7 @@
 }
 
 /* =========================================================
-   2. NOVA BLAZE IN NUMBERS — 2 GLASS CARDS (20 STAFF + 825+ MEMBERS)
+   2. NOVA BLAZE IN NUMBERS — 2 GLASS CARDS (ARENA MEDIA LAYOUT)
    ========================================================= */
 .nova-about-numbers {
   width: 100%;
@@ -134,10 +134,11 @@
   gap: 12px;
 }
 
+/* Matches Arena's Pips/Coins card: icon left, Number + Label stacked right */
 .nova-about-stat-card {
   position: relative;
   min-width: 0;
-  min-height: 88px;
+  min-height: 86px;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.3);
   background: linear-gradient(
@@ -152,11 +153,10 @@
     0 8px 20px rgba(0, 0, 0, 0.18);
   padding: 12px 10px;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  text-align: center;
+  gap: 10px;
   opacity: 0;
   transform: translateY(18px);
   transition:
@@ -169,11 +169,14 @@
   transform: none;
 }
 
-.nova-about-stat-inline {
+.nova-about-stat-copy {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  text-align: center;
+  gap: 4px;
+  min-width: 0;
 }
 
 .nova-about-stat-svg {
@@ -182,13 +185,13 @@
 }
 
 .nova-about-stat-svg--staff {
-  width: 28px;
-  height: 30px;
+  width: 34px;
+  height: 36px;
 }
 
 .nova-about-stat-svg--members {
-  width: 38px;
-  height: 27px;
+  width: 40px;
+  height: 29px;
 }
 
 .nova-about-stat-num {
@@ -196,7 +199,7 @@
   place-items: center;
   color: #ffffff;
   font-family: 'Orbitron', sans-serif;
-  font-size: clamp(1.36rem, 6vw, 1.68rem);
+  font-size: clamp(1.34rem, 5.8vw, 1.66rem);
   font-weight: 900;
   line-height: 1;
   letter-spacing: 0.015em;
@@ -219,7 +222,7 @@
 .nova-about-stat-label {
   color: #cad2f9;
   font-family: var(--font-heading);
-  font-size: clamp(0.62rem, 2.7vw, 0.75rem);
+  font-size: clamp(0.62rem, 2.7vw, 0.74rem);
   font-weight: 400;
   line-height: 1.1;
   letter-spacing: 0.03em;
@@ -228,7 +231,7 @@
 }
 
 /* =========================================================
-   3. MEET THE STAFF — HEADER + 20 WHITE POLAROID CARDS
+   3. MEET THE STAFF — TIERED SECTIONS + 2-PER-ROW CENTERED CARDS
    ========================================================= */
 .nova-about-staff {
   width: 100%;
@@ -240,7 +243,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 24px;
+  margin-bottom: 30px;
 }
 
 .nova-about-staff-heading {
@@ -272,16 +275,107 @@
   transform: scaleX(1);
 }
 
-.nova-staff-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.nova-staff-tiers-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 38px;
+}
+
+.nova-staff-tier {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Tier Divider Header */
+.nova-staff-tier-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 12px;
+}
+
+.nova-staff-tier-line {
+  display: block;
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(202, 210, 249, 0.04) 0%, rgba(202, 210, 249, 0.42) 100%);
+  transform: scaleX(0);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.06s;
+}
+
+.nova-staff-tier-line--left {
+  transform-origin: right center;
+}
+
+.nova-staff-tier-line--right {
+  transform-origin: left center;
+  background: linear-gradient(90deg, rgba(202, 210, 249, 0.42) 0%, rgba(202, 210, 249, 0.04) 100%);
+}
+
+.nova-staff-tier--founder .nova-staff-tier-line--left {
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(255, 224, 122, 0.04) 0%, rgba(255, 210, 88, 0.78) 100%);
+}
+
+.nova-staff-tier--founder .nova-staff-tier-line--right {
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(255, 210, 88, 0.78) 0%, rgba(255, 224, 122, 0.04) 100%);
+}
+
+.nova-staff-tier.is-shown .nova-staff-tier-line {
+  transform: scaleX(1);
+}
+
+.nova-staff-tier-title {
+  margin: 0;
+  color: #cad2f9;
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.5s ease-out 0.14s,
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
+}
+
+.nova-staff-tier.is-shown .nova-staff-tier-title {
+  opacity: 1;
+  transform: none;
+}
+
+.nova-staff-tier-title--founder {
+  font-size: 0.94rem;
+  letter-spacing: 0.2em;
+  background: linear-gradient(180deg, #fff6cf 0%, #ffd56b 55%, #e59a00 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Centered flex wrap: 2 cards per row, and ANY lone card centers cleanly */
+.nova-staff-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.nova-staff-grid--founder {
+  padding: 6px 0 10px;
 }
 
 /* Exact white rounded frame card matching user reference */
 .nova-staff-card {
   display: flex;
   flex-direction: column;
+  flex: 0 0 calc((100% - 12px) / 2);
+  max-width: calc((100% - 12px) / 2);
   min-width: 0;
   background: #ffffff;
   border-radius: 19px;
@@ -373,11 +467,138 @@
 }
 
 /* =========================================================
-   RESPONSIVE — TABLET & DESKTOP
+   FOUNDER SPOTLIGHT CARD — LUXURY GOLD FOIL + HALO + SHEEN
+   ========================================================= */
+.nova-staff-card--founder {
+  position: relative;
+  flex: 0 0 min(74%, 252px);
+  max-width: min(74%, 252px);
+  padding: 2.5px;
+  border-radius: 24px;
+  background: linear-gradient(
+    135deg,
+    #fff7d1 0%,
+    #f6b93b 28%,
+    #fff1b2 52%,
+    #d48600 78%,
+    #ffe694 100%
+  );
+  box-shadow:
+    0 0 36px rgba(246, 185, 59, 0.34),
+    0 16px 38px rgba(3, 6, 30, 0.56);
+  transform: translateY(24px) scale(0.96);
+}
+
+.nova-staff-card--founder.nova-staff-card--visible {
+  transform: none;
+}
+
+.nova-founder-aura {
+  position: absolute;
+  inset: -14px;
+  border-radius: 34px;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(255, 209, 92, 0.32) 0%,
+    rgba(229, 154, 0, 0.12) 48%,
+    transparent 74%
+  );
+  z-index: -1;
+  pointer-events: none;
+}
+
+.nova-founder-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: linear-gradient(180deg, #ffffff 0%, #fffdf6 75%, #fff6dd 100%);
+  border-radius: 21.5px;
+  padding: 9px 9px 14px;
+  overflow: hidden;
+}
+
+.nova-founder-sheen {
+  position: absolute;
+  top: -20%;
+  left: -90%;
+  width: 55%;
+  height: 150%;
+  background: linear-gradient(
+    105deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 244, 198, 0.42) 48%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-18deg);
+  animation: novaFounderSheen 5.2s ease-in-out 1s infinite;
+  pointer-events: none;
+  z-index: 3;
+}
+
+@keyframes novaFounderSheen {
+  0%,
+  55% {
+    left: -90%;
+  }
+  88%,
+  100% {
+    left: 145%;
+  }
+}
+
+.nova-staff-photo-wrap--founder {
+  border-radius: 15px;
+  box-shadow: inset 0 0 0 1px rgba(246, 185, 59, 0.35);
+}
+
+.nova-founder-crown-tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(12, 10, 6, 0.72);
+  border: 1px solid rgba(255, 218, 117, 0.62);
+  color: #ffe799;
+  font-family: var(--font-heading);
+  font-size: 0.54rem;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.nova-staff-footer--founder {
+  padding: 12px 6px 2px;
+}
+
+.nova-staff-name--founder {
+  font-size: clamp(1.16rem, 4.8vw, 1.32rem);
+  letter-spacing: 0.01em;
+}
+
+.nova-staff-role--founder {
+  color: #b87800;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.nova-staff-icon--founder {
+  width: 30px;
+  height: 30px;
+}
+
+/* =========================================================
+   RESPONSIVE — TABLET & DESKTOP (STAYS CLEAN 2-PER-ROW CENTERED)
    ========================================================= */
 @media (min-width: 640px) {
   .nova-about-container {
-    max-width: 680px;
+    max-width: 580px;
     padding: 0 24px;
   }
 
@@ -402,8 +623,9 @@
   }
 
   .nova-about-stat-card {
-    min-height: 104px;
+    min-height: 102px;
     padding: 16px 14px;
+    gap: 14px;
   }
 
   .nova-about-stat-num {
@@ -420,13 +642,26 @@
   }
 
   .nova-staff-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    gap: 18px;
   }
 
   .nova-staff-card {
+    flex: 0 0 calc((100% - 18px) / 2);
+    max-width: calc((100% - 18px) / 2);
     border-radius: 22px;
     padding: 9px 9px 14px;
+  }
+
+  .nova-staff-card--founder {
+    flex: 0 0 292px;
+    max-width: 292px;
+    padding: 3px;
+    border-radius: 26px;
+  }
+
+  .nova-founder-shell {
+    border-radius: 23px;
+    padding: 11px 11px 16px;
   }
 
   .nova-staff-photo-wrap {
@@ -445,8 +680,8 @@
 
 @media (min-width: 1024px) {
   .nova-about-container {
-    max-width: 960px;
-    padding: 0 32px;
+    max-width: 620px;
+    padding: 0 28px;
   }
 
   .nova-about-hero {
@@ -464,12 +699,7 @@
   }
 
   .nova-about-numbers {
-    padding-bottom: 132px;
-  }
-
-  .nova-staff-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
+    padding-bottom: 148px;
   }
 }
 
@@ -478,7 +708,10 @@
   .nova-about-hero-subline,
   .nova-about-stat-card,
   .nova-about-staff-line,
-  .nova-staff-card {
+  .nova-staff-tier-line,
+  .nova-staff-tier-title,
+  .nova-staff-card,
+  .nova-founder-sheen {
     animation: none;
     transition: none;
     opacity: 1;
