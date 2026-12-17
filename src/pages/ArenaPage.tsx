@@ -532,7 +532,17 @@ export default function ArenaPage({ onNavigate }: ArenaPageProps) {
 
           <div className="nova-tools-stack">
             {wideTools.map((tool) => (
-              <ArenaToolCard key={tool.id} tool={tool} onSelect={setSelectedTool} />
+              <ArenaToolCard
+                key={tool.id}
+                tool={tool}
+                onSelect={(item) => {
+                  if (item.internalRoute) {
+                    onNavigate(item.internalRoute);
+                  } else {
+                    setSelectedTool(item);
+                  }
+                }}
+              />
             ))}
 
             <div className="nova-tools-compact-row">
@@ -541,7 +551,13 @@ export default function ArenaPage({ onNavigate }: ArenaPageProps) {
                   key={tool.id}
                   tool={tool}
                   delayMs={index * 160}
-                  onSelect={setSelectedTool}
+                  onSelect={(item) => {
+                    if (item.internalRoute) {
+                      onNavigate(item.internalRoute);
+                    } else {
+                      setSelectedTool(item);
+                    }
+                  }}
                 />
               ))}
             </div>

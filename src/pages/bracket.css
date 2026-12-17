@@ -1,0 +1,903 @@
+/* =========================================================
+   BRACKET PAGE — Mobile-First Nova Blaze Tournament Hub
+   ========================================================= */
+.nova-tool-page {
+  position: relative;
+  width: 100%;
+  padding-top: 84px;
+  padding-bottom: 48px;
+}
+
+.nova-tool-container {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.nova-tool-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.nova-tool-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(217, 217, 217, 0.14);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.nova-tool-back:hover {
+  background: rgba(217, 217, 217, 0.22);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.nova-tool-mute {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(217, 217, 217, 0.13);
+  color: #cad2f9;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nova-tool-hero {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.nova-tool-title {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 9.5vw, 2.85rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f2ff 44%, #c6c0fb 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.nova-tool-subtitle {
+  margin: 0 auto;
+  max-width: 340px;
+  color: #cad2f9;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+/* Segmented Glass Tabs */
+.nova-seg-tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(10, 16, 58, 0.56);
+  margin-bottom: 18px;
+}
+
+.nova-seg-tab {
+  min-height: 40px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #cad2f9;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.nova-seg-tab.is-active {
+  background: #ffffff;
+  color: #070b28;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+}
+
+/* Shared Smoked-Glass Panel */
+.nova-glass-panel {
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: linear-gradient(
+    155deg,
+    rgba(217, 217, 217, 0.16) 0%,
+    rgba(217, 217, 217, 0.09) 55%,
+    rgba(217, 217, 217, 0.14) 100%
+  );
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.28),
+    0 12px 28px rgba(3, 6, 30, 0.26);
+  padding: 16px;
+}
+
+/* Form Elements */
+.nova-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.nova-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nova-field-label {
+  color: #ffffff;
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.nova-field-hint {
+  color: #cad2f9;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+}
+
+.nova-input,
+.nova-textarea {
+  width: 100%;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(6, 10, 42, 0.62);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  padding: 11px 13px;
+  outline: none;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.nova-input::placeholder,
+.nova-textarea::placeholder {
+  color: rgba(202, 210, 249, 0.5);
+}
+
+.nova-input:focus,
+.nova-textarea:focus {
+  border-color: #6dfbfd;
+  background: rgba(6, 10, 42, 0.8);
+}
+
+.nova-textarea {
+  min-height: 128px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+/* Quick Preset Row */
+.nova-quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.nova-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.09);
+  color: #e4e8ff;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nova-chip-btn:hover {
+  background: rgba(255, 255, 255, 0.17);
+  color: #ffffff;
+}
+
+.nova-chip-btn--danger {
+  color: #fca5a5;
+  border-color: rgba(252, 165, 165, 0.3);
+}
+
+/* Parsed Player Preview Chips */
+.nova-parsed-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(109, 251, 253, 0.1);
+  border: 1px solid rgba(109, 251, 253, 0.3);
+  margin-bottom: 14px;
+  color: #e6ffff;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.nova-parsed-count {
+  font-family: var(--font-number);
+  font-weight: 700;
+  color: #6dfbfd;
+}
+
+.nova-toggle-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 16px;
+}
+
+.nova-toggle-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(6, 10, 42, 0.45);
+  color: #cad2f9;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.nova-toggle-pill.is-on {
+  border-color: rgba(109, 251, 253, 0.56);
+  background: rgba(109, 251, 253, 0.14);
+  color: #ffffff;
+}
+
+.nova-toggle-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.38);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.nova-toggle-pill.is-on .nova-toggle-dot {
+  background: #6dfbfd;
+  border-color: #6dfbfd;
+  color: #05112e;
+}
+
+/* Primary & Secondary CTA Buttons */
+.nova-primary-pill {
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #060a28;
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(3, 6, 30, 0.35);
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+
+.nova-primary-pill:active {
+  transform: scale(0.985);
+}
+
+.nova-primary-pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.nova-secondary-pill {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(217, 217, 217, 0.14);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+/* =========================================================
+   LIVE BRACKET VIEW (ROUNDS + TREE)
+   ========================================================= */
+.nova-bracket-head-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.nova-bracket-meta-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.nova-bracket-tour-name {
+  margin: 0;
+  color: #ffffff;
+  font-family: var(--font-heading);
+  font-size: 1.06rem;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.nova-bracket-tour-sub {
+  margin: 4px 0 0;
+  color: #cad2f9;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+}
+
+.nova-bracket-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nova-view-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(6, 10, 42, 0.62);
+}
+
+.nova-view-switch button {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #cad2f9;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nova-view-switch button.is-active {
+  background: #ffffff;
+  color: #070b28;
+}
+
+.nova-bracket-tools-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Champion Spotlight Banner */
+.nova-champ-card {
+  position: relative;
+  border-radius: 20px;
+  padding: 2px;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #fff6cf 0%, #f6b93b 40%, #ffe694 72%, #d48600 100%);
+  box-shadow: 0 0 32px rgba(246, 185, 59, 0.3), 0 14px 32px rgba(3, 6, 30, 0.4);
+}
+
+.nova-champ-inner {
+  border-radius: 18px;
+  background: linear-gradient(160deg, #101645 0%, #090e30 100%);
+  padding: 16px;
+  text-align: center;
+}
+
+.nova-champ-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(246, 185, 59, 0.16);
+  border: 1px solid rgba(255, 224, 122, 0.45);
+  color: #ffe380;
+  font-family: var(--font-heading);
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.nova-champ-name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.38rem, 6.5vw, 1.8rem);
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.nova-champ-podium-sub {
+  margin: 8px 0 14px;
+  color: #cad2f9;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+}
+
+/* Round Pills */
+.nova-round-pills {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 10px;
+  margin-bottom: 8px;
+  scrollbar-width: none;
+}
+
+.nova-round-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.nova-round-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(10, 16, 58, 0.56);
+  color: #cad2f9;
+  font-family: var(--font-sans);
+  font-size: 0.83rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nova-round-pill.is-active {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #070b28;
+}
+
+.nova-round-pill-badge {
+  font-family: var(--font-number);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(109, 251, 253, 0.18);
+  color: #6dfbfd;
+}
+
+.nova-round-pill.is-active .nova-round-pill-badge {
+  background: rgba(7, 11, 40, 0.12);
+  color: #070b28;
+}
+
+/* Comfortable Mobile Match Cards */
+.nova-match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nova-match-card {
+  border-radius: 17px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(
+    155deg,
+    rgba(217, 217, 217, 0.15) 0%,
+    rgba(13, 21, 74, 0.62) 100%
+  );
+  padding: 12px;
+}
+
+.nova-match-card.is-ready {
+  border-color: rgba(109, 251, 253, 0.45);
+  box-shadow: 0 0 22px rgba(109, 251, 253, 0.12);
+}
+
+.nova-match-card.is-done {
+  border-color: rgba(74, 222, 128, 0.34);
+}
+
+.nova-match-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.nova-match-num {
+  font-family: var(--font-number);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #cad2f9;
+  letter-spacing: 0.06em;
+}
+
+.nova-match-status {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #cad2f9;
+}
+
+.nova-match-status--ready {
+  background: rgba(109, 251, 253, 0.18);
+  color: #6dfbfd;
+}
+
+.nova-match-status--done {
+  background: rgba(74, 222, 128, 0.16);
+  color: #86efac;
+}
+
+.nova-match-reset {
+  border: none;
+  background: transparent;
+  color: #cad2f9;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.nova-match-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nova-slot-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nova-slot-btn {
+  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+  padding: 8px 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(6, 10, 42, 0.62);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 120ms ease;
+}
+
+.nova-slot-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.nova-slot-btn:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.nova-slot-btn.is-winner {
+  border-color: #6dfbfd;
+  background: linear-gradient(90deg, rgba(109, 251, 253, 0.22) 0%, rgba(52, 116, 247, 0.22) 100%);
+  box-shadow: inset 0 0 0 1px rgba(109, 251, 253, 0.35);
+}
+
+.nova-slot-btn.is-loser {
+  opacity: 0.48;
+}
+
+.nova-slot-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.nova-slot-seed {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #cad2f9;
+  font-family: var(--font-number);
+  font-size: 0.68rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nova-slot-btn.is-winner .nova-slot-seed {
+  background: #6dfbfd;
+  color: #06102d;
+}
+
+.nova-slot-name {
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nova-slot-name.is-tbd {
+  color: rgba(202, 210, 249, 0.48);
+  font-weight: 500;
+  font-style: italic;
+}
+
+.nova-slot-win-tag {
+  flex-shrink: 0;
+  font-family: var(--font-heading);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: #6dfbfd;
+}
+
+/* Compact Score Stepper */
+.nova-score-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(6, 10, 42, 0.66);
+  flex-shrink: 0;
+}
+
+.nova-score-step button {
+  width: 28px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nova-score-val {
+  min-width: 22px;
+  text-align: center;
+  font-family: var(--font-number);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* =========================================================
+   VISUAL BRACKET TREE VIEW (HORIZONTAL SWIPEABLE)
+   ========================================================= */
+.nova-tree-wrap {
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(6, 10, 42, 0.62);
+  overflow: hidden;
+}
+
+.nova-tree-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.nova-tree-hint {
+  color: #cad2f9;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+}
+
+.nova-tree-zoom {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.nova-tree-zoom button {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-family: var(--font-number);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.nova-tree-scroll {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 70vh;
+  padding: 16px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.nova-tree-board {
+  position: relative;
+  transform-origin: top left;
+}
+
+.nova-tree-round-label {
+  position: absolute;
+  top: 0;
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #cad2f9;
+  text-align: center;
+}
+
+.nova-tree-node {
+  position: absolute;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(15, 23, 82, 0.92);
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  transition: border-color 160ms ease;
+}
+
+.nova-tree-node.is-ready {
+  border-color: rgba(109, 251, 253, 0.65);
+}
+
+.nova-tree-node.is-done {
+  border-color: rgba(109, 251, 253, 0.35);
+}
+
+.nova-tree-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  color: #e4e8ff;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.nova-tree-row + .nova-tree-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.nova-tree-row.is-winner {
+  background: rgba(109, 251, 253, 0.18);
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.nova-tree-row-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nova-tree-row-score {
+  font-family: var(--font-number);
+  font-size: 0.76rem;
+  color: #6dfbfd;
+  flex-shrink: 0;
+}
+
+/* Bottom Sheet Modal for Tree Tap */
+.nova-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(3, 6, 26, 0.76);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+
+.nova-sheet {
+  width: 100%;
+  max-width: 440px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(165deg, #121b5c 0%, #090e32 100%);
+  padding: 18px 16px 20px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+}
+
+.nova-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 150;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #060a28;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 800;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .nova-tool-container {
+    max-width: 620px;
+    padding: 0 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .nova-tool-container--wide {
+    max-width: 900px;
+  }
+}

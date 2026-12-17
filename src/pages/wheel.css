@@ -1,0 +1,429 @@
+/* =========================================================
+   SPIN WHEEL PAGE — Mobile-First Nova Blaze Lucky Wheel
+   ========================================================= */
+.nova-wheel-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.nova-wheel-aura {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(88vw, 350px);
+  height: min(88vw, 350px);
+  transform: translate(-50%, -56%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(109, 251, 253, 0.22) 0%,
+    rgba(78, 75, 221, 0.2) 45%,
+    transparent 72%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.nova-wheel-svg-wrap {
+  position: relative;
+  z-index: 1;
+  width: min(88vw, 344px);
+  aspect-ratio: 1 / 1;
+  margin-bottom: 16px;
+}
+
+.nova-wheel-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 16px 34px rgba(2, 6, 30, 0.58));
+}
+
+.nova-wheel-pointer {
+  transform-origin: 250px 26px;
+  transition: transform 70ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nova-wheel-pointer.is-kicked {
+  transform: rotate(-16deg);
+}
+
+.nova-wheel-center-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  border: 2px solid rgba(109, 251, 253, 0.72);
+  background: radial-gradient(circle at 38% 30%, #1c34a6 0%, #070d32 82%);
+  box-shadow:
+    0 0 24px rgba(109, 251, 253, 0.34),
+    inset 0 1px 2px rgba(255, 255, 255, 0.4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 3;
+  transition: transform 160ms ease;
+}
+
+.nova-wheel-center-btn:active:not(:disabled) {
+  transform: translate(-50%, -50%) scale(0.93);
+}
+
+.nova-wheel-center-btn:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+
+.nova-wheel-hub-logo {
+  width: 34px;
+  height: auto;
+  display: block;
+}
+
+.nova-wheel-spin-cta {
+  width: min(86vw, 320px);
+  min-height: 50px;
+  font-size: 0.98rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Controls & Entries */
+.nova-wheel-add-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.nova-wheel-add-btn {
+  flex-shrink: 0;
+  padding: 0 18px;
+  min-height: 44px;
+  border: none;
+  border-radius: 13px;
+  background: #ffffff;
+  color: #060a28;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.nova-wheel-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  max-height: 210px;
+  overflow-y: auto;
+  padding: 2px 0;
+}
+
+.nova-wheel-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(6, 10, 42, 0.62);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.nova-wheel-chip-x {
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #cad2f9;
+  font-size: 0.78rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.nova-wheel-history {
+  margin-top: 16px;
+}
+
+.nova-wheel-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.nova-wheel-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.nova-wheel-history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(6, 10, 42, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.nova-wheel-history-rank {
+  font-family: var(--font-number);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #6dfbfd;
+  min-width: 26px;
+}
+
+.nova-wheel-history-name {
+  flex: 1;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.nova-wheel-history-prize {
+  color: #cad2f9;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+}
+
+/* =========================================================
+   NOVA BLAZE COSMIC WINNER CELEBRATION MODAL
+   ========================================================= */
+.nova-win-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(22, 36, 130, 0.82) 0%,
+    rgba(4, 7, 28, 0.92) 72%
+  );
+  animation: novaWinOverlayIn 280ms ease-out both;
+}
+
+@keyframes novaWinOverlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.nova-win-confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.nova-win-rays {
+  position: absolute;
+  width: min(135vw, 560px);
+  height: min(135vw, 560px);
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(109, 251, 253, 0.14) 0deg 10deg,
+    transparent 10deg 24deg,
+    rgba(198, 192, 251, 0.1) 24deg 32deg,
+    transparent 32deg 45deg
+  );
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 0%, transparent 66%);
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 0%, transparent 66%);
+  animation: novaWinRaysSpin 18s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes novaWinRaysSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.nova-win-ring {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  border: 2px solid rgba(109, 251, 253, 0.7);
+  animation: novaWinPulseRing 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes novaWinPulseRing {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.nova-win-card-frame {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 368px;
+  border-radius: 26px;
+  padding: 2px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(109, 251, 253, 0.85) 36%,
+    rgba(165, 180, 252, 0.7) 72%,
+    rgba(255, 255, 255, 0.85) 100%
+  );
+  box-shadow:
+    0 0 54px rgba(109, 251, 253, 0.32),
+    0 24px 60px rgba(2, 4, 20, 0.72);
+  animation: novaWinCardPop 520ms cubic-bezier(0.22, 1.32, 0.36, 1) both;
+}
+
+@keyframes novaWinCardPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.76) translateY(28px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.nova-win-card {
+  position: relative;
+  border-radius: 24px;
+  background: linear-gradient(165deg, #121c62 0%, #090e35 60%, #050821 100%);
+  padding: 28px 20px 22px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.nova-win-crest-wrap {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 14px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(109, 251, 253, 0.25) 0%, rgba(28, 48, 160, 0.45) 100%);
+  border: 1px solid rgba(109, 251, 253, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 28px rgba(109, 251, 253, 0.36);
+  animation: novaWinCrestBounce 650ms cubic-bezier(0.22, 1.36, 0.36, 1) 120ms both;
+}
+
+@keyframes novaWinCrestBounce {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-18deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.nova-win-crest-logo {
+  width: 34px;
+  height: auto;
+  display: block;
+}
+
+.nova-win-badge {
+  display: inline-block;
+  padding: 4px 13px;
+  border-radius: 999px;
+  background: rgba(109, 251, 253, 0.16);
+  border: 1px solid rgba(109, 251, 253, 0.45);
+  color: #6dfbfd;
+  font-family: var(--font-heading);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.nova-win-name {
+  margin: 0 0 6px;
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 8.2vw, 2.35rem);
+  line-height: 1.08;
+  word-break: break-word;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5ff 48%, #a7efff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: novaWinNamePop 560ms cubic-bezier(0.22, 1.24, 0.36, 1) 180ms both;
+}
+
+@keyframes novaWinNamePop {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.nova-win-prize {
+  margin: 0 0 20px;
+  color: #cad2f9;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.nova-win-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.nova-win-actions-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-win-rays,
+  .nova-win-ring,
+  .nova-win-card-frame,
+  .nova-win-crest-wrap,
+  .nova-win-name {
+    animation: none;
+  }
+}

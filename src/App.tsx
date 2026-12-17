@@ -9,11 +9,23 @@ import { RepNovaSection } from './components/RepNovaSection';
 import { SparkleField } from './components/SparkleField';
 import AboutPage from './pages/AboutPage';
 import ArenaPage from './pages/ArenaPage';
+import BracketPage from './pages/BracketPage';
+import ContestPage from './pages/ContestPage';
 import EventsPage from './pages/EventsPage';
 import LeaderboardPage from './pages/LeaderboardPage';
 import RulesPage from './pages/RulesPage';
+import WheelPage from './pages/WheelPage';
 
-type RoutePath = '/' | '/about' | '/arena' | '/events' | '/rules' | '/leaderboard';
+type RoutePath =
+  | '/'
+  | '/about'
+  | '/arena'
+  | '/bracket'
+  | '/wheel'
+  | '/contest'
+  | '/events'
+  | '/rules'
+  | '/leaderboard';
 
 function resolveRoute(): RoutePath {
   if (typeof window === 'undefined') return '/';
@@ -21,6 +33,9 @@ function resolveRoute(): RoutePath {
   const cleanHash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
   if (cleanPath === '/about' || cleanHash === 'about') return '/about';
   if (cleanPath === '/arena' || cleanHash === 'arena') return '/arena';
+  if (cleanPath === '/bracket' || cleanHash === 'bracket') return '/bracket';
+  if (cleanPath === '/wheel' || cleanPath === '/spin' || cleanHash === 'wheel' || cleanHash === 'spin') return '/wheel';
+  if (cleanPath === '/contest' || cleanHash === 'contest') return '/contest';
   if (cleanPath === '/events' || cleanHash === 'events') return '/events';
   if (cleanPath === '/rules' || cleanHash === 'rules') return '/rules';
   if (cleanPath === '/leaderboard' || cleanHash === 'leaderboard') return '/leaderboard';
@@ -102,6 +117,12 @@ export function App() {
       document.title = 'About Us · Nova Blaze';
     } else if (route === '/arena') {
       document.title = 'Arena · Nova Blaze';
+    } else if (route === '/bracket') {
+      document.title = 'Bracket · Nova Blaze';
+    } else if (route === '/wheel') {
+      document.title = 'Spin Wheel · Nova Blaze';
+    } else if (route === '/contest') {
+      document.title = 'Contest · Nova Blaze';
     } else if (route === '/events') {
       document.title = 'Events · Nova Blaze';
     } else if (route === '/rules') {
@@ -120,13 +141,19 @@ export function App() {
           ? '/about'
           : nextPath === '/arena'
             ? '/arena'
-            : nextPath === '/events'
-              ? '/events'
-              : nextPath === '/rules'
-                ? '/rules'
-                : nextPath === '/leaderboard'
-                  ? '/leaderboard'
-                  : '/';
+            : nextPath === '/bracket'
+              ? '/bracket'
+              : nextPath === '/wheel' || nextPath === '/spin'
+                ? '/wheel'
+                : nextPath === '/contest'
+                  ? '/contest'
+                  : nextPath === '/events'
+                    ? '/events'
+                    : nextPath === '/rules'
+                      ? '/rules'
+                      : nextPath === '/leaderboard'
+                        ? '/leaderboard'
+                        : '/';
       const targetUrl = hash ? `${normalized}${hash}` : normalized;
 
       // Same-page anchor jump on Home: smooth scroll directly without fading out
@@ -216,6 +243,18 @@ export function App() {
             ) : route === '/arena' ? (
               <main className="nova-main">
                 <ArenaPage onNavigate={navigate} />
+              </main>
+            ) : route === '/bracket' ? (
+              <main className="nova-main">
+                <BracketPage onNavigate={navigate} />
+              </main>
+            ) : route === '/wheel' ? (
+              <main className="nova-main">
+                <WheelPage onNavigate={navigate} />
+              </main>
+            ) : route === '/contest' ? (
+              <main className="nova-main">
+                <ContestPage onNavigate={navigate} />
               </main>
             ) : route === '/events' ? (
               <main className="nova-main">

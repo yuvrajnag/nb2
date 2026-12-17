@@ -27,7 +27,7 @@ export interface ArenaToolItem {
   features: string[];
   actionLabel: string;
   actionHref?: string;
-  internalRoute?: '/leaderboard' | '/rules';
+  internalRoute?: '/bracket' | '/wheel' | '/contest' | '/leaderboard' | '/rules';
 }
 
 export const ARENA_EVENTS: ArenaEventItem[] = [
@@ -521,8 +521,8 @@ export const ARENA_TOOLS: ArenaToolItem[] = [
       'Live round advancement & score tracking',
       'Instant bracket announcements for Plato GC & Discord',
     ],
-    actionLabel: 'Join Arena on Discord',
-    actionHref: 'https://discord.gg/novablaze',
+    actionLabel: 'Open Bracket',
+    internalRoute: '/bracket',
   },
   {
     id: 'wheel',
@@ -536,8 +536,8 @@ export const ARENA_TOOLS: ArenaToolItem[] = [
       'Fair randomized spin physics & instant winner log',
       'Auto-remove previous winners for multi-round drops',
     ],
-    actionLabel: 'Join Arena on Discord',
-    actionHref: 'https://discord.gg/novablaze',
+    actionLabel: 'Open Spin Wheel',
+    internalRoute: '/wheel',
   },
   {
     id: 'contest',
@@ -551,8 +551,8 @@ export const ARENA_TOOLS: ArenaToolItem[] = [
       'Verified community voting & Judge Pick highlights',
       'Built for themed birthday & seasonal PFP battles',
     ],
-    actionLabel: 'Join Arena on Discord',
-    actionHref: 'https://discord.gg/novablaze',
+    actionLabel: 'Open Contest',
+    internalRoute: '/contest',
   },
   {
     id: 'list',
