@@ -4,13 +4,9 @@
 
 .cw-backdrop {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   width: 100%;
-  height: 100lvh;
-  min-height: 100dvh;
+  height: 100%;
   z-index: 125;
   background: #000000;
   overflow: hidden;
@@ -28,19 +24,27 @@
   touch-action: auto;
 }
 
+/* Smooth fade-in from pure #000000 deep space at startup (zero blue flash / zero snap) */
 .cw-stage {
   position: absolute;
   inset: 0;
   z-index: 1;
   overflow: hidden;
   background: #000000;
-  will-change: transform;
+  opacity: 0;
+  transition: opacity 0.85s ease-out;
+  will-change: transform, opacity;
+}
+
+.cw-stage.is-entered {
+  opacity: 1;
 }
 
 .cw-stage.is-hidden {
-  opacity: 0;
+  opacity: 0 !important;
   visibility: hidden;
   pointer-events: none;
+  transition: none;
 }
 
 .cw-canvas {
@@ -61,7 +65,7 @@
   pointer-events: none;
 }
 
-/* Unified cockpit + HUD + physical cockpit lever rig */
+/* Unified cockpit + HUD rig */
 .cw-cockpit-rig {
   position: absolute;
   inset: 0;
@@ -138,7 +142,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 61%;
+  top: 63%;
   text-align: center;
   pointer-events: none;
   padding: 0 16px;
@@ -178,226 +182,11 @@
 }
 
 /* =========================================================
-   PHYSICAL COCKPIT THROTTLE LEVER (Bolted onto Center Console)
-   Present from start in standby; arms & glows cyan on Step 4
-   ========================================================= */
-.cw-lever-mount {
-  position: absolute;
-  z-index: 5;
-  transform: translate(-50%, -100%);
-  pointer-events: none;
-  touch-action: none;
-}
-
-.cw-lever-mount.is-armed {
-  pointer-events: auto;
-}
-
-.cw-lever-housing {
-  position: relative;
-  width: 68px;
-  height: 112px;
-  border-radius: 10px 10px 6px 6px;
-  background: linear-gradient(180deg, #1b213d 0%, #10142a 55%, #090c1c 100%);
-  border: 1.5px solid rgba(92, 118, 178, 0.42);
-  box-shadow:
-    inset 0 2px 4px rgba(170, 205, 255, 0.16),
-    inset 0 -8px 14px rgba(0, 0, 0, 0.85),
-    0 8px 22px rgba(0, 0, 0, 0.72);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 7px 6px 8px;
-  cursor: default;
-  transition: border-color 0.4s ease, box-shadow 0.4s ease;
-}
-
-.cw-lever-mount.is-armed .cw-lever-housing {
-  cursor: grab;
-  border-color: rgba(109, 251, 253, 0.72);
-  box-shadow:
-    inset 0 2px 6px rgba(109, 251, 253, 0.24),
-    inset 0 -8px 14px rgba(0, 0, 0, 0.85),
-    0 0 22px rgba(79, 216, 255, 0.34),
-    0 8px 22px rgba(0, 0, 0, 0.75);
-}
-
-.cw-lever-mount.is-dragging .cw-lever-housing {
-  cursor: grabbing;
-}
-
-.cw-lever-led-row {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 4px 5px;
-}
-
-.cw-lever-led {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #ff2a4d;
-  box-shadow: 0 0 6px rgba(255, 42, 77, 0.7);
-  transition: background-color 0.35s ease, box-shadow 0.35s ease;
-}
-
-.cw-lever-mount.is-armed .cw-lever-led {
-  background: #6dfbfd;
-  box-shadow: 0 0 10px #6dfbfd;
-}
-
-.cw-lever-tag {
-  font-family: 'Orbitron', 'Chakra Petch', sans-serif;
-  font-size: 7px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: rgba(180, 206, 245, 0.58);
-  text-transform: uppercase;
-}
-
-.cw-lever-mount.is-armed .cw-lever-tag {
-  color: #6dfbfd;
-}
-
-.cw-lever-slot {
-  position: relative;
-  width: 16px;
-  flex: 1;
-  border-radius: 8px;
-  background: linear-gradient(180deg, #04060f 0%, #090e22 100%);
-  border: 1px solid rgba(110, 145, 215, 0.25);
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.95);
-  overflow: hidden;
-}
-
-/* Rising cyan thrust fill inside the throttle track */
-.cw-lever-thrust-fill {
-  position: absolute;
-  left: 2px;
-  right: 2px;
-  bottom: 2px;
-  height: calc(100% - 4px);
-  border-radius: 6px;
-  background: linear-gradient(0deg, #1b5cff 0%, #6dfbfd 100%);
-  box-shadow: 0 0 12px rgba(109, 251, 253, 0.85);
-  transform-origin: bottom center;
-  transform: scaleY(0);
-}
-
-/* Side gauge ticks along housing */
-.cw-lever-ticks {
-  position: absolute;
-  top: 23px;
-  bottom: 12px;
-  width: 6px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  pointer-events: none;
-}
-
-.cw-lever-ticks--l { left: 9px; }
-.cw-lever-ticks--r { right: 9px; }
-
-.cw-lever-ticks span {
-  display: block;
-  width: 100%;
-  height: 1.5px;
-  background: rgba(130, 165, 225, 0.3);
-  transition: background-color 0.25s ease;
-}
-
-.cw-lever-mount.is-armed .cw-lever-ticks span {
-  background: rgba(109, 251, 253, 0.52);
-}
-
-/* T-Bar metallic cockpit throttle handle */
-.cw-lever-handle {
-  position: absolute;
-  left: 50%;
-  bottom: 10px;
-  width: 62px;
-  height: 24px;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #3c4875 0%, #202748 48%, #131832 100%);
-  border: 1.5px solid rgba(155, 185, 240, 0.45);
-  box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.35),
-    0 5px 12px rgba(0, 0, 0, 0.85);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  will-change: transform;
-  pointer-events: none;
-}
-
-.cw-lever-mount.is-armed .cw-lever-handle {
-  border-color: rgba(109, 251, 253, 0.9);
-  box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.45),
-    0 0 14px rgba(109, 251, 253, 0.48),
-    0 5px 12px rgba(0, 0, 0, 0.85);
-}
-
-.cw-lever-grip {
-  width: 34px;
-  height: 2px;
-  border-radius: 2px;
-  background: rgba(180, 205, 248, 0.35);
-}
-
-.cw-lever-bar {
-  width: 38px;
-  height: 3px;
-  border-radius: 2px;
-  background: rgba(255, 65, 95, 0.65);
-  transition: background-color 0.35s ease, box-shadow 0.35s ease;
-}
-
-.cw-lever-mount.is-armed .cw-lever-bar {
-  background: #6dfbfd;
-  box-shadow: 0 0 10px #6dfbfd;
-}
-
-/* Animated upward chevron hint on armed lever */
-.cw-lever-chevron {
-  position: absolute;
-  top: -16px;
-  left: 50%;
-  width: 10px;
-  height: 10px;
-  border-left: 2px solid #6dfbfd;
-  border-top: 2px solid #6dfbfd;
-  transform: translateX(-50%) rotate(45deg);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.cw-lever-mount.is-armed:not(.is-dragging) .cw-lever-chevron {
-  animation: cwLeverUp 1.3s ease-in-out infinite;
-}
-
-@keyframes cwLeverUp {
-  0%, 100% {
-    opacity: 0.25;
-    transform: translate(-50%, 3px) rotate(45deg);
-  }
-  50% {
-    opacity: 1;
-    transform: translate(-50%, -4px) rotate(45deg);
-  }
-}
-
-/* =========================================================
-   STAGED SCI-FI HUD CALLOUTS (Clean Scanline Reveal, Zero Jitter)
-   Step 1: Planet Callout Line (0ms)
-   Step 2: NOVA BLAZE (460ms)
-   Step 3: NEW PLANET DISCOVERED (920ms)
-   Step 4: Lever Callout Line + PUSH LEVER TO ENTER (1420ms)
+   STAGED SCI-FI HUD CALLOUT (Clean Scan Reveal)
+   1. Callout line (0ms)
+   2. NOVA BLAZE (460ms)
+   3. NEW PLANET DISCOVERED (920ms)
+   4. Enter Button (1360ms)
    ========================================================= */
 .cw-hud-overlay {
   position: absolute;
@@ -432,7 +221,7 @@
 .cw-line-main {
   fill: none;
   stroke: #6dfbfd;
-  stroke-width: 2;
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 1;
@@ -442,7 +231,7 @@
 
 .cw-line-sub {
   fill: none;
-  stroke: rgba(109, 251, 253, 0.48);
+  stroke: rgba(109, 251, 253, 0.45);
   stroke-width: 1;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
@@ -453,7 +242,6 @@
   opacity: 0;
 }
 
-/* Planet Callout Active (Step 1: 0ms) */
 .cw-hud-overlay.on .cw-planet-dot {
   opacity: 1;
 }
@@ -478,27 +266,6 @@
   transition: opacity 0.3s ease 0.42s;
 }
 
-/* Lever Callout Active (Step 4: 1420ms) */
-.cw-hud-overlay.is-lever-ready .cw-lever-dot {
-  opacity: 1;
-  transition: opacity 0.25s ease 0.05s;
-}
-
-.cw-hud-overlay.is-lever-ready .cw-lever-dot-ring {
-  opacity: 1;
-  animation: cwDotPulse 1.6s ease-out infinite;
-}
-
-.cw-hud-overlay.is-lever-ready .cw-lever-line {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
-}
-
-.cw-hud-overlay.is-lever-ready .cw-lever-ticks {
-  opacity: 0.92;
-  transition: opacity 0.3s ease 0.44s;
-}
-
 @keyframes cwDotPulse {
   0% { transform: scale(0.8); opacity: 0.9; }
   100% { transform: scale(2.05); opacity: 0; }
@@ -511,17 +278,17 @@
   white-space: nowrap;
 }
 
-/* Step 2: NOVA BLAZE (460ms clean scan reveal) */
+/* Step 2: NOVA BLAZE (460ms) */
 .cw-planet-name {
   font-family: 'Orbitron', 'Chakra Petch', sans-serif;
-  font-size: clamp(20px, 5.6vw, 31px);
+  font-size: clamp(17px, 4.7vw, 26px);
   font-weight: 900;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #ffffff;
   line-height: 1.08;
   text-shadow:
-    0 0 16px rgba(109, 251, 253, 0.72),
+    0 0 14px rgba(109, 251, 253, 0.72),
     0 2px 6px #000000;
   opacity: 0;
   clip-path: inset(0 100% 0 0);
@@ -534,20 +301,20 @@
   transform: translateX(0);
   transition:
     opacity 0.42s ease 0.46s,
-    clip-path 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.46s,
-    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.46s;
+    clip-path 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.46s,
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.46s;
 }
 
-/* Step 3: NEW PLANET DISCOVERED (920ms clean scan reveal AFTER Nova Blaze) */
+/* Step 3: NEW PLANET DISCOVERED — sleek smaller size (920ms) */
 .cw-planet-kicker {
   font-family: 'Chakra Petch', var(--font-sans), sans-serif;
-  font-size: clamp(9.5px, 2.7vw, 12.5px);
+  font-size: clamp(7.5px, 2.05vw, 10px);
   font-weight: 600;
-  letter-spacing: 0.28em;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
   color: #6dfbfd;
   text-shadow: 0 0 10px rgba(79, 216, 255, 0.8), 0 1px 4px #000000;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
   opacity: 0;
   clip-path: inset(0 100% 0 0);
   transform: translateX(-6px);
@@ -558,56 +325,80 @@
   clip-path: inset(0 0 0 0);
   transform: translateX(0);
   transition:
-    opacity 0.38s ease 0.94s,
-    clip-path 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.94s,
-    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.94s;
+    opacity 0.38s ease 0.92s,
+    clip-path 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.92s,
+    transform 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.92s;
 }
 
-/* Step 4: Lever Callout Label (PUSH TO ENTER) */
-.cw-lever-callout-text {
+/* Step 4: Clean Enter Button (1360ms) */
+.cw-enter-wrap {
   position: absolute;
-  text-align: right;
-  transform: translateY(-100%);
-  white-space: nowrap;
+  left: 50%;
+  transform: translate(-50%, 10px);
+  z-index: 7;
   opacity: 0;
-  clip-path: inset(0 100% 0 0);
+  pointer-events: none;
+  transition: opacity 0.48s ease 1.36s, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) 1.36s;
 }
 
-.cw-hud-overlay.is-lever-ready .cw-lever-callout-text {
+.cw-enter-wrap.on {
   opacity: 1;
-  clip-path: inset(0 0 0 0);
-  transition:
-    opacity 0.36s ease 0.38s,
-    clip-path 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.38s;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
 }
 
-.cw-lever-callout-title {
-  font-family: 'Orbitron', 'Chakra Petch', sans-serif;
-  font-size: clamp(11px, 3vw, 13.5px);
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+.cw-enter-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(109, 251, 253, 0.65);
+  background: rgba(4, 12, 34, 0.78);
   color: #ffffff;
-  text-shadow: 0 0 12px rgba(109, 251, 253, 0.85), 0 1px 4px #000000;
-}
-
-.cw-lever-callout-sub {
-  font-family: 'Chakra Petch', var(--font-sans), sans-serif;
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.24em;
+  font-family: 'Orbitron', 'Chakra Petch', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #6dfbfd;
-  margin-bottom: 2px;
-  text-shadow: 0 1px 4px #000000;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    0 0 22px rgba(79, 216, 255, 0.28),
+    inset 0 0 16px rgba(109, 251, 253, 0.14);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.18s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Floating warp telemetry status caption (NO black letterbox strips!) */
+.cw-enter-btn:hover {
+  background: rgba(10, 26, 68, 0.9);
+  box-shadow:
+    0 0 30px rgba(109, 251, 253, 0.45),
+    inset 0 0 18px rgba(109, 251, 253, 0.22);
+}
+
+.cw-enter-btn:active {
+  transform: scale(0.96);
+}
+
+.cw-enter-arrow {
+  display: inline-block;
+  color: #6dfbfd;
+  animation: cwArrowNudge 1.2s ease-in-out infinite;
+}
+
+@keyframes cwArrowNudge {
+  0%, 100% { transform: translateX(0); opacity: 0.6; }
+  50% { transform: translateX(4px); opacity: 1; }
+}
+
+/* Floating warp telemetry status caption (no black letterbox strips) */
 .cw-cap {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) + 14px));
+  bottom: max(20px, calc(env(safe-area-inset-bottom, 0px) + 12px));
   z-index: 6;
   display: flex;
   align-items: center;
@@ -654,7 +445,7 @@
 @media (prefers-reduced-motion: reduce) {
   .cw-hero i,
   .cw-dot-ring,
-  .cw-lever-chevron {
+  .cw-enter-arrow {
     animation: none;
   }
 }

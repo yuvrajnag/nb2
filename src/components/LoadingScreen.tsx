@@ -5,12 +5,13 @@ interface LoadingScreenProps {
   onComplete: () => void;
 }
 
-/* 4-stage choreographed bar schedule (single sci-fi buzzword per 25% bar) */
+/* 4-stage choreographed bar schedule after initial 380ms smooth galaxy + dock entrance */
+const START_LEAD_MS = 380;
 const BAR_STAGES = [
-  { start: 0, fillEnd: 880, holdEnd: 1180, from: 0, to: 25, label: 'IGNITION' },
-  { start: 1180, fillEnd: 2060, holdEnd: 2360, from: 25, to: 50, label: 'CALIBRATING' },
-  { start: 2360, fillEnd: 3280, holdEnd: 3600, from: 50, to: 75, label: 'SYNCING' },
-  { start: 3600, fillEnd: 4520, holdEnd: 4860, from: 75, to: 100, label: 'LOCKED' },
+  { start: START_LEAD_MS, fillEnd: START_LEAD_MS + 880, holdEnd: START_LEAD_MS + 1180, from: 0, to: 25, label: 'IGNITION' },
+  { start: START_LEAD_MS + 1180, fillEnd: START_LEAD_MS + 2060, holdEnd: START_LEAD_MS + 2360, from: 25, to: 50, label: 'CALIBRATING' },
+  { start: START_LEAD_MS + 2360, fillEnd: START_LEAD_MS + 3280, holdEnd: START_LEAD_MS + 3600, from: 50, to: 75, label: 'SYNCING' },
+  { start: START_LEAD_MS + 3600, fillEnd: START_LEAD_MS + 4520, holdEnd: START_LEAD_MS + 4860, from: 75, to: 100, label: 'LOCKED' },
 ] as const;
 
 const TOTAL_LOAD_MS = BAR_STAGES[BAR_STAGES.length - 1].holdEnd;
@@ -41,6 +42,9 @@ function easeOutCubic(t: number): number {
 }
 
 function sampleChoreographedProgress(elapsed: number): { pct: number; stageIdx: number } {
+  if (elapsed < START_LEAD_MS) {
+    return { pct: 0, stageIdx: 0 };
+  }
   for (let i = 0; i < BAR_STAGES.length; i++) {
     const stage = BAR_STAGES[i];
     if (elapsed < stage.fillEnd) {
@@ -57,6 +61,8 @@ function sampleChoreographedProgress(elapsed: number): { pct: number; stageIdx: 
 export function LoadingScreen({ onComplete }: LoadingScreenProps) {
   const [progress, setProgress] = useState(0);
   const [stageIdx, setStageIdx] = useState(0);
+  const [dockReady, setDockReady] = useState(false);
+  const [runnerVisible, setRunnerVisible] = useState(false);
   const [phase, setPhase] = useState<'loading' | 'exiting'>('loading');
   const videoRef = useRef<HTMLVideoElement>(null);
   const onCompleteRef = useRef(onComplete);
@@ -66,9 +72,18 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
 
   useEffect(() => {
     const vid = videoRef.current;
+    let fallbackRunnerTimer: number | undefined;
+
+    const revealRunner = () => setRunnerVisible(true);
+
     if (vid) {
+      vid.addEventListener('playing', revealRunner, { once: true });
+      vid.addEventListener('canplay', revealRunner, { once: true });
       void vid.play().catch(() => {});
     }
+    // Smooth dock entrance right after galaxy starts fading in from pure black
+    const dockTimer = window.setTimeout(() => setDockReady(true), 120);
+    fallbackRunnerTimer = window.setTimeout(revealRunner, 420);
 
     warmCoreAssets();
 
@@ -101,6 +116,12 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
 
     return () => {
       cancelled = true;
+      window.clearTimeout(dockTimer);
+      window.clearTimeout(fallbackRunnerTimer);
+      if (vid) {
+        vid.removeEventListener('playing', revealRunner);
+        vid.removeEventListener('canplay', revealRunner);
+      }
       if (rafId) window.cancelAnimationFrame(rafId);
       if (exitTimer !== undefined) window.clearTimeout(exitTimer);
     };
@@ -112,15 +133,18 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
 
   return (
     <div
-      className={`nova-loader${phase === 'exiting' ? ' is-exiting' : ''}`}
+      className={`nova-loader${dockReady ? ' is-ready' : ''}${phase === 'exiting' ? ' is-exiting' : ''}`}
       role="status"
       aria-live="polite"
       aria-label={`${activeBuzzword} ${displayPct}%`}
     >
       <div className="nova-loader-dock">
-        {/* Walking ZENO strides across the 4 sharp bars and walks straight off-screen at 100% */}
+        {/* Walking ZENO fades in cleanly once playing and strides right off-screen at 100% */}
         <div className="nova-loader-runner-track" aria-hidden="true">
-          <div className="nova-loader-runner-pos" style={{ left: `${runnerLeft}%` }}>
+          <div
+            className={`nova-loader-runner-pos${runnerVisible ? ' is-visible' : ''}`}
+            style={{ left: `${runnerLeft}%` }}
+          >
             <AlphaVideo
               ref={videoRef}
               className="nova-loader-runner-video"
@@ -136,7 +160,7 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
           </div>
         </div>
 
-        {/* 4 sharp sci-fi segmented bars (each 25% of total progress, pure white fill) */}
+        {/* 4 sharp borderless white-fill segmented bars */}
         <div className="nova-loader-bars" aria-hidden="true">
           {segments.map((idx) => {
             const segFill = Math.max(0, Math.min(1, (progress - idx * 25) / 25));
@@ -156,7 +180,7 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
           })}
         </div>
 
-        {/* Left: single sci-fi buzzword with clean scan reveal | Right: Orbitron percentage */}
+        {/* Left: single sci-fi buzzword | Right: Orbitron percentage */}
         <div className="nova-loader-meta">
           <span className="nova-loader-label">
             <i className="nova-loader-pulse" aria-hidden="true" />

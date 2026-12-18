@@ -145,10 +145,10 @@ body {
   background-size: 100% var(--nova-bg-h, 100%);
 }
 
-/* Keep top deep-space backdrop steady during preloader so no compressed light-blue gradient flashes */
+/* Keep pure black deep-space backdrop during loading/cockpit so zero blue flash occurs before galaxy */
 .nova-page.nova-is-loading {
-  background-color: #050a2a;
-  background-image: linear-gradient(180deg, #050a2a 0%, #070d38 56%, #091247 100%);
+  background-color: #000000;
+  background-image: none;
   background-size: 100% 100%;
 }
 
@@ -230,6 +230,14 @@ body {
   width: min(88vw, 440px);
   display: flex;
   flex-direction: column;
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nova-loader.is-ready .nova-loader-dock {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 .nova-loader-runner-track {
@@ -246,6 +254,12 @@ body {
   width: 82px;
   height: 82px;
   transform: translate3d(-50%, 0, 0);
+  opacity: 0;
+  transition: opacity 0.48s ease-out;
+}
+
+.nova-loader-runner-pos.is-visible {
+  opacity: 1;
 }
 
 /* At 100%, ZENO keeps walking cleanly right off the edge of the screen instead of fading */
@@ -282,16 +296,13 @@ body {
   height: 10px;
   border-radius: 0;
   overflow: hidden;
-  border: 1px solid rgba(111, 232, 255, 0.34);
-  background: rgba(6, 14, 42, 0.56);
-  transition:
-    box-shadow 0.22s ease,
-    border-color 0.22s ease;
+  border: none;
+  background: rgba(255, 255, 255, 0.14);
+  transition: box-shadow 0.24s ease;
 }
 
 .nova-loader-seg.is-full {
-  border-color: rgba(109, 251, 253, 0.9);
-  box-shadow: 0 0 14px rgba(109, 251, 253, 0.42);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.28);
 }
 
 .nova-loader-seg-fill {
