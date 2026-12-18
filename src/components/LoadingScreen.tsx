@@ -18,6 +18,7 @@ const TOTAL_LOAD_MS = BAR_STAGES[BAR_STAGES.length - 1].holdEnd;
 const EXIT_DURATION_MS = 1050;
 
 const PRELOAD_IMAGES = [
+  '/cockpit.webp',
   '/avatar-mascot.webp',
   '/zeno-rose.webp',
   '/zeno-walk-poster.webp',

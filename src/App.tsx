@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { CockpitWarp } from './components/CockpitWarp';
 import { ExploreSection } from './components/ExploreSection';
 import { FaqSection } from './components/FaqSection';
 import { FooterSection } from './components/FooterSection';
@@ -50,7 +51,10 @@ function resolveRoute(): RoutePath {
 
 export function App() {
   const [route, setRoute] = useState<RoutePath>(() => resolveRoute());
-  const [showLoader, setShowLoader] = useState<boolean>(() => resolveRoute() === '/');
+  const [introPhase, setIntroPhase] = useState<'loading' | 'cockpit' | 'ready'>(() =>
+    resolveRoute() === '/' ? 'loading' : 'ready',
+  );
+  const [homeRevealed, setHomeRevealed] = useState<boolean>(() => resolveRoute() !== '/');
   const [transitioning, setTransitioning] = useState(false);
   const visitedHomeOnce = useRef(route === '/');
   const [skipHomeIntro, setSkipHomeIntro] = useState(false);
@@ -61,7 +65,7 @@ export function App() {
   // on route mount and viewport width resize only, so opening/closing FAQ accordions
   // never shifts the background gradient, starfield, or sparkle positions.
   useEffect(() => {
-    if (showLoader) return;
+    if (!homeRevealed) return;
     const page = pageRef.current;
     if (!page) return;
 
@@ -95,7 +99,7 @@ export function App() {
       window.clearTimeout(timer);
       window.removeEventListener('resize', onResize);
     };
-  }, [route, showLoader]);
+  }, [route, homeRevealed]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -230,13 +234,22 @@ export function App() {
   return (
     <div
       ref={pageRef}
-      className={`nova-page${showLoader ? ' nova-is-loading' : ''}${
+      className={`nova-page${!homeRevealed ? ' nova-is-loading' : ''}${
         route === '/' && skipHomeIntro ? ' nova-skip-intro' : ''
       }${route !== '/' ? ' nova-route--subpage' : ''}`}
     >
-      {showLoader ? (
-        <LoadingScreen onComplete={() => setShowLoader(false)} />
-      ) : (
+      {introPhase === 'loading' && (
+        <LoadingScreen onComplete={() => setIntroPhase('cockpit')} />
+      )}
+
+      {introPhase === 'cockpit' && (
+        <CockpitWarp
+          onRevealHome={() => setHomeRevealed(true)}
+          onComplete={() => setIntroPhase('ready')}
+        />
+      )}
+
+      {homeRevealed && (
         <>
           <div className="nova-scroll-sentinel" aria-hidden="true" />
           {route === '/' && <SparkleField />}
