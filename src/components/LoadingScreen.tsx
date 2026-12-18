@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useScrambleText } from '../utils/scrambleText';
 import { AlphaVideo, needsStackedAlphaVideo } from './AlphaVideo';
 
 interface LoadingScreenProps {
@@ -8,14 +9,14 @@ interface LoadingScreenProps {
 /* Deliberate choreographed 4-bar schedule (ms):
    each 25% bar fills smoothly, then holds briefly before the next bar starts. */
 const BAR_STAGES = [
-  { start: 0, fillEnd: 880, holdEnd: 1180, from: 0, to: 25 },
-  { start: 1180, fillEnd: 2060, holdEnd: 2360, from: 25, to: 50 },
-  { start: 2360, fillEnd: 3280, holdEnd: 3600, from: 50, to: 75 },
-  { start: 3600, fillEnd: 4520, holdEnd: 4860, from: 75, to: 100 },
+  { start: 0, fillEnd: 880, holdEnd: 1180, from: 0, to: 25, label: 'INITIALIZING WARP CORE' },
+  { start: 1180, fillEnd: 2060, holdEnd: 2360, from: 25, to: 50, label: 'CALIBRATING STAR MAP' },
+  { start: 2360, fillEnd: 3280, holdEnd: 3600, from: 50, to: 75, label: 'SYNCING ZENO SYSTEMS' },
+  { start: 3600, fillEnd: 4520, holdEnd: 4860, from: 75, to: 100, label: 'LOCKING NOVA BLAZE' },
 ] as const;
 
 const TOTAL_LOAD_MS = BAR_STAGES[BAR_STAGES.length - 1].holdEnd;
-const EXIT_DURATION_MS = 1050;
+const EXIT_DURATION_MS = 1020;
 
 const PRELOAD_IMAGES = [
   '/cockpit.webp',
@@ -41,25 +42,34 @@ function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);
 }
 
-function sampleChoreographedProgress(elapsed: number): number {
-  for (const stage of BAR_STAGES) {
+function sampleChoreographedProgress(elapsed: number): { pct: number; stageIdx: number } {
+  for (let i = 0; i < BAR_STAGES.length; i++) {
+    const stage = BAR_STAGES[i];
     if (elapsed < stage.fillEnd) {
       const t = Math.max(0, Math.min(1, (elapsed - stage.start) / (stage.fillEnd - stage.start)));
-      return stage.from + (stage.to - stage.from) * easeOutCubic(t);
+      return { pct: stage.from + (stage.to - stage.from) * easeOutCubic(t), stageIdx: i };
     }
     if (elapsed < stage.holdEnd) {
-      return stage.to;
+      return { pct: stage.to, stageIdx: i };
     }
   }
-  return 100;
+  return { pct: 100, stageIdx: BAR_STAGES.length - 1 };
 }
 
 export function LoadingScreen({ onComplete }: LoadingScreenProps) {
   const [progress, setProgress] = useState(0);
+  const [stageIdx, setStageIdx] = useState(0);
   const [phase, setPhase] = useState<'loading' | 'exiting'>('loading');
   const videoRef = useRef<HTMLVideoElement>(null);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
+
+  const activeBuzzword = BAR_STAGES[stageIdx].label;
+  const decodedBuzzword = useScrambleText(activeBuzzword, true, {
+    delayMs: 0,
+    stepMs: 22,
+    cyclesPerChar: 2,
+  });
 
   useEffect(() => {
     const vid = videoRef.current;
@@ -77,11 +87,13 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
     const tick = (now: number) => {
       if (cancelled) return;
       const elapsed = now - startTime;
-      const pct = sampleChoreographedProgress(elapsed);
-      setProgress(pct);
+      const sample = sampleChoreographedProgress(elapsed);
+      setProgress(sample.pct);
+      setStageIdx((prev) => (prev === sample.stageIdx ? prev : sample.stageIdx));
 
       if (elapsed >= TOTAL_LOAD_MS) {
         setProgress(100);
+        setStageIdx(BAR_STAGES.length - 1);
         setPhase('exiting');
         exitTimer = window.setTimeout(() => {
           if (!cancelled) onCompleteRef.current();
@@ -110,15 +122,12 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
       className={`nova-loader${phase === 'exiting' ? ' is-exiting' : ''}`}
       role="status"
       aria-live="polite"
-      aria-label={`Loading Nova Blaze ${displayPct}%`}
+      aria-label={`${activeBuzzword} ${displayPct}%`}
     >
       <div className="nova-loader-dock">
         {/* Walking ZENO strides across the 4 sharp bars and walks straight off-screen at 100% */}
         <div className="nova-loader-runner-track" aria-hidden="true">
-          <div
-            className="nova-loader-runner-pos"
-            style={{ left: `${runnerLeft}%` }}
-          >
+          <div className="nova-loader-runner-pos" style={{ left: `${runnerLeft}%` }}>
             <AlphaVideo
               ref={videoRef}
               className="nova-loader-runner-video"
@@ -134,7 +143,7 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
           </div>
         </div>
 
-        {/* 4 sharp segmented bars (each 25% of total progress, pure white fill) */}
+        {/* 4 sharp sci-fi segmented bars (each 25% of total progress, pure white fill) */}
         <div className="nova-loader-bars" aria-hidden="true">
           {segments.map((idx) => {
             const segFill = Math.max(0, Math.min(1, (progress - idx * 25) / 25));
@@ -154,16 +163,11 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
           })}
         </div>
 
-        {/* Left: animated loading.... text | Right: Orbitron percentage */}
+        {/* Left: sci-fi decoded buzzword | Right: Orbitron percentage */}
         <div className="nova-loader-meta">
           <span className="nova-loader-label">
-            <span>LOADING</span>
-            <span className="nova-loader-dots" aria-hidden="true">
-              <span>.</span>
-              <span>.</span>
-              <span>.</span>
-              <span>.</span>
-            </span>
+            <i className="nova-loader-pulse" aria-hidden="true" />
+            <span>{decodedBuzzword || activeBuzzword}</span>
           </span>
           <span className="nova-loader-pct">{String(displayPct).padStart(2, '0')}%</span>
         </div>

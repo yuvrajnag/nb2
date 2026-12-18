@@ -28,6 +28,12 @@ const FAQ_ITEMS: FaqItem[] = [
     answer:
       'We host a giveaway (GA) once every week, along with our biggest themed tournament once per month packed with intense matches and major prize pools.',
   },
+  {
+    id: 'faq-leaderboard',
+    question: 'How does the leaderboard work?',
+    answer:
+      'Every message you send and every game or mini-game you play in the Nova Blaze Plato group chat earns XP tracked live by @Zeno. Stay active, win rounds, and climb the ranks — view your current rank and the top players anytime on the Leaderboard page.',
+  },
 ];
 
 export function FaqSection() {

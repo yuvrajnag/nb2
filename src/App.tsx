@@ -3,7 +3,7 @@ import { CockpitWarp } from './components/CockpitWarp';
 import { ExploreSection } from './components/ExploreSection';
 import { FaqSection } from './components/FaqSection';
 import { FooterSection } from './components/FooterSection';
-import { HeroSection } from './components/HeroSection';
+import { HeroSection, NovaMarquee } from './components/HeroSection';
 import { LoadingScreen } from './components/LoadingScreen';
 import { Navbar } from './components/Navbar';
 import { RepNovaSection } from './components/RepNovaSection';
@@ -242,8 +242,9 @@ export function App() {
         <LoadingScreen onComplete={() => setIntroPhase('cockpit')} />
       )}
 
-      {introPhase === 'cockpit' && (
+      {introPhase !== 'ready' && (
         <CockpitWarp
+          loadingActive={introPhase === 'loading'}
           onRevealHome={() => setHomeRevealed(true)}
           onComplete={() => setIntroPhase('ready')}
         />
@@ -262,6 +263,7 @@ export function App() {
                 <ExploreSection onNavigate={navigate} />
                 <RepNovaSection />
                 <FaqSection />
+                <NovaMarquee />
               </main>
             ) : route === '/about' ? (
               <main className="nova-main">

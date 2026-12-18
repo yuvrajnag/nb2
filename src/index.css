@@ -209,16 +209,16 @@ body {
 .nova-loader {
   position: fixed;
   inset: 0;
-  z-index: 120;
+  z-index: 140;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
   padding: 24px 20px max(44px, calc(env(safe-area-inset-bottom) + 30px));
-  background: linear-gradient(180deg, #050a2a 0%, #070d38 56%, #091247 100%);
+  background: transparent;
   overflow: hidden;
   user-select: none;
-  transition: opacity 0.28s ease-out 0.74s;
+  transition: opacity 0.28s ease-out 0.72s;
 }
 
 .nova-loader.is-exiting {
@@ -282,16 +282,16 @@ body {
   height: 10px;
   border-radius: 0;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(111, 232, 255, 0.34);
+  background: rgba(6, 14, 42, 0.56);
   transition:
     box-shadow 0.22s ease,
     border-color 0.22s ease;
 }
 
 .nova-loader-seg.is-full {
-  border-color: rgba(255, 255, 255, 0.85);
-  box-shadow: 0 0 12px rgba(255, 255, 255, 0.34);
+  border-color: rgba(109, 251, 253, 0.9);
+  box-shadow: 0 0 14px rgba(109, 251, 253, 0.42);
 }
 
 .nova-loader-seg-fill {
@@ -333,14 +333,31 @@ body {
 
 .nova-loader-label {
   display: inline-flex;
-  align-items: baseline;
-  gap: 2px;
-  color: #cad2f9;
-  font-family: var(--font-heading);
-  font-size: clamp(0.76rem, 3.2vw, 0.9rem);
-  font-weight: 400;
-  letter-spacing: 0.1em;
+  align-items: center;
+  gap: 8px;
+  color: #a9e9ff;
+  font-family: 'Chakra Petch', var(--font-sans), sans-serif;
+  font-size: clamp(0.72rem, 3vw, 0.88rem);
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
+  text-shadow: 0 0 12px rgba(79, 216, 255, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.nova-loader-pulse {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  background: #6dfbfd;
+  box-shadow: 0 0 10px #6dfbfd;
+  animation: novaLoaderPulseDot 0.9s steps(2) infinite;
+}
+
+@keyframes novaLoaderPulseDot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
 }
 
 .nova-loader-dots {
@@ -1005,6 +1022,11 @@ body {
     opacity: 1;
     transform: translateX(0);
   }
+}
+
+.nova-marquee--standalone {
+  padding: 20px 0 38px;
+  animation: none;
 }
 
 .nova-marquee-track {

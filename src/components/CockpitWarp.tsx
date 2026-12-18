@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useScrambleText } from '../utils/scrambleText';
 import './cockpit-warp.css';
 
 interface CockpitWarpProps {
-  /** Fired right at peak white flash so the real Homepage mounts cleanly behind it */
+  /** While true, shows the live deep-space galaxy behind LoadingScreen with cockpit zoomed out-of-frame */
+  loadingActive: boolean;
+  /** Fired right at peak whiteout so the real Homepage mounts cleanly at scrollY=0 behind it */
   onRevealHome: () => void;
-  /** Fired once the flash + shockwave ring finish dissolving into the Homepage */
+  /** Fired once the whiteout dissolves completely into the Homepage */
   onComplete: () => void;
 }
 
@@ -18,23 +22,23 @@ interface Star {
   d: number;
 }
 
-interface Twinkle {
-  x: number;
-  y: number;
-  r: number;
-  c: string;
-  f: number;
-  p: number;
-  b: number;
-}
-
 interface Spark {
   a: number;
   r: number;
   s: number;
 }
 
+interface CalloutGeo {
+  dotX: number;
+  dotY: number;
+  elbowX: number;
+  elbowY: number;
+  endX: number;
+  ctaTop: number;
+}
+
 const WARP_T = 5;
+const HOLD_DURATION_MS = 720;
 const STAR_COUNT = 520;
 const STAR_COLORS: readonly [number, number, number][] = [
   [255, 244, 232],
@@ -97,6 +101,10 @@ function clamp(v: number, a: number, b: number): number {
 function sm(a: number, b: number, v: number): number {
   const t = clamp((v - a) / (b - a), 0, 1);
   return t * t * (3 - 2 * t);
+}
+
+function easeOutExpo(t: number): number {
+  return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
 }
 
 function hs(x: number, y: number, z: number): number {
@@ -177,26 +185,51 @@ function poly(c: CanvasRenderingContext2D, pts: readonly [number, number][]) {
   c.closePath();
 }
 
-export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
-  const [entered, setEntered] = useState(false);
+function computeCalloutGeo(W: number, H: number): CalloutGeo {
+  const cx = W / 2;
+  const cy = H * 0.46;
+  const Rmax = Math.min(W, H) * 0.105;
+  const dotX = cx + Rmax * 0.12;
+  const dotY = cy - Rmax * 0.56;
+  const dx = clamp(W * 0.13, 38, 68);
+  const dy = clamp(H * 0.105, 74, 118);
+  const elbowX = Math.min(dotX + dx, W - 168);
+  const elbowY = Math.max(82, dotY - dy);
+  const endX = W - 18;
+  const rrf = Math.max(26, Rmax * 1.14 + 10);
+  const ctaTop = Math.min(H * 0.69, cy + rrf + 28);
+  return { dotX, dotY, elbowX, elbowY, endX, ctaTop };
+}
+
+export function CockpitWarp({ loadingActive, onRevealHome, onComplete }: CockpitWarpProps) {
   const [revealingHome, setRevealingHome] = useState(false);
+  const [planetLocked, setPlanetLocked] = useState(false);
+  const [holding, setHolding] = useState(false);
+  const [holdPct, setHoldPct] = useState(0);
+  const [geo, setGeo] = useState<CalloutGeo>(() =>
+    typeof window !== 'undefined'
+      ? computeCalloutGeo(window.innerWidth, window.innerHeight)
+      : computeCalloutGeo(390, 844),
+  );
 
   const backdropRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const cvRef = useRef<HTMLCanvasElement>(null);
   const hudRef = useRef<HTMLCanvasElement>(null);
-  const cockpitImgRef = useRef<HTMLImageElement>(null);
   const rigRef = useRef<HTMLDivElement>(null);
   const fxRef = useRef<HTMLDivElement>(null);
   const alertRef = useRef<HTMLDivElement>(null);
   const heatRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
-  const tagRef = useRef<HTMLDivElement>(null);
-  const ctaRef = useRef<HTMLDivElement>(null);
-  const goBtnRef = useRef<HTMLButtonElement>(null);
   const capRef = useRef<HTMLDivElement>(null);
   const flashRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLDivElement>(null);
+
+  const loadingRef = useRef(loadingActive);
+  const cockpitDropStartRef = useRef<number>(-1);
+  const holdingRef = useRef(false);
+  const holdStartRef = useRef(0);
+  const holdProgRef = useRef(0);
+  const enterFnRef = useRef<(() => void) | null>(null);
 
   const onRevealHomeRef = useRef(onRevealHome);
   const onCompleteRef = useRef(onComplete);
@@ -204,22 +237,42 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
   onCompleteRef.current = onComplete;
 
   useEffect(() => {
+    const prev = loadingRef.current;
+    loadingRef.current = loadingActive;
+    if (prev && !loadingActive) {
+      cockpitDropStartRef.current = performance.now();
+    }
+  }, [loadingActive]);
+
+  // Gibberish-to-letter sci-fi decode for planet callout + cockpit hold trigger
+  const decodedKicker = useScrambleText('NEW PLANET DISCOVERED', planetLocked, {
+    delayMs: 140,
+    stepMs: 20,
+    cyclesPerChar: 2,
+  });
+  const decodedName = useScrambleText('NOVA BLAZE', planetLocked, {
+    delayMs: 260,
+    stepMs: 26,
+    cyclesPerChar: 3,
+  });
+  const decodedHold = useScrambleText('HOLD TO ENGAGE WARP', planetLocked, {
+    delayMs: 360,
+    stepMs: 18,
+    cyclesPerChar: 2,
+  });
+
+  useEffect(() => {
     const backdrop = backdropRef.current;
     const cv = cvRef.current;
     const hud = hudRef.current;
     const stage = stageRef.current;
     const rig = rigRef.current;
-    const cockpitImg = cockpitImgRef.current;
     const fx = fxRef.current;
     const alertEl = alertRef.current;
     const heatEl = heatRef.current;
     const heroEl = heroRef.current;
-    const tagEl = tagRef.current;
-    const ctaEl = ctaRef.current;
-    const goBtn = goBtnRef.current;
     const capEl = capRef.current;
     const flashEl = flashRef.current;
-    const ringEl = ringRef.current;
 
     if (
       !backdrop ||
@@ -227,17 +280,12 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
       !hud ||
       !stage ||
       !rig ||
-      !cockpitImg ||
       !fx ||
       !alertEl ||
       !heatEl ||
       !heroEl ||
-      !tagEl ||
-      !ctaEl ||
-      !goBtn ||
       !capEl ||
-      !flashEl ||
-      !ringEl
+      !flashEl
     ) {
       return;
     }
@@ -246,9 +294,14 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
     const hx = hud.getContext('2d');
     if (!ctx || !hx) return;
 
-    // Always start cockpit intro cleanly from top of scroll
-    const prevOverscroll = document.documentElement.style.overscrollBehaviorY;
-    document.documentElement.style.overscrollBehaviorY = 'none';
+    // Lock document cleanly at scrollY=0 while CockpitWarp is active so URL bar never jumps
+    // and Homepage ALWAYS starts at exact top (scrollY = 0) after warp completion.
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevBodyBg = document.body.style.backgroundColor;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    document.body.style.backgroundColor = '#000000';
     window.scrollTo({ top: 0, behavior: 'auto' });
 
     const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -259,12 +312,12 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const stars: Star[] = [];
+    // Virtual scroll progress (0..1) driven smoothly by wheel / touch / keys — ZERO native page scroll!
+    let targetSf = 0;
     let ps = 0;
     let warp = false;
     let wt = 0;
     let done = false;
-    let hover = false;
-    let pR = 0;
     let pr = 0;
     let wk = 0;
     let spdF = 0;
@@ -274,24 +327,10 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
     let bst = 0;
     let capI = -1;
     let imp = 0;
-    let fl = 0;
     let i1 = 0;
     let i2 = 0;
     let i3 = 0;
     let sparks: Spark[] = [];
-
-    // Smooth cockpit image fade-in once image is decoded (zero sudden pop)
-    let imgReadyAt = cockpitImg.complete && cockpitImg.naturalWidth > 0 ? performance.now() : -1;
-    const onImgLoad = () => {
-      if (imgReadyAt < 0) imgReadyAt = performance.now();
-    };
-    cockpitImg.addEventListener('load', onImgLoad);
-    if (cockpitImg.complete && cockpitImg.naturalWidth > 0) {
-      imgReadyAt = performance.now();
-    }
-
-    // Trigger smooth stage entry fade from LoadingScreen's deep space color
-    const enterRaf = window.requestAnimationFrame(() => setEntered(true));
 
     const spawnStar = (s: Star, fresh: boolean) => {
       s.x = (Math.random() * 2 - 1) * 1.5;
@@ -313,7 +352,7 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = window.innerWidth;
-      H = window.innerHeight;
+      H = window.visualViewport?.height ? Math.max(window.innerHeight, Math.round(window.visualViewport.height)) : window.innerHeight;
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -321,9 +360,7 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
       hud.height = Math.round(H * dpr);
       cx = W / 2;
       cy = H * 0.46;
-      const rrf = Math.max(26, Math.min(W, H) * 0.105 * 1.14 + 10);
-      tagEl.style.bottom = `${H - (cy - rrf - 30)}px`;
-      ctaEl.style.top = `${cy + rrf + 30}px`;
+      setGeo(computeCalloutGeo(W, H));
     };
     resize();
 
@@ -458,7 +495,7 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
       ctx.translate(cx, cy);
       ctx.globalAlpha = a;
       const g = ctx.createRadialGradient(0, 0, R * 0.9, 0, 0, R * 2.6);
-      g.addColorStop(0, `rgba(60,150,255,${hover ? 0.5 : 0.38})`);
+      g.addColorStop(0, `rgba(60,150,255,${holdingRef.current ? 0.56 : 0.38})`);
       g.addColorStop(1, 'rgba(60,150,255,0)');
       ctx.fillStyle = g;
       ctx.beginPath();
@@ -506,7 +543,7 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
       hx.moveTo(0, -67.5);
       hx.lineTo(0, 67.5);
       hx.stroke();
-      const sw = (t * (warp ? 5 : 1.6)) % 6.2832;
+      const sw = (t * (warp ? 5 : 1.6 + holdProgRef.current * 3)) % 6.2832;
       for (let i = 0; i < 30; i++) {
         hx.beginPath();
         hx.moveTo(0, 0);
@@ -530,7 +567,7 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
       }
       hx.restore();
 
-      /* speed gauge */
+      /* speed gauge — uniform sleek tick length & width across all 22 marks */
       hx.save();
       poly(hx, [
         [123.5, 1456],
@@ -543,17 +580,17 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
       hx.fillRect(100, 1450, 190, 100);
       const fv = Math.min(1, Math.max(0, f + Math.sin(t * 9) * 0.012 * (warp ? 4 : 1)));
       hx.shadowColor = '#4fd8ff';
+      const tickLen = 9.5;
       for (let i = 0; i < 22; i++) {
         const ang = ((GA + (i * GS) / 21) * Math.PI) / 180;
         const on = i / 21 <= fv;
-        const len = i < 3 || i > 18 ? 13 : 9.5;
         const c = Math.cos(ang);
         const n = Math.sin(ang);
         hx.shadowBlur = on ? 6 : 0;
-        hx.lineWidth = i < 3 || i > 18 ? 3.4 : 2.8;
-        hx.strokeStyle = on ? 'rgba(79,216,255,.98)' : 'rgba(79,216,255,.2)';
+        hx.lineWidth = 2.6;
+        hx.strokeStyle = on ? 'rgba(79,216,255,.98)' : 'rgba(79,216,255,.22)';
         hx.beginPath();
-        hx.moveTo(192.5 + c * (52.5 - len), 1523 + n * (52.5 - len));
+        hx.moveTo(192.5 + c * (52.5 - tickLen), 1523 + n * (52.5 - tickLen));
         hx.lineTo(192.5 + c * 52.5, 1523 + n * 52.5);
         hx.stroke();
       }
@@ -576,14 +613,14 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
       hx.fillText(`${(fv * 0.99).toFixed(2)} c`, 192.5, 1544);
       hx.restore();
 
-      /* jet screen & warning strips (additive) */
+      /* jet screen & warning strips */
       hx.save();
       hx.globalCompositeOperation = 'lighter';
       [
         [740.6, 1536],
         [764, 1535.7],
       ].forEach((e, n) => {
-        const al = 0.35 + 0.25 * Math.sin(t * 22 + n * 2) + f * 0.25;
+        const al = 0.35 + 0.25 * Math.sin(t * 22 + n * 2) + f * 0.25 + holdProgRef.current * 0.35;
         const rg = hx.createRadialGradient(e[0], e[1], 0, e[0], e[1], 22);
         rg.addColorStop(0, `rgba(120,220,255,${al})`);
         rg.addColorStop(1, 'rgba(79,216,255,0)');
@@ -610,7 +647,7 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
         });
       });
 
-      const alr = warp && !done ? sm(0, 0.12, wk) : 0;
+      const alr = warp && !done ? sm(0, 0.12, wk) : holdProgRef.current * 0.45;
       const fr = 2.8 + alr * 3 + wk * 3.5;
       const pa = Math.pow(Math.max(0, Math.sin(t * fr)), 1.6);
       const pb = Math.pow(Math.max(0, Math.sin(t * fr + 3.1416)), 1.6);
@@ -665,10 +702,9 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
       ctx.restore();
     };
 
-    // Deep space Milky Way background canvas
+    // Deep space Milky Way background canvas (clean star dust — NO fixed cross sparkles!)
     const bg = document.createElement('canvas');
     const bgx = bg.getContext('2d')!;
-    let TK: Twinkle[] = [];
     let resizeTimer: number | undefined;
 
     const buildBg = () => {
@@ -731,18 +767,18 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
       const gi = bgx.getImageData(0, 0, w, h);
       const gd = gi.data;
       for (let q = 0; q < gd.length; q += 4) {
-        const n = (Math.random() - 0.5) * 3.2;
+        const n = (Math.random() - 0.5) * 3.0;
         gd[q] += n;
         gd[q + 1] += n;
         gd[q + 2] += n;
       }
       bgx.putImageData(gi, 0, 0);
 
+      /* Fine distant galaxy stars ONLY — zero fixed glowing cross sparkles */
       bgx.globalCompositeOperation = 'lighter';
-      const total = Math.min(4500, Math.round((W * H) / 320));
+      const total = Math.min(3400, Math.round((W * H) / 420));
       let placed = 0;
       let tries = 0;
-      const glows: [number, number, number, readonly [number, number, number]][] = [];
       while (placed < total && tries < total * 8) {
         tries++;
         const sx = Math.random();
@@ -750,66 +786,17 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
         const bv = BV[Math.min(nh - 1, (sy * nh) | 0) * nw + Math.min(nw - 1, (sx * nw) | 0)];
         if (Math.random() > 0.28 + 0.72 * Math.min(1, bv * 1.7)) continue;
         placed++;
-        const mag = Math.pow(Math.random(), 3.6);
+        const mag = Math.pow(Math.random(), 3.8);
         const r = Math.random();
         const col = STAR_COLORS[r < 0.42 ? 5 : r < 0.6 ? 0 : r < 0.72 ? 1 : r < 0.8 ? 2 : r < 0.92 ? 3 : 4];
-        const al = 0.14 + 0.86 * mag;
-        const rad = (0.32 + mag * 0.8) * dpr;
+        const al = 0.14 + 0.68 * mag;
+        const rad = (0.3 + mag * 0.65) * dpr;
         bgx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${al.toFixed(3)})`;
         bgx.beginPath();
         bgx.arc(sx * w, sy * h, rad, 0, 7);
         bgx.fill();
-        if (mag > 0.9) glows.push([sx * w, sy * h, mag, col]);
-      }
-      for (let i = 0; i < glows.length; i++) {
-        const G = glows[i];
-        const gr = (3 + G[2] * 5) * dpr;
-        const gg = bgx.createRadialGradient(G[0], G[1], 0, G[0], G[1], gr);
-        const cc = G[3];
-        gg.addColorStop(0, `rgba(${cc[0]},${cc[1]},${cc[2]},${(0.28 * G[2]).toFixed(3)})`);
-        gg.addColorStop(1, `rgba(${cc[0]},${cc[1]},${cc[2]},0)`);
-        bgx.fillStyle = gg;
-        bgx.fillRect(G[0] - gr, G[1] - gr, gr * 2, gr * 2);
-        if (G[2] > 0.965) {
-          const L = gr * 2.4;
-          bgx.strokeStyle = `rgba(${cc[0]},${cc[1]},${cc[2]},.16)`;
-          bgx.lineWidth = dpr * 0.6;
-          bgx.beginPath();
-          bgx.moveTo(G[0] - L, G[1]);
-          bgx.lineTo(G[0] + L, G[1]);
-          bgx.moveTo(G[0], G[1] - L);
-          bgx.lineTo(G[0], G[1] + L);
-          bgx.stroke();
-        }
       }
       bgx.globalCompositeOperation = 'source-over';
-
-      TK = [];
-      for (let t = 0; t < 70; t++) {
-        const cl = STAR_COLORS[(Math.random() * STAR_COLORS.length) | 0];
-        TK.push({
-          x: Math.random(),
-          y: Math.random() * 0.9,
-          r: 0.45 + Math.random() * 0.7,
-          c: `${cl[0]},${cl[1]},${cl[2]}`,
-          f: 0.8 + Math.random() * 1.8,
-          p: Math.random() * 6.28,
-          b: 0.35 + Math.random() * 0.55,
-        });
-      }
-    };
-
-    const drawTwinkles = (a: number, tt: number) => {
-      ctx.save();
-      for (let i = 0; i < TK.length; i++) {
-        const q = TK[i];
-        const al = a * q.b * (0.5 + 0.5 * Math.sin(tt * q.f + q.p));
-        ctx.fillStyle = `rgba(${q.c},${al.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(q.x * W, q.y * H, q.r, 0, 7);
-        ctx.fill();
-      }
-      ctx.restore();
     };
 
     buildBg();
@@ -914,7 +901,6 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
       ctx.restore();
     };
 
-    // Procedural cloud sprite for atmospheric rush
     const cloudTex = (() => {
       const S = 192;
       const c = document.createElement('canvas');
@@ -928,7 +914,9 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
           const nx = u / S;
           const ny = y / S;
           const dd = Math.hypot(nx - 0.5, ny - 0.5);
-          const a = clamp((fb(nx * 4.5 + 13, ny * 4.5 + 7, 2.2, 5) - 0.44) * 4.2, 0, 1) * (1 - sm(0.2, 0.5, dd));
+          const a =
+            clamp((fb(nx * 4.5 + 13, ny * 4.5 + 7, 2.2, 5) - 0.44) * 4.2, 0, 1) *
+            (1 - sm(0.2, 0.5, dd));
           const o = (y * S + u) * 4;
           d[o] = 232 + a * 18;
           d[o + 1] = 242 + a * 10;
@@ -976,7 +964,7 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
 
       const ph2 = sm(0.3, 0.5, k);
       const hot = sm(0.45, 0.72, k);
-      const cg = sm(0.72, 0.97, k);
+      const cg = sm(0.74, 0.97, k);
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       ctx.lineCap = 'round';
@@ -1031,7 +1019,7 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
       }
     };
 
-    // Haptic vibration ONLY (zero audio / zero AudioContext)
+    // Vibration ONLY (zero audio)
     const buzz = () => {
       if (RM || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
       const p: number[] = [];
@@ -1048,28 +1036,44 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
       try {
         navigator.vibrate(p);
       } catch {
-        // ignore unsupported browsers
+        // ignore
       }
     };
 
-    const camWarp = (k: number, tt: number, dt: number, roll: number, entryAlpha: number) => {
-      if (!done) {
-        if (!i1 && k >= 0.08) {
-          i1 = 1;
-          imp = Math.max(imp, 0.6);
-        }
-        if (!i2 && k >= 0.42) {
-          i2 = 1;
-          imp = 1;
-          fl = 0.4;
-        }
-        if (!i3 && k >= 0.8) {
-          i3 = 1;
-          imp = Math.max(imp, 0.8);
-        }
+    const enter = () => {
+      if (warp || done || loadingRef.current || ps < 0.56) return;
+      warp = true;
+      wt = 0;
+      i1 = 0;
+      i2 = 0;
+      i3 = 0;
+      imp = 0.35;
+      capI = -1;
+      holdingRef.current = false;
+      holdProgRef.current = 0;
+      setHolding(false);
+      setHoldPct(0);
+      setPlanetLocked(false);
+      initSparks();
+      backdrop.classList.add('cine');
+      buzz();
+    };
+    enterFnRef.current = enter;
+
+    const camWarp = (k: number, tt: number, dt: number, roll: number) => {
+      if (!i1 && k >= 0.08) {
+        i1 = 1;
+        imp = Math.max(imp, 0.6);
+      }
+      if (!i2 && k >= 0.42) {
+        i2 = 1;
+        imp = 1;
+      }
+      if (!i3 && k >= 0.8) {
+        i3 = 1;
+        imp = Math.max(imp, 0.8);
       }
       imp *= Math.exp(-dt * 4.5);
-      fl *= Math.exp(-dt * 8);
       const tq = 0.1 + 0.46 * sm(0.06, 0.5, k) + 0.4 * sm(0.42, 0.85, k) + 0.04 * sm(0.85, 0.95, k);
       const rawShk = Math.min(1, tq + imp);
       const shk = RM ? 0 : rawShk * rawShk;
@@ -1080,14 +1084,14 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
           ? `translate(${(shk * m * nz(tt, 1)).toFixed(1)}px,${(shk * m * nz(tt, 2.7)).toFixed(1)}px) rotate(${(shk * 1.6 * nz(tt, 5.1)).toFixed(2)}deg) scale(${(1.01 + shk * 0.11).toFixed(3)})`
           : '';
 
-      // Smoothly dissolve the cockpit + HUD rig into the blinding re-entry glow (k: 0.76 -> 0.95)
+      // Smooth cockpit dissolve into blinding re-entry glow (k: 0.76 -> 0.95)
       const exitFade = 1 - sm(0.76, 0.95, k);
       const exitExpand = sm(0.74, 0.96, k) * 0.14;
       const rj = shk * 6;
       const rx = ((Math.random() - 0.5) * rj).toFixed(2);
       const ry = ((Math.random() - 0.5) * rj + shk * 2).toFixed(2);
       rig.style.transform = `translate(${rx}px,${ry}px) scale(${(1.025 + exitExpand).toFixed(4)})`;
-      rig.style.opacity = (entryAlpha * exitFade).toFixed(3);
+      rig.style.opacity = exitFade.toFixed(3);
 
       const pulse = sm(0, 0.05, k) * (1 - sm(0.07, 0.16, k));
       const zs = 1 + 0.12 * sm(0.1, 0.55, k) + 0.2 * sm(0.5, 0.95, k) - 0.035 * pulse;
@@ -1104,23 +1108,56 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
     let completeTimer: number | undefined;
     let revealTimer: number | undefined;
     let last = performance.now();
+    let lastHoldPctSent = -1;
 
     const frame = (now: number) => {
       if (done) return;
 
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const sf = max > 0 ? window.scrollY / max : 0;
-      const p = (sf > 0.94 ? 1 : sf / 0.94) * 0.6;
-      ps += (p - ps) * Math.min(1, dt * 6);
+
+      const isLoading = loadingRef.current;
+
+      // Cockpit entrance zoom-out: starts huge & out-of-frame (scale 1.9, opacity 0) while loading,
+      // then shrinks smoothly into view (scale 1.025, opacity 1) over 1.35s once loading ends!
+      let cockpitEnterT = 0;
+      if (!isLoading) {
+        if (cockpitDropStartRef.current < 0) cockpitDropStartRef.current = now;
+        const rawT = clamp((now - cockpitDropStartRef.current) / 1350, 0, 1);
+        cockpitEnterT = easeOutExpo(rawT);
+      }
+
+      // Hold-to-engage charge progression
+      if (holdingRef.current && !warp && !isLoading && ps > 0.56) {
+        const hp = clamp((now - holdStartRef.current) / HOLD_DURATION_MS, 0, 1);
+        holdProgRef.current = hp;
+        const pct = Math.round(hp * 100);
+        if (pct !== lastHoldPctSent) {
+          lastHoldPctSent = pct;
+          setHoldPct(pct);
+        }
+        if (hp >= 1) {
+          enter();
+        }
+      } else if (!warp && holdProgRef.current > 0) {
+        holdProgRef.current = Math.max(0, holdProgRef.current - dt * 3.5);
+        const pct = Math.round(holdProgRef.current * 100);
+        if (pct !== lastHoldPctSent) {
+          lastHoldPctSent = pct;
+          setHoldPct(pct);
+        }
+      }
+
+      // Smooth virtual scroll progress (0 -> 0.6)
+      const p = isLoading ? 0 : (targetSf > 0.94 ? 1 : targetSf / 0.94) * 0.6;
+      ps += (p - ps) * Math.min(1, dt * 6.5);
       const dv = Math.abs(ps - pps) / Math.max(dt, 0.001);
       pps = ps;
       const brake = 1 - sm(0.4, 0.6, ps) * 0.88;
       const tb = clamp(dv * 3.4, 0, 1.5);
       bst += (tb - bst) * Math.min(1, dt * (tb > bst ? 12 : 2.2));
       const eb = warp ? 0 : bst * brake;
-      let v = 0.05 + ps * 0.3 + eb * 3.4;
+      let v = isLoading ? 0.08 : 0.05 + ps * 0.3 + eb * 3.4 + holdProgRef.current * 0.9;
       let k = 0;
       if (warp) {
         wt += dt;
@@ -1130,13 +1167,10 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
         v = 0.2 + 15 * ee * ee * ee;
       }
 
-      // Smooth cockpit image fade-in curve (1.15s ease-out after decode)
-      const entryAlpha = imgReadyAt >= 0 ? sm(0, 1.15, (now - imgReadyAt) / 1000) : 0;
-
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, W, H);
       const tt = now / 1000;
-      const bs = warp ? 1 + Math.pow(k, 2) * 2.2 : 1 + ps * 0.12;
+      const bs = warp ? 1 + Math.pow(k, 2) * 2.2 : 1 + ps * 0.12 + holdProgRef.current * 0.05;
       const ba = warp ? 1 - clamp(k * 1.4, 0, 1) * 0.85 : 1;
       ctx.save();
       ctx.globalAlpha = ba;
@@ -1144,7 +1178,6 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
       ctx.scale(bs, bs);
       ctx.drawImage(bg, -cx, -cy, W, H);
       ctx.restore();
-      drawTwinkles(ba, tt);
 
       pr = sm(0.2, 0.6, ps);
       const Rmax = Math.min(W, H) * 0.105;
@@ -1153,8 +1186,8 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
         const gq = sm(0.03, 0.9, k);
         R = Math.min(R * (1 + 110 * gq * gq * gq), Math.max(W, H) * 3);
       }
-      if (!warp && pr > 0.25) drawFlare(tt);
-      if (R > 1) drawPlanet(R, Math.min(1, pr * 1.3), tt);
+      if (!warp && !isLoading && pr > 0.25) drawFlare(tt);
+      if (R > 1 && !isLoading) drawPlanet(R, Math.min(1, pr * 1.3), tt);
 
       const f = Math.min(W, H) * 0.25;
       ctx.globalCompositeOperation = 'lighter';
@@ -1192,12 +1225,6 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
           ctx.beginPath();
           ctx.arc(x1, y1, rad, 0, 7);
           ctx.fill();
-          if (rad > 1.5) {
-            ctx.fillStyle = `${cs}${(al * 0.07).toFixed(3)})`;
-            ctx.beginPath();
-            ctx.arc(x1, y1, rad * 2.6, 0, 7);
-            ctx.fill();
-          }
         } else {
           const xm = x0 + (x1 - x0) * 0.55;
           const ym = y0 + (y1 - y0) * 0.55;
@@ -1220,77 +1247,90 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
 
       const roll = warp ? Math.sin(tt * 1.3) * 0.03 * sm(0.25, 0.85, k) : 0;
       if (warp) drawEntryFx(k, dt);
-      const close = ps > 0.57 && !warp;
-      if (pr > 0.4 && !warp) drawBrackets(R, sm(0.35, 0.58, ps));
-      if (!warp) drawReticle(R, sm(0.4, 0.58, ps), tt);
+      const close = !isLoading && ps > 0.56 && !warp;
+      if (!isLoading && pr > 0.4 && !warp) drawBrackets(R, sm(0.35, 0.58, ps));
+      if (!isLoading && !warp && cockpitEnterT > 0.35) {
+        drawReticle(R, sm(0.4, 0.58, ps), tt);
+      }
 
-      heroEl.style.opacity = String(1 - clamp(ps / 0.09, 0, 1));
+      // Show "SCROLL DOWN" only after cockpit settles in, fade out as user scrolls
+      const scrollPromptAlpha = isLoading
+        ? 0
+        : sm(0.55, 0.95, cockpitEnterT) * (1 - clamp(ps / 0.09, 0, 1));
+      heroEl.style.opacity = scrollPromptAlpha.toFixed(3);
 
-      if (close && !wasClose && !RM && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-        try {
-          navigator.vibrate(18);
-        } catch {
-          // ignore
+      if (close !== wasClose) {
+        wasClose = close;
+        setPlanetLocked(close);
+        if (close && !RM && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          try {
+            navigator.vibrate(18);
+          } catch {
+            // ignore
+          }
         }
       }
-      wasClose = close;
 
-      tagEl.classList.toggle('on', close);
-      ctaEl.classList.toggle('on', close);
-
-      const sv = warp ? 0.3 + k * 0.69 : 0.02 + ps * 0.5;
+      const sv = warp ? 0.3 + k * 0.69 : 0.02 + ps * 0.5 + holdProgRef.current * 0.35;
       spdF = Math.min(1, sv / 0.99);
-      drawHud(tt);
+      if (!isLoading) drawHud(tt);
       alertEl.style.opacity = (alA * 0.9).toFixed(3);
-      pR = R;
 
       if (!warp) {
-        const sh = eb * eb;
-        const jx = RM ? 0 : (Math.random() - 0.5) * sh * 2.6 + Math.sin(tt * 0.6) * 0.5;
-        const jy = RM ? 0 : (Math.random() - 0.5) * sh * 2.6 + Math.cos(tt * 0.8) * 0.4 + eb * 3.5;
-        const introZoom = (1 - entryAlpha) * 0.035;
-        rig.style.transform = `translate(${jx.toFixed(2)}px,${jy.toFixed(2)}px) scale(${(1.025 + alA * 0.007 + introZoom).toFixed(4)})`;
-        rig.style.opacity = entryAlpha.toFixed(3);
-        cv.style.transform = `scale(${(1 + eb * 0.035).toFixed(4)})`;
-        fx.style.opacity = Math.min(1, eb * 0.95).toFixed(3);
+        if (isLoading) {
+          rig.style.transform = 'scale(1.92)';
+          rig.style.opacity = '0';
+          cv.style.transform = 'scale(1)';
+          fx.style.opacity = '0';
+        } else {
+          const sh = eb * eb + holdProgRef.current * holdProgRef.current * 0.55;
+          const jx = RM ? 0 : (Math.random() - 0.5) * sh * 2.8 + Math.sin(tt * 0.6) * 0.5;
+          const jy = RM ? 0 : (Math.random() - 0.5) * sh * 2.8 + Math.cos(tt * 0.8) * 0.4;
+          // Cockpit shrinks smoothly from 1.92 (out of screen) down to 1.025 (seated in cockpit)
+          const cockpitScale = lp(1.92, 1.025, cockpitEnterT) + alA * 0.007;
+          const cockpitAlpha = sm(0, 0.42, cockpitEnterT);
+          rig.style.transform = `translate(${jx.toFixed(2)}px,${jy.toFixed(2)}px) scale(${cockpitScale.toFixed(4)})`;
+          rig.style.opacity = cockpitAlpha.toFixed(3);
+          cv.style.transform = `scale(${(1 + eb * 0.035 + holdProgRef.current * 0.04).toFixed(4)})`;
+          fx.style.opacity = Math.min(1, eb * 0.95 + holdProgRef.current * 0.3).toFixed(3);
+        }
       } else {
-        camWarp(k, tt, dt, roll, entryAlpha);
+        camWarp(k, tt, dt, roll);
       }
 
       if (warp) {
-        const fa = clamp((k - 0.91) / 0.09, 0, 1);
+        const fa = clamp((k - 0.88) / 0.12, 0, 1);
         flashEl.style.transition = 'none';
-        flashEl.style.opacity = Math.max(fa * fa, fl).toFixed(3);
+        flashEl.style.opacity = (fa * fa).toFixed(3);
         updateCaption(k);
 
         if (wt >= WARP_T) {
           done = true;
-          // Lock pure white flash at opacity 1 while we swap out the cockpit & mount Homepage underneath
           flashEl.style.transition = 'none';
           flashEl.style.opacity = '1';
           rig.style.opacity = '0';
           backdrop.classList.remove('cine');
           stage.classList.add('is-hidden');
-          document.body.style.overflow = '';
+
+          // Restore normal scrolling at exact top of Homepage (scrollY = 0)
+          document.documentElement.style.overflow = prevHtmlOverflow;
+          document.body.style.overflow = prevBodyOverflow;
+          document.body.style.backgroundColor = prevBodyBg;
           window.scrollTo({ top: 0, behavior: 'auto' });
 
-          // Collapse spacer and reveal Homepage behind the white flash
           setRevealingHome(true);
           onRevealHomeRef.current();
 
-          // Fire cyan shockwave ring & dissolve the white flash straight into the Homepage
-          ringEl.classList.remove('go');
-          void ringEl.offsetWidth;
-          ringEl.classList.add('go');
-
+          // Pure smooth whiteout dissolve straight into the Homepage (zero circle ring)
           revealTimer = window.setTimeout(() => {
-            flashEl.style.transition = 'opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1)';
+            window.scrollTo({ top: 0, behavior: 'auto' });
+            flashEl.style.transition = 'opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1)';
             flashEl.style.opacity = '0';
           }, 40);
 
           completeTimer = window.setTimeout(() => {
             onCompleteRef.current();
-          }, 1450);
+          }, 1050);
           return;
         }
       }
@@ -1298,38 +1338,57 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
       rafId = window.requestAnimationFrame(frame);
     };
 
-    const enter = () => {
-      if (warp || done || ps < 0.57) return;
-      warp = true;
-      wt = 0;
-      i1 = 0;
-      i2 = 0;
-      i3 = 0;
-      imp = 0.35;
-      fl = 0;
-      capI = -1;
-      initSparks();
-      document.body.style.overflow = 'hidden';
-      backdrop.classList.add('cine');
-      buzz();
+    // Virtual scroll input handlers (wheel, touch drag, keyboard) — fixed viewport, zero bottom jump!
+    const onWheel = (e: WheelEvent) => {
+      if (loadingRef.current || warp || done) return;
+      e.preventDefault();
+      targetSf = clamp(targetSf + e.deltaY / 900, 0, 1);
     };
 
-    const isOverPlanet = (clientX: number, clientY: number) =>
-      ps > 0.57 && !warp && !done && Math.hypot(clientX - cx, clientY - cy) < pR * 1.25;
-
-    const onPointerMove = (e: PointerEvent) => {
-      hover = isOverPlanet(e.clientX, e.clientY);
-      cv.style.cursor = hover ? 'pointer' : 'default';
+    let touchLastY: number | null = null;
+    const onTouchStart = (e: TouchEvent) => {
+      if (loadingRef.current || warp || done) return;
+      if ((e.target as HTMLElement | null)?.closest('.cw-hold-btn')) return;
+      touchLastY = e.touches[0]?.clientY ?? null;
     };
 
-    const onCanvasClick = (e: MouseEvent) => {
-      if (isOverPlanet(e.clientX, e.clientY)) enter();
+    const onTouchMove = (e: TouchEvent) => {
+      if (loadingRef.current || warp || done) return;
+      if ((e.target as HTMLElement | null)?.closest('.cw-hold-btn')) return;
+      const y = e.touches[0]?.clientY;
+      if (y === undefined) return;
+      e.preventDefault();
+      if (touchLastY !== null) {
+        const dy = touchLastY - y;
+        targetSf = clamp(targetSf + dy / 420, 0, 1);
+      }
+      touchLastY = y;
+    };
+
+    const onTouchEnd = () => {
+      touchLastY = null;
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' && !warp && !done && ps > 0.57) {
+      if (loadingRef.current || warp || done) return;
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
         e.preventDefault();
-        enter();
+        targetSf = clamp(targetSf + 0.16, 0, 1);
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        e.preventDefault();
+        targetSf = clamp(targetSf - 0.16, 0, 1);
+      } else if ((e.key === 'Enter' || e.key === ' ') && ps > 0.56 && !holdingRef.current) {
+        e.preventDefault();
+        holdingRef.current = true;
+        holdStartRef.current = performance.now();
+        setHolding(true);
+      }
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        holdingRef.current = false;
+        setHolding(false);
       }
     };
 
@@ -1340,27 +1399,32 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
     };
 
     window.addEventListener('resize', onResize);
-    cv.addEventListener('pointermove', onPointerMove);
-    cv.addEventListener('click', onCanvasClick);
-    goBtn.addEventListener('click', enter);
+    window.visualViewport?.addEventListener('resize', onResize);
+    backdrop.addEventListener('wheel', onWheel, { passive: false });
+    backdrop.addEventListener('touchstart', onTouchStart, { passive: true });
+    backdrop.addEventListener('touchmove', onTouchMove, { passive: false });
+    backdrop.addEventListener('touchend', onTouchEnd, { passive: true });
     window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
 
     rafId = window.requestAnimationFrame(frame);
 
     return () => {
-      window.cancelAnimationFrame(enterRaf);
       if (rafId) window.cancelAnimationFrame(rafId);
       if (resizeTimer !== undefined) window.clearTimeout(resizeTimer);
       if (revealTimer !== undefined) window.clearTimeout(revealTimer);
       if (completeTimer !== undefined) window.clearTimeout(completeTimer);
-      cockpitImg.removeEventListener('load', onImgLoad);
       window.removeEventListener('resize', onResize);
-      cv.removeEventListener('pointermove', onPointerMove);
-      cv.removeEventListener('click', onCanvasClick);
-      goBtn.removeEventListener('click', enter);
+      window.visualViewport?.removeEventListener('resize', onResize);
+      backdrop.removeEventListener('wheel', onWheel);
+      backdrop.removeEventListener('touchstart', onTouchStart);
+      backdrop.removeEventListener('touchmove', onTouchMove);
+      backdrop.removeEventListener('touchend', onTouchEnd);
       window.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = '';
-      document.documentElement.style.overscrollBehaviorY = prevOverscroll;
+      window.removeEventListener('keyup', onKeyUp);
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.backgroundColor = prevBodyBg;
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
         try {
           navigator.vibrate(0);
@@ -1371,81 +1435,169 @@ export function CockpitWarp({ onRevealHome, onComplete }: CockpitWarpProps) {
     };
   }, []);
 
-  return (
-    <>
-      {!revealingHome && <div className="cw-spacer" aria-hidden="true" />}
+  const startHold = () => {
+    if (!planetLocked || holdingRef.current) return;
+    holdingRef.current = true;
+    holdStartRef.current = performance.now();
+    setHolding(true);
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate([22, 35, 32, 35, 45, 30, 60]);
+      } catch {
+        // ignore
+      }
+    }
+  };
 
-      <div ref={backdropRef} className={`cw-backdrop${revealingHome ? ' is-revealing-home' : ''}`}>
-        <div ref={stageRef} className={`cw-stage${entered ? ' is-entered' : ''}`}>
-          <canvas
-            ref={cvRef}
-            className="cw-canvas"
-            aria-label="Deep space viewed from a ship cockpit"
-          />
-          <div className="cw-ov cw-glass" aria-hidden="true" />
-          <div ref={fxRef} className="cw-ov cw-fx" aria-hidden="true" />
+  const cancelHold = () => {
+    if (!holdingRef.current) return;
+    holdingRef.current = false;
+    setHolding(false);
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate(0);
+      } catch {
+        // ignore
+      }
+    }
+  };
 
-          {/* Unified cockpit frame + live HUD layer for artifact-free fading */}
-          <div ref={rigRef} className="cw-cockpit-rig" aria-hidden="true">
-            <img
-              ref={cockpitImgRef}
-              className="cw-cockpit-img"
-              src="/cockpit.webp"
-              alt=""
-              decoding="async"
-            />
-            <canvas ref={hudRef} className="cw-hud-canvas" />
-          </div>
+  // Circle stroke math for the long-press charge ring (r = 16 -> circumference = 100.53)
+  const ringCirc = 2 * Math.PI * 16;
+  const ringOffset = ringCirc * (1 - holdPct / 100);
 
-          <div ref={heroRef} className="cw-hero">
-            <p>Scroll down</p>
-            <i aria-hidden="true" />
-          </div>
+  return createPortal(
+    <div
+      ref={backdropRef}
+      className={`cw-backdrop${revealingHome ? ' is-revealing-home' : ''}`}
+      data-cw-locked={planetLocked ? 'true' : 'false'}
+    >
+      <div ref={stageRef} className="cw-stage">
+        <canvas
+          ref={cvRef}
+          className="cw-canvas"
+          aria-label="Deep space viewed from a ship cockpit"
+        />
+        <div className="cw-ov cw-glass" aria-hidden="true" />
+        <div ref={fxRef} className="cw-ov cw-fx" aria-hidden="true" />
 
-          <div ref={tagRef} className="cw-tag">
-            <div className="cw-hd">
-              <i aria-hidden="true" />
-              New planet discovered
-            </div>
-            <b>Nova Blaze</b>
-            <div className="cw-ln" />
-            <dl>
-              <div>
-                <dt>Class</dt>
-                <dd>Ocean world</dd>
-              </div>
-              <div>
-                <dt>Gravity</dt>
-                <dd>1.1 g</dd>
-              </div>
-              <div>
-                <dt>Distance</dt>
-                <dd>0.8 ly</dd>
-              </div>
-            </dl>
-          </div>
-
-          <div ref={ctaRef} className="cw-cta">
-            <button ref={goBtnRef} className="cw-go" type="button">
-              <span>Press to enter</span>
-            </button>
-          </div>
-
-          <div ref={alertRef} className="cw-ov cw-alert" aria-hidden="true" />
-          <div ref={heatRef} className="cw-ov cw-heat" aria-hidden="true" />
-          <div className="cw-ov cw-grain" aria-hidden="true" />
+        {/* Unified cockpit frame + live HUD layer */}
+        <div ref={rigRef} className="cw-cockpit-rig" aria-hidden="true">
+          <img className="cw-cockpit-img" src="/cockpit.webp" alt="" decoding="async" />
+          <canvas ref={hudRef} className="cw-hud-canvas" />
         </div>
 
-        {/* Letterbox cinema bars & captions sit outside the shaking stage so they stay sharp & visible */}
-        <div className="cw-bar cw-bar-top" aria-hidden="true" />
-        <div className="cw-bar cw-bar-bot" aria-hidden="true" />
-        <div ref={capRef} className="cw-cap" aria-live="polite" />
+        <div ref={heroRef} className="cw-hero">
+          <p>Scroll down</p>
+          <i aria-hidden="true" />
+        </div>
 
-        {/* Flash & shockwave sit above stage so they dissolve seamlessly over the revealed Homepage */}
-        <div ref={flashRef} className="cw-flash" aria-hidden="true" />
-        <div ref={ringRef} className="cw-ring" aria-hidden="true" />
+        {/* Exact reference HUD callout: glowing cyan dot -> 45deg leader -> underline + ticks */}
+        <div className={`cw-callout${planetLocked ? ' on' : ''}`} aria-hidden={!planetLocked}>
+          <svg className="cw-callout-svg" aria-hidden="true">
+            <circle className="cw-callout-dot-ring" cx={geo.dotX} cy={geo.dotY} r="7" />
+            <circle className="cw-callout-dot" cx={geo.dotX} cy={geo.dotY} r="3.4" />
+            <path
+              className="cw-callout-mainline"
+              pathLength={1}
+              d={`M ${geo.dotX} ${geo.dotY} L ${geo.elbowX} ${geo.elbowY} L ${geo.endX} ${geo.elbowY}`}
+            />
+            <path
+              className="cw-callout-subline"
+              pathLength={1}
+              d={`M ${geo.elbowX + 8} ${geo.elbowY + 6} L ${geo.endX - 24} ${geo.elbowY + 6}`}
+            />
+            <g className="cw-callout-ticks">
+              <polygon
+                points={`${geo.endX - 18},${geo.elbowY + 9} ${geo.endX - 14},${geo.elbowY + 9} ${geo.endX - 11},${geo.elbowY + 3} ${geo.endX - 15},${geo.elbowY + 3}`}
+              />
+              <polygon
+                points={`${geo.endX - 12},${geo.elbowY + 9} ${geo.endX - 8},${geo.elbowY + 9} ${geo.endX - 5},${geo.elbowY + 3} ${geo.endX - 9},${geo.elbowY + 3}`}
+              />
+              <polygon
+                points={`${geo.endX - 6},${geo.elbowY + 9} ${geo.endX - 2},${geo.elbowY + 9} ${geo.endX + 1},${geo.elbowY + 3} ${geo.endX - 3},${geo.elbowY + 3}`}
+              />
+            </g>
+          </svg>
+
+          <div
+            className="cw-callout-text"
+            style={{
+              top: `${geo.elbowY - 7}px`,
+              right: `${Math.max(18, (typeof window !== 'undefined' ? window.innerWidth : 390) - geo.endX)}px`,
+            }}
+          >
+            <div className="cw-callout-kicker">{decodedKicker || 'NEW PLANET DISCOVERED'}</div>
+            <div className="cw-callout-name">{decodedName || 'NOVA BLAZE'}</div>
+          </div>
+        </div>
+
+        {/* Cockpit Long-Press Warp Ignition Button */}
+        <div
+          className={`cw-hold-wrap${planetLocked ? ' on' : ''}`}
+          style={{ top: `${geo.ctaTop}px` }}
+        >
+          <button
+            type="button"
+            className={`cw-hold-btn${holding ? ' is-holding' : ''}`}
+            onPointerDown={startHold}
+            onPointerUp={cancelHold}
+            onPointerLeave={cancelHold}
+            onPointerCancel={cancelHold}
+            onContextMenu={(e) => e.preventDefault()}
+            aria-label="Hold to engage warp into Nova Blaze"
+          >
+            <span
+              className="cw-hold-fill"
+              style={{ transform: `scaleX(${(holdPct / 100).toFixed(3)})` }}
+              aria-hidden="true"
+            />
+            <span className="cw-hold-dial" aria-hidden="true">
+              <svg className="cw-hold-ring-svg" viewBox="0 0 38 38">
+                <circle className="cw-hold-ring-track" cx="19" cy="19" r="16" />
+                <circle
+                  className="cw-hold-ring-prog"
+                  cx="19"
+                  cy="19"
+                  r="16"
+                  strokeDasharray={ringCirc}
+                  strokeDashoffset={ringOffset}
+                />
+              </svg>
+              <span className="cw-hold-core-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M12 3v8M7.05 6.05a7 7 0 1 0 9.9 0"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
+            </span>
+            <span className="cw-hold-copy">
+              <span className="cw-hold-title">{decodedHold || 'HOLD TO ENGAGE WARP'}</span>
+              <span className="cw-hold-sub">
+                {holding ? `CHARGING ${String(holdPct).padStart(2, '0')}%` : 'PRESS & HOLD'}
+              </span>
+            </span>
+          </button>
+        </div>
+
+        <div ref={alertRef} className="cw-ov cw-alert" aria-hidden="true" />
+        <div ref={heatRef} className="cw-ov cw-heat" aria-hidden="true" />
+        <div className="cw-ov cw-grain" aria-hidden="true" />
       </div>
-    </>
+
+      {/* Letterbox cinema bars & glowing captions */}
+      <div className="cw-bar cw-bar-top" aria-hidden="true" />
+      <div className="cw-bar cw-bar-bot" aria-hidden="true" />
+      <div ref={capRef} className="cw-cap" aria-live="polite" />
+
+      {/* Clean whiteout flash dissolve straight into Homepage */}
+      <div ref={flashRef} className="cw-flash" aria-hidden="true" />
+    </div>,
+    document.body,
   );
 }
 

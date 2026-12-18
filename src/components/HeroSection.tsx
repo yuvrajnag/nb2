@@ -20,6 +20,17 @@ function MarqueeSequence({ prefix }: { prefix: string }) {
   );
 }
 
+export function NovaMarquee() {
+  return (
+    <div className="nova-marquee nova-marquee--standalone" aria-label="Hangout, chat, play, chill, enjoy">
+      <div className="nova-marquee-track">
+        <MarqueeSequence prefix="main" />
+        <MarqueeSequence prefix="dup" />
+      </div>
+    </div>
+  );
+}
+
 export function HeroSection() {
   const heroRef = useRef<HTMLElement>(null);
   const floaterRef = useRef<HTMLDivElement>(null);
@@ -198,13 +209,6 @@ export function HeroSection() {
             />
           </svg>
         </button>
-
-        <div className="nova-marquee" aria-label="Hangout, chat, play, chill, enjoy">
-          <div className="nova-marquee-track">
-            <MarqueeSequence prefix="main" />
-            <MarqueeSequence prefix="dup" />
-          </div>
-        </div>
       </div>
     </section>
   );
