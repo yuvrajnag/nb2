@@ -1,18 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { useScrambleText } from '../utils/scrambleText';
 import { AlphaVideo, needsStackedAlphaVideo } from './AlphaVideo';
 
 interface LoadingScreenProps {
   onComplete: () => void;
 }
 
-/* Deliberate choreographed 4-bar schedule (ms):
-   each 25% bar fills smoothly, then holds briefly before the next bar starts. */
+/* 4-stage choreographed bar schedule (single sci-fi buzzword per 25% bar) */
 const BAR_STAGES = [
-  { start: 0, fillEnd: 880, holdEnd: 1180, from: 0, to: 25, label: 'INITIALIZING WARP CORE' },
-  { start: 1180, fillEnd: 2060, holdEnd: 2360, from: 25, to: 50, label: 'CALIBRATING STAR MAP' },
-  { start: 2360, fillEnd: 3280, holdEnd: 3600, from: 50, to: 75, label: 'SYNCING ZENO SYSTEMS' },
-  { start: 3600, fillEnd: 4520, holdEnd: 4860, from: 75, to: 100, label: 'LOCKING NOVA BLAZE' },
+  { start: 0, fillEnd: 880, holdEnd: 1180, from: 0, to: 25, label: 'IGNITION' },
+  { start: 1180, fillEnd: 2060, holdEnd: 2360, from: 25, to: 50, label: 'CALIBRATING' },
+  { start: 2360, fillEnd: 3280, holdEnd: 3600, from: 50, to: 75, label: 'SYNCING' },
+  { start: 3600, fillEnd: 4520, holdEnd: 4860, from: 75, to: 100, label: 'LOCKED' },
 ] as const;
 
 const TOTAL_LOAD_MS = BAR_STAGES[BAR_STAGES.length - 1].holdEnd;
@@ -65,11 +63,6 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
   onCompleteRef.current = onComplete;
 
   const activeBuzzword = BAR_STAGES[stageIdx].label;
-  const decodedBuzzword = useScrambleText(activeBuzzword, true, {
-    delayMs: 0,
-    stepMs: 22,
-    cyclesPerChar: 2,
-  });
 
   useEffect(() => {
     const vid = videoRef.current;
@@ -163,11 +156,13 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
           })}
         </div>
 
-        {/* Left: sci-fi decoded buzzword | Right: Orbitron percentage */}
+        {/* Left: single sci-fi buzzword with clean scan reveal | Right: Orbitron percentage */}
         <div className="nova-loader-meta">
           <span className="nova-loader-label">
             <i className="nova-loader-pulse" aria-hidden="true" />
-            <span>{decodedBuzzword || activeBuzzword}</span>
+            <span key={activeBuzzword} className="nova-loader-word">
+              {activeBuzzword}
+            </span>
           </span>
           <span className="nova-loader-pct">{String(displayPct).padStart(2, '0')}%</span>
         </div>
